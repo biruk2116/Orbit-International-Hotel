@@ -113,7 +113,7 @@ export default function RoomDetailPage() {
       <div className="mt-6 grid gap-8 lg:grid-cols-3">
         {/* Left Gallery & Details */}
         <div className="space-y-6 lg:col-span-2">
-          <div className="overflow-hidden rounded-2xl border border-ivory-300 bg-white shadow-luxury dark:border-navy-800 dark:bg-navy-900">
+          <div className="luxury-card overflow-hidden">
             <div className="relative h-80 sm:h-[420px]">
               <img
                 src={images[activeImage] || images[0]}
@@ -279,7 +279,7 @@ export default function RoomDetailPage() {
                 </div>
               )}
 
-              <div className="space-y-2 rounded-xl bg-ivory-100 p-4 text-sm dark:bg-navy-800">
+              <div className="space-y-2 rounded-xl bg-[var(--bg-secondary)] p-4 text-sm">
                 <div className="flex justify-between text-slate-600 dark:text-slate-300">
                   <span>${room.effectivePrice} × {pricing.nights} night(s)</span>
                   <span className="tabular-nums">${pricing.roomCharges.toFixed(2)}</span>
