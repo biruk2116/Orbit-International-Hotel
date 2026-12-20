@@ -126,7 +126,7 @@ export default function ReservationsPage() {
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          <div className="inline-flex rounded-lg border border-ivory-300 bg-white p-1 dark:border-navy-700 dark:bg-navy-900">
+          <div className="inline-flex rounded-lg border border-[var(--border-color)] bg-[var(--bg-card)] p-1">
             <button
               onClick={() => setView('list')}
               className={`inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-semibold ${
@@ -237,7 +237,7 @@ export default function ReservationsPage() {
         <div className="luxury-card overflow-hidden">
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm">
-              <thead className="border-b border-ivory-200 bg-ivory-50 text-xs uppercase tracking-wider text-slate-500 dark:border-navy-800 dark:bg-navy-800/60">
+              <thead className="border-b border-[var(--border-color)] bg-[var(--bg-secondary)] text-xs uppercase tracking-wider text-[var(--text-secondary)]">
                 <tr>
                   <th className="px-4 py-3">Booking Ref</th>
                   <th className="px-4 py-3">Guest</th>
@@ -248,9 +248,9 @@ export default function ReservationsPage() {
                   <th className="px-4 py-3 text-right">Actions</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-ivory-200 dark:divide-navy-800">
+              <tbody className="divide-y divide-[var(--border-color)]">
                 {reservations.map((r) => (
-                  <tr key={r._id} className="hover:bg-ivory-50/70 dark:hover:bg-navy-800/40">
+                  <tr key={r._id} className="hover:bg-[var(--bg-secondary)]/60">
                     <td className="px-4 py-3 font-bold text-gold-600 dark:text-gold-400">{r.bookingRef}</td>
                     <td className="px-4 py-3">
                       <p className="font-semibold">{r.guestId?.firstName} {r.guestId?.lastName}</p>
