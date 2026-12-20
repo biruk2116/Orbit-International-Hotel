@@ -178,7 +178,7 @@ export default function RoomsPage() {
                 return (
                   <div
                     key={room._id}
-                    className="group flex flex-col overflow-hidden rounded-2xl border border-ivory-300 bg-white shadow-luxury transition hover:border-gold-500/60 dark:border-navy-800 dark:bg-navy-900"
+                    className="luxury-card group flex flex-col overflow-hidden transition hover:border-[var(--accent-primary)]"
                   >
                     <div className="relative h-52 overflow-hidden">
                       <img
@@ -204,7 +204,7 @@ export default function RoomsPage() {
                             Suite / Room {room.roomNumber}
                           </h3>
                         </div>
-                        <span className="rounded-md bg-ivory-200 px-2 py-0.5 text-xs font-medium text-slate-700 dark:bg-navy-800 dark:text-slate-300">
+                        <span className="rounded-md bg-[var(--bg-secondary)] px-2 py-0.5 text-xs font-medium text-[var(--text-secondary)]">
                           Floor {room.floor}
                         </span>
                       </div>
@@ -217,7 +217,7 @@ export default function RoomsPage() {
                         {(room.effectiveAmenities || []).slice(0, 3).map((am) => (
                           <span
                             key={am}
-                            className="rounded-full bg-ivory-100 px-2.5 py-0.5 text-[11px] text-slate-600 dark:bg-navy-800 dark:text-slate-300"
+                            className="rounded-full bg-[var(--bg-secondary)] px-2.5 py-0.5 text-[11px] text-[var(--text-secondary)]"
                           >
                             {am}
                           </span>
