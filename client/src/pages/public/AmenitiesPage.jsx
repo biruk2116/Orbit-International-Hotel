@@ -63,7 +63,7 @@ export default function AmenitiesPage() {
               <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-navy-900 text-gold-400 dark:bg-navy-800">
                 <a.icon className="h-5 w-5" />
               </div>
-              <span className="rounded-full bg-ivory-200 px-3 py-1 text-[11px] font-semibold text-navy-800 dark:bg-navy-800 dark:text-gold-300">
+              <span className="rounded-full border border-[var(--border-color)] bg-[var(--bg-secondary)] px-3 py-1 text-[11px] font-semibold text-[var(--accent-primary)]">
                 {a.hours}
               </span>
             </div>
