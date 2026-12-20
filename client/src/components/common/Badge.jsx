@@ -5,7 +5,7 @@ const VARIANT_CLASSES = {
   warning: 'bg-amber-50 text-amber-700 border border-amber-200 dark:bg-amber-950/50 dark:text-amber-300 dark:border-amber-800',
   danger: 'bg-rose-50 text-rose-700 border border-rose-200 dark:bg-rose-950/50 dark:text-rose-300 dark:border-rose-800',
   info: 'bg-sky-50 text-sky-700 border border-sky-200 dark:bg-sky-950/50 dark:text-sky-300 dark:border-sky-800',
-  neutral: 'bg-ivory-200 text-slate-700 border border-ivory-300 dark:bg-navy-800 dark:text-slate-300 dark:border-navy-700',
+  neutral: 'bg-[var(--bg-secondary)] text-[var(--text-secondary)] border border-[var(--border-color)]',
 };
 
 const STATUS_MAP = {
