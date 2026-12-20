@@ -88,7 +88,7 @@ export default function ReviewsModerationPage() {
               <h4 className="mt-2 font-bold">{rev.title}</h4>
               <p className="mt-1 text-sm text-slate-600 dark:text-slate-300">{rev.comment}</p>
               {rev.staffResponse && (
-                <p className="mt-3 rounded-lg bg-ivory-100 p-3 text-xs dark:bg-navy-800">
+                <p className="mt-3 rounded-lg bg-[var(--bg-secondary)] p-3 text-xs">
                   <strong>Hotel Response:</strong> {rev.staffResponse}
                 </p>
               )}
