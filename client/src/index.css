@@ -2,10 +2,50 @@
 @tailwind components;
 @tailwind utilities;
 
+:root {
+  --bg-main: #FAF9F6;
+  --bg-secondary: #F3F1EC;
+  --bg-card: #FFFFFF;
+  --text-primary: #1A1A1A;
+  --text-secondary: #64748B;
+  --accent-primary: #B8965A;
+  --accent-hover: #A07F45;
+  --border-color: #E5E7EB;
+  --nav-height: 76px;
+}
+
+.dark {
+  --bg-main: #101114;
+  --bg-secondary: #181A20;
+  --bg-card: #20232B;
+  --text-primary: #F5F5F5;
+  --text-secondary: #A8AFBC;
+  --accent-primary: #D4AF72;
+  --accent-hover: #E3C38B;
+  --border-color: #30343D;
+}
+
 @layer base {
   html {
-    font-family: 'Plus Jakarta Sans', 'Inter', system-ui, sans-serif;
+    font-family: 'Plus Jakarta Sans', Arial, sans-serif;
     scroll-behavior: smooth;
+    background-color: var(--bg-main);
+    color: var(--text-primary);
+  }
+
+  body {
+    background-color: var(--bg-main);
+    color: var(--text-primary);
+    font-size: clamp(15px, 1vw, 16px);
+    font-weight: 400;
+    line-height: 1.65;
+    overflow-x: hidden;
+    transition: background-color 300ms ease, color 300ms ease;
+  }
+
+  h1, h2, h3, .font-heading {
+    font-family: 'Playfair Display', Georgia, serif;
+    line-height: 1.15;
   }
 
   .tabular-nums {
@@ -13,21 +53,77 @@
   }
 }
 
+/* Smooth anchor offset for sticky/fixed header */
+.section-anchor {
+  scroll-margin-top: 84px;
+}
+
+/* Typography scale utilities */
+.type-hotel-name {
+  font-family: 'Playfair Display', Georgia, serif;
+  font-size: clamp(20px, 1.8vw, 26px);
+  font-weight: 600;
+  line-height: 1.15;
+}
+
+.type-hero-heading {
+  font-family: 'Playfair Display', Georgia, serif;
+  font-size: clamp(38px, 5.2vw, 76px);
+  font-weight: 600;
+  line-height: 1.15;
+  letter-spacing: -0.015em;
+}
+
+.type-hero-subtitle {
+  font-family: 'Playfair Display', Georgia, serif;
+  font-size: clamp(16px, 1.6vw, 20px);
+  font-weight: 500;
+  line-height: 1.4;
+}
+
+.type-section-heading {
+  font-family: 'Playfair Display', Georgia, serif;
+  font-size: clamp(30px, 3.4vw, 48px);
+  font-weight: 600;
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+}
+
+.type-section-subtitle {
+  font-size: clamp(16px, 1.4vw, 20px);
+  font-weight: 400;
+  line-height: 1.6;
+}
+
+.type-card-heading {
+  font-family: 'Playfair Display', Georgia, serif;
+  font-size: clamp(20px, 1.8vw, 24px);
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+.type-dashboard-title {
+  font-family: 'Playfair Display', Georgia, serif;
+  font-size: clamp(24px, 2.2vw, 32px);
+  font-weight: 600;
+  line-height: 1.2;
+}
+
 @layer components {
   .luxury-card {
-    @apply rounded-xl border border-ivory-300 bg-white shadow-luxury transition-colors dark:border-navy-700/70 dark:bg-navy-900;
+    @apply rounded-xl border bg-[var(--bg-card)] text-[var(--text-primary)] border-[var(--border-color)] shadow-luxury transition-colors duration-300;
   }
 
   .luxury-input {
-    @apply w-full rounded-lg border border-ivory-300 bg-white px-3.5 py-2.5 text-sm text-navy-900 placeholder:text-slate-400 focus:border-gold-500 focus:outline-none focus:ring-2 focus:ring-gold-500/20 dark:border-navy-700 dark:bg-navy-800 dark:text-ivory-100 dark:placeholder:text-slate-500;
+    @apply w-full rounded-lg border border-[var(--border-color)] bg-[var(--bg-card)] px-3.5 py-2.5 text-base text-[var(--text-primary)] placeholder:text-[var(--text-secondary)] transition-colors duration-300 focus:border-[var(--accent-primary)] focus:outline-none focus:ring-2 focus:ring-gold-500/20;
   }
 
   .luxury-label {
-    @apply mb-1.5 block text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-300;
+    @apply mb-1.5 block text-sm font-medium text-[var(--text-secondary)];
   }
 }
 
-/* Cinematic Zoom-Out Ken Burns & Smooth Text Entrance */
+/* Cinematic Zoom-Out Ken Burns & Smooth Entrance */
 @keyframes kenBurnsSlow {
   0% {
     transform: scale(1.12) translate3d(0, 0, 0);
@@ -40,7 +136,7 @@
 @keyframes heroFadeUp {
   0% {
     opacity: 0;
-    transform: translateY(16px);
+    transform: translateY(14px);
   }
   100% {
     opacity: 1;
@@ -57,22 +153,12 @@
   animation: heroFadeUp 0.85s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
-.animate-hero-enter-delay-1 {
-  animation: heroFadeUp 0.85s cubic-bezier(0.22, 1, 0.36, 1) 0.14s both;
-}
-
-.animate-hero-enter-delay-2 {
-  animation: heroFadeUp 0.85s cubic-bezier(0.22, 1, 0.36, 1) 0.28s both;
-}
-
 @media (prefers-reduced-motion: reduce) {
   html {
-    scroll-behavior: auto;
+    scroll-behavior: auto !important;
   }
   .animate-ken-burns,
-  .animate-hero-enter,
-  .animate-hero-enter-delay-1,
-  .animate-hero-enter-delay-2 {
+  .animate-hero-enter {
     animation: none !important;
     transform: none !important;
   }
@@ -91,5 +177,5 @@
   border-radius: 9999px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(200, 162, 83, 0.6);
+  background: var(--accent-primary);
 }
