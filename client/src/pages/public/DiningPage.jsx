@@ -124,8 +124,8 @@ export default function DiningPage() {
             onClick={() => setCategory(key)}
             className={`rounded-full px-4 py-2 text-xs font-semibold transition ${
               category === key
-                ? 'bg-navy-900 text-white dark:bg-gold-500 dark:text-navy-950'
-                : 'border border-ivory-300 bg-white text-slate-700 hover:bg-ivory-200 dark:border-navy-700 dark:bg-navy-900 dark:text-slate-300'
+                ? 'bg-[var(--accent-primary)] text-[#101114]'
+                : 'border border-[var(--border-color)] bg-[var(--bg-card)] text-[var(--text-secondary)] hover:border-[var(--accent-primary)]'
             }`}
           >
             {label}
@@ -253,7 +253,7 @@ export default function DiningPage() {
                   />
                 </div>
 
-                <div className="space-y-1.5 rounded-xl bg-ivory-100 p-3.5 text-sm dark:bg-navy-800">
+                <div className="space-y-1.5 rounded-xl bg-[var(--bg-secondary)] p-3.5 text-sm">
                   <div className="flex justify-between text-slate-600 dark:text-slate-300">
                     <span>Subtotal</span>
                     <span className="tabular-nums">${subtotal.toFixed(2)}</span>
