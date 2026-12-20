@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <defs>
+    <linearGradient id="orbitGold" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#F6D365" />
+      <stop offset="50%" stop-color="#D4AF37" />
+      <stop offset="100%" stop-color="#B08A3E" />
+    </linearGradient>
+  </defs>
+  <rect width="128" height="128" rx="26" fill="#0B162C" />
+  <!-- Upper-inner dark/white orbital crescent matching Orbit logo -->
+  <path
+    d="M 66 20 C 44 20 28 36 28 58 C 28 78 44 96 66 96 C 88 96 104 78 104 58 C 104 42 94 28 79 23 C 89 29 94 40 93 52 C 91 71 74 84 55 82 C 42 80 33 70 32 57 C 32 39 47 25 66 25 C 71 25 76 26 80 28 C 76 23 71 20 66 20 Z"
+    fill="#FAF8F5"
+  />
+  <!-- Diagonal sweeping golden orbital ring -->
+  <path
+    d="M 22 48 C 14 68 33 88 64 88 C 94 88 114 64 107 40 C 105 33 100 28 93 24 C 101 31 103 40 100 50 C 94 68 74 79 52 77 C 32 75 20 63 22 48 Z"
+    fill="url(#orbitGold)"
+  />
+</svg>

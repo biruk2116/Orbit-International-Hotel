@@ -1,0 +1,14 @@
+{
+  "name": "orbit-international-hotel-hms",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Orbit International Hotel — Full-Stack Luxury Hospitality Management System",
+  "scripts": {
+    "install:all": "npm --prefix server install && npm --prefix client install",
+    "seed": "npm --prefix server run seed",
+    "dev:server": "npm --prefix server run dev",
+    "dev:client": "npm --prefix client run dev",
+    "build:client": "npm --prefix client run build",
+    "start:server": "npm --prefix server start"
+  }
+}

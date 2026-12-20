@@ -1,0 +1,21 @@
+module.exports = {
+  ROOM_STATUSES: ['available', 'occupied', 'reserved', 'maintenance'],
+  CLEANING_STATUSES: ['clean', 'dirty', 'cleaning_in_progress', 'inspected', 'ready_for_guest'],
+  RESERVATION_STATUSES: ['pending', 'confirmed', 'checked_in', 'checked_out', 'cancelled', 'no_show'],
+  PAYMENT_METHODS: ['cash', 'card', 'bank_transfer', 'mobile'],
+  PAYMENT_STATUSES: ['unpaid', 'partial', 'paid', 'refunded'],
+  ORDER_STATUSES: ['pending', 'preparing', 'ready', 'delivering', 'delivered', 'cancelled'],
+  SERVICE_REQUEST_TYPES: ['concierge', 'laundry', 'extra_amenities', 'wake_up_call', 'airport_transfer', 'housekeeping', 'other'],
+  SERVICE_REQUEST_STATUSES: ['open', 'in_progress', 'completed', 'cancelled'],
+  MAINTENANCE_SEVERITIES: ['low', 'medium', 'high', 'critical'],
+  MAINTENANCE_STATUSES: ['open', 'in_progress', 'resolved', 'closed'],
+  MENU_CATEGORIES: ['breakfast', 'appetizers', 'mains', 'desserts', 'beverages', 'wines_spirits'],
+  ROOM_CATEGORIES: [
+    'Standard Room',
+    'Deluxe Room',
+    'Executive Room',
+    'Family Room',
+    'Junior Suite',
+    'Presidential Suite',
+  ],
+};

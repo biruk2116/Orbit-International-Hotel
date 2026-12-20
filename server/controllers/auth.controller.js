@@ -1,97 +1,210 @@
-const User = require('../models/User');
-const ApiResponse = require('../utils/ApiResponse');
-const { generateAccessToken, generateRefreshToken, setRefreshTokenCookie } = require('../utils/generateToken');
-const { sendEmail } = require('../utils/sendEmail');
-const { welcomeEmail } = require('../utils/emailTemplates');
 const jwt = require('jsonwebtoken');
+const User = require('../models/User');
+const Guest = require('../models/Guest');
+const Role = require('../models/Role');
+const Staff = require('../models/Staff');
+const env = require('../config/env');
+const { ROLES, ROLE_PERMISSIONS } = require('../config/roles');
+const ApiResponse = require('../utils/ApiResponse');
+const { logActivity } = require('../services/activity.service');
 
-// @POST /api/auth/register
-const register = async (req, res, next) => {
-  try {
-    const { name, email, password, phone } = req.body;
-    const exists = await User.findOne({ email });
-    if (exists) return ApiResponse.error(res, 'Email already registered.');
+const signAccessToken = (user) =>
+  jwt.sign({ id: user._id, role: user.role }, env.jwtSecret, { expiresIn: env.jwtExpiresIn });
 
-    const user = await User.create({ name, email, passwordHash: password, phone, role: 'customer' });
+const signRefreshToken = (user) =>
+  jwt.sign({ id: user._id }, env.jwtRefreshSecret, { expiresIn: env.jwtRefreshExpiresIn });
 
-    const accessToken = generateAccessToken(user._id, user.role);
-    const refreshToken = generateRefreshToken(user._id);
-    user.refreshToken = refreshToken;
-    await user.save({ validateBeforeSave: false });
-    setRefreshTokenCookie(res, refreshToken);
-
-    // Send welcome email (non-blocking)
-    sendEmail({ to: email, subject: 'Welcome to Orbit International Hotel!', html: welcomeEmail(user) }).catch(console.error);
-
-    ApiResponse.created(res, { user, accessToken }, 'Registration successful! Welcome to Orbit International Hotel.');
-  } catch (error) { next(error); }
+const setAuthCookies = (res, accessToken, refreshToken) => {
+  const cookieOpts = {
+    httpOnly: true,
+    sameSite: 'lax',
+    secure: env.nodeEnv === 'production',
+  };
+  res.cookie('accessToken', accessToken, { ...cookieOpts, maxAge: 24 * 60 * 60 * 1000 });
+  res.cookie('refreshToken', refreshToken, { ...cookieOpts, maxAge: 7 * 24 * 60 * 60 * 1000 });
 };
 
-// @POST /api/auth/login
+const getUserPermissions = async (roleName) => {
+  const roleDoc = await Role.findOne({ name: roleName }).lean();
+  return roleDoc?.permissions || ROLE_PERMISSIONS[roleName] || [];
+};
+
+const register = async (req, res, next) => {
+  try {
+    const { name, email, password, phone, nationality } = req.body;
+    const exists = await User.findOne({ email: email.toLowerCase() });
+    if (exists) {
+      return ApiResponse.error(res, 'An account with this email already exists.', 409);
+    }
+
+    const roleDoc = await Role.findOne({ name: ROLES.GUEST });
+    const user = await User.create({
+      name,
+      email: email.toLowerCase(),
+      passwordHash: password,
+      phone,
+      role: ROLES.GUEST,
+      roleId: roleDoc?._id,
+    });
+
+    const nameParts = name.trim().split(/\s+/);
+    const firstName = nameParts[0] || name;
+    const lastName = nameParts.slice(1).join(' ') || 'Guest';
+
+    // Link existing guest profile by email if walk-in existed, or create new
+    let guest = await Guest.findOne({ email: user.email });
+    if (guest) {
+      guest.userId = user._id;
+      guest.phone = guest.phone || phone;
+      await guest.save();
+    } else {
+      guest = await Guest.create({
+        userId: user._id,
+        firstName,
+        lastName,
+        email: user.email,
+        phone,
+        nationality: nationality || 'International',
+      });
+    }
+
+    const accessToken = signAccessToken(user);
+    const refreshToken = signRefreshToken(user);
+    user.refreshToken = refreshToken;
+    user.lastLogin = new Date();
+    await user.save({ validateBeforeSave: false });
+    setAuthCookies(res, accessToken, refreshToken);
+
+    await logActivity({
+      actor: user,
+      action: 'REGISTER',
+      module: 'auth',
+      entityType: 'User',
+      entityId: user._id,
+      description: `New guest registered: ${user.name} (${user.email})`,
+    });
+
+    const permissions = await getUserPermissions(user.role);
+    ApiResponse.created(res, { user, guest, permissions, accessToken }, 'Welcome to Orbit International Hotel.');
+  } catch (error) {
+    next(error);
+  }
+};
+
 const login = async (req, res, next) => {
   try {
     const { email, password } = req.body;
-    const user = await User.findOne({ email }).select('+passwordHash');
-    if (!user || !user.isActive) return ApiResponse.unauthorized(res, 'Invalid credentials.');
+    const user = await User.findOne({ email: email.toLowerCase() }).select('+passwordHash');
+    if (!user) {
+      return ApiResponse.unauthorized(res, 'Invalid email or password.');
+    }
+    if (!user.isActive) {
+      return ApiResponse.forbidden(res, 'This account has been deactivated.');
+    }
 
     const isMatch = await user.comparePassword(password);
-    if (!isMatch) return ApiResponse.unauthorized(res, 'Invalid credentials.');
+    if (!isMatch) {
+      return ApiResponse.unauthorized(res, 'Invalid email or password.');
+    }
 
-    user.lastLogin = new Date();
-    const accessToken = generateAccessToken(user._id, user.role);
-    const refreshToken = generateRefreshToken(user._id);
+    const accessToken = signAccessToken(user);
+    const refreshToken = signRefreshToken(user);
     user.refreshToken = refreshToken;
+    user.lastLogin = new Date();
     await user.save({ validateBeforeSave: false });
-    setRefreshTokenCookie(res, refreshToken);
+    setAuthCookies(res, accessToken, refreshToken);
 
-    ApiResponse.success(res, { user, accessToken }, 'Login successful.');
-  } catch (error) { next(error); }
+    const [permissions, guest, staff] = await Promise.all([
+      getUserPermissions(user.role),
+      user.role === ROLES.GUEST ? Guest.findOne({ userId: user._id }) : null,
+      user.role !== ROLES.GUEST ? Staff.findOne({ userId: user._id }) : null,
+    ]);
+
+    await logActivity({
+      actor: user,
+      action: 'LOGIN',
+      module: 'auth',
+      entityType: 'User',
+      entityId: user._id,
+      description: `${user.name} signed in as ${user.role}`,
+    });
+
+    ApiResponse.success(res, { user, guest, staff, permissions, accessToken }, 'Login successful.');
+  } catch (error) {
+    next(error);
+  }
 };
 
-// @POST /api/auth/logout
 const logout = async (req, res, next) => {
   try {
-    const user = await User.findById(req.user._id);
-    if (user) { user.refreshToken = null; await user.save({ validateBeforeSave: false }); }
+    if (req.user) {
+      await User.findByIdAndUpdate(req.user._id, { refreshToken: null });
+    }
+    res.clearCookie('accessToken');
     res.clearCookie('refreshToken');
-    ApiResponse.success(res, {}, 'Logged out successfully.');
-  } catch (error) { next(error); }
+    ApiResponse.success(res, {}, 'Signed out successfully.');
+  } catch (error) {
+    next(error);
+  }
 };
 
-// @POST /api/auth/refresh
 const refreshToken = async (req, res, next) => {
   try {
-    const token = req.cookies.refreshToken;
-    if (!token) return ApiResponse.unauthorized(res, 'No refresh token.');
+    const token = req.cookies?.refreshToken || req.body?.refreshToken;
+    if (!token) {
+      return ApiResponse.unauthorized(res, 'Refresh token missing.');
+    }
 
-    const decoded = jwt.verify(token, process.env.JWT_REFRESH_SECRET);
-    const user = await User.findById(decoded.id);
-    if (!user || user.refreshToken !== token) return ApiResponse.unauthorized(res, 'Invalid refresh token.');
+    const decoded = jwt.verify(token, env.jwtRefreshSecret);
+    const user = await User.findById(decoded.id).select('+refreshToken');
+    if (!user || !user.isActive || user.refreshToken !== token) {
+      return ApiResponse.unauthorized(res, 'Invalid refresh token.');
+    }
 
-    const accessToken = generateAccessToken(user._id, user.role);
+    const accessToken = signAccessToken(user);
+    res.cookie('accessToken', accessToken, {
+      httpOnly: true,
+      sameSite: 'lax',
+      secure: env.nodeEnv === 'production',
+      maxAge: 24 * 60 * 60 * 1000,
+    });
+
     ApiResponse.success(res, { accessToken }, 'Token refreshed.');
-  } catch (error) { next(error); }
+  } catch (error) {
+    return ApiResponse.unauthorized(res, 'Session expired. Please sign in again.');
+  }
 };
 
-// @GET /api/auth/me
 const getMe = async (req, res, next) => {
   try {
-    const user = await User.findById(req.user._id);
-    ApiResponse.success(res, { user });
-  } catch (error) { next(error); }
+    const [permissions, guest, staff] = await Promise.all([
+      getUserPermissions(req.user.role),
+      req.user.role === ROLES.GUEST ? Guest.findOne({ userId: req.user._id }) : null,
+      req.user.role !== ROLES.GUEST ? Staff.findOne({ userId: req.user._id }) : null,
+    ]);
+    ApiResponse.success(res, { user: req.user, guest, staff, permissions });
+  } catch (error) {
+    next(error);
+  }
 };
 
-// @PUT /api/auth/change-password
 const changePassword = async (req, res, next) => {
   try {
     const { currentPassword, newPassword } = req.body;
+    if (!currentPassword || !newPassword || newPassword.length < 6) {
+      return ApiResponse.error(res, 'Provide current password and a new password of at least 6 characters.');
+    }
     const user = await User.findById(req.user._id).select('+passwordHash');
     const isMatch = await user.comparePassword(currentPassword);
-    if (!isMatch) return ApiResponse.error(res, 'Current password is incorrect.');
+    if (!isMatch) {
+      return ApiResponse.error(res, 'Current password is incorrect.');
+    }
     user.passwordHash = newPassword;
     await user.save();
-    ApiResponse.success(res, {}, 'Password changed successfully.');
-  } catch (error) { next(error); }
+    ApiResponse.success(res, {}, 'Password updated successfully.');
+  } catch (error) {
+    next(error);
+  }
 };
 
 module.exports = { register, login, logout, refreshToken, getMe, changePassword };
