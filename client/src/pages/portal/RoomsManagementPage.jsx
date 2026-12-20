@@ -175,7 +175,7 @@ export default function RoomsManagementPage() {
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          <div className="inline-flex rounded-lg border border-ivory-300 bg-white p-1 dark:border-navy-700 dark:bg-navy-900">
+          <div className="inline-flex rounded-lg border border-[var(--border-color)] bg-[var(--bg-card)] p-1">
             <button
               onClick={() => setTab('rooms')}
               className={`rounded-md px-3 py-1.5 text-xs font-semibold ${
@@ -223,8 +223,8 @@ export default function RoomsManagementPage() {
                 onClick={() => setStatusFilter(s)}
                 className={`rounded-full px-3.5 py-1.5 text-xs font-semibold capitalize ${
                   statusFilter === s
-                    ? 'bg-navy-900 text-white dark:bg-gold-500 dark:text-navy-950'
-                    : 'border border-ivory-300 bg-white text-slate-600 dark:border-navy-700 dark:bg-navy-900 dark:text-slate-300'
+                    ? 'bg-[var(--accent-primary)] text-[#101114]'
+                    : 'border border-[var(--border-color)] bg-[var(--bg-card)] text-[var(--text-secondary)] hover:border-[var(--accent-primary)]'
                 }`}
               >
                 {s || 'All Statuses'}
