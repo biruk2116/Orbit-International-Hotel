@@ -50,7 +50,7 @@ export default function LoginPage() {
 
   return (
     <div className="mx-auto flex min-h-[calc(100vh-4rem)] max-w-6xl items-center px-4 py-10 sm:px-6 lg:px-8">
-      <div className="grid w-full overflow-hidden rounded-2xl border border-ivory-300 bg-white shadow-luxury-lg dark:border-navy-800 dark:bg-navy-900 lg:grid-cols-2">
+      <div className="luxury-card grid w-full overflow-hidden lg:grid-cols-2">
         {/* Left Visual */}
         <div className="relative hidden flex-col justify-between bg-navy-950 p-10 text-white lg:flex">
           <img
@@ -136,7 +136,7 @@ export default function LoginPage() {
                     setPassword('Orbit@2026');
                     performLogin(acc.email, 'Orbit@2026');
                   }}
-                  className="rounded-lg border border-ivory-300 bg-ivory-50 px-2.5 py-2 text-left text-xs font-semibold text-navy-900 transition hover:border-gold-500 hover:bg-gold-500/10 dark:border-navy-700 dark:bg-navy-800 dark:text-ivory-100"
+                  className="rounded-lg border border-[var(--border-color)] bg-[var(--bg-secondary)] px-2.5 py-2 text-left text-xs font-semibold text-[var(--text-primary)] transition hover:border-[var(--accent-primary)]"
                 >
                   {acc.label}
                 </button>
