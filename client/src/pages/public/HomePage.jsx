@@ -1,46 +1,156 @@
-import { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { Link, useLocation } from 'react-router-dom';
 import {
   ArrowRight,
+  ChevronLeft,
+  ChevronRight,
+  Clock,
+  Globe,
+  Mail,
+  MapPin,
+  Phone,
   Star,
   UtensilsCrossed,
-  ShieldCheck,
-  Wifi,
-  Car,
-  Waves,
-  CheckCircle2,
+  X,
 } from 'lucide-react';
 import api from '../../services/api';
-import Button from '../../components/common/Button';
-import HeroCarousel from '../../components/home/HeroCarousel';
-import { BRAND_CONFIG, HERO_SLIDES, HOTEL_GALLERY_IMAGES } from '../../config/media';
+import { useAuth } from '../../context/AuthContext';
 import { useSocket } from '../../context/SocketContext';
+import {
+  BRAND_CONFIG,
+  GALLERY_ITEMS,
+  HERO_SLIDES,
+  HOTEL_GALLERY_IMAGES,
+} from '../../config/media';
+import HeroCarousel from '../../components/home/HeroCarousel';
+import GalleryCard from '../../components/home/GalleryCard';
+import RoomCard from '../../components/rooms/RoomCard';
+import SectionHeading from '../../components/common/SectionHeading';
+import FormInput from '../../components/common/FormInput';
+import { PrimaryButton, SecondaryButton } from '../../components/common/Button';
+import { scrollToSectionById } from '../../components/layout/PublicNavbar';
+
+const MENU_CATEGORY_LABELS = {
+  all: 'All',
+  breakfast: 'Breakfast',
+  appetizers: 'Appetizers',
+  mains: 'Mains',
+  desserts: 'Desserts',
+  beverages: 'Beverages',
+  wines_spirits: 'Wines & Spirits',
+};
 
 export default function HomePage() {
+  const location = useLocation();
+  const { isAuthenticated } = useAuth();
   const { addToast } = useSocket();
+
   const [categories, setCategories] = useState([]);
+  const [rooms, setRooms] = useState([]);
+  const [menuItems, setMenuItems] = useState([]);
+  const [activeMenuCat, setActiveMenuCat] = useState('all');
   const [reviews, setReviews] = useState([]);
   const [reviewStats, setReviewStats] = useState({ averageRating: 4.9, totalReviews: 0 });
-  const [contact, setContact] = useState({ name: '', email: '', subject: '', message: '' });
+
+  // Gallery Lightbox
+  const [lightboxIndex, setLightboxIndex] = useState(null);
+
+  // Contact Form
+  const [contact, setContact] = useState({ name: '', email: '', phone: '', subject: '', message: '' });
+  const [contactErrors, setContactErrors] = useState({});
   const [sendingContact, setSendingContact] = useState(false);
 
+  // Load real backend data
   useEffect(() => {
     api.get('/room-categories?activeOnly=true').then((res) => {
       setCategories(res.data?.data?.categories || []);
     }).catch(() => {});
+
+    api.get('/rooms?limit=30').then((res) => {
+      setRooms(res.data?.data || []);
+    }).catch(() => {});
+
+    api.get('/restaurant/menu?availableOnly=true').then((res) => {
+      setMenuItems(res.data?.data?.items || []);
+    }).catch(() => {});
+
     api.get('/reviews?limit=3').then((res) => {
       setReviews(res.data?.data || []);
       if (res.data?.stats) setReviewStats(res.data.stats);
     }).catch(() => {});
   }, []);
 
+  // Support direct hash links like /#rooms, /#contact, or navigation from other pages
+  useEffect(() => {
+    if (!location.hash) return;
+    const targetId = location.hash.replace('#', '');
+    const timer = setTimeout(() => {
+      scrollToSectionById(targetId);
+    }, 80);
+    return () => clearTimeout(timer);
+  }, [location.hash]);
+
+  // Keyboard navigation for gallery lightbox
+  const openLightbox = (index) => setLightboxIndex(index);
+  const closeLightbox = () => setLightboxIndex(null);
+
+  const prevLightbox = useCallback(() => {
+    setLightboxIndex((idx) => (idx === null ? null : (idx - 1 + GALLERY_ITEMS.length) % GALLERY_ITEMS.length));
+  }, []);
+
+  const nextLightbox = useCallback(() => {
+    setLightboxIndex((idx) => (idx === null ? null : (idx + 1) % GALLERY_ITEMS.length));
+  }, []);
+
+  useEffect(() => {
+    if (lightboxIndex === null) return undefined;
+    const onKeyDown = (e) => {
+      if (e.key === 'Escape') closeLightbox();
+      if (e.key === 'ArrowLeft') prevLightbox();
+      if (e.key === 'ArrowRight') nextLightbox();
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [lightboxIndex, prevLightbox, nextLightbox]);
+
+  // Map one sample available room ID per category for direct booking / detail links
+  const roomByCategoryId = useMemo(() => {
+    const map = {};
+    rooms.forEach((r) => {
+      const catId = r.categoryId?._id;
+      if (catId && !map[catId]) {
+        map[catId] = r._id;
+      }
+    });
+    return map;
+  }, [rooms]);
+
+  const filteredDishes = useMemo(() => {
+    const list = activeMenuCat === 'all'
+      ? menuItems
+      : menuItems.filter((item) => item.category === activeMenuCat);
+    return list.slice(0, 6);
+  }, [menuItems, activeMenuCat]);
+
+  const validateContact = () => {
+    const errs = {};
+    if (contact.name.trim().length < 2) errs.name = 'Please enter your full name.';
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(contact.email)) errs.email = 'Please enter a valid email address.';
+    if (contact.subject.trim().length < 3) errs.subject = 'Please enter a brief subject.';
+    if (contact.message.trim().length < 10) errs.message = 'Please enter at least 10 characters.';
+    setContactErrors(errs);
+    return Object.keys(errs).length === 0;
+  };
+
   const handleContactSubmit = async (e) => {
     e.preventDefault();
+    if (!validateContact()) return;
     setSendingContact(true);
     try {
       await api.post('/contact', contact);
-      addToast({ title: 'Inquiry Sent', message: 'Our concierge team will reply shortly.', type: 'success' });
-      setContact({ name: '', email: '', subject: '', message: '' });
+      addToast({ title: 'Inquiry Sent', message: 'Our concierge desk will respond shortly.', type: 'success' });
+      setContact({ name: '', email: '', phone: '', subject: '', message: '' });
+      setContactErrors({});
     } catch (err) {
       addToast({ title: 'Unable to send', message: err.message, type: 'error' });
     } finally {
@@ -48,228 +158,438 @@ export default function HomePage() {
     }
   };
 
+  const activeGalleryItem = lightboxIndex !== null ? GALLERY_ITEMS[lightboxIndex] : null;
+
   return (
-    <div>
-      {/* Full-Width Cinematic Hero Carousel — strictly 2 clean lines of text */}
+    <div className="bg-[var(--bg-main)] text-[var(--text-primary)] transition-colors duration-300">
+      {/* 1. Full-Screen Cinematic Hero Carousel — Strictly 2 Clean Lines */}
       <HeroCarousel slides={HERO_SLIDES} intervalMs={5000}>
-        <div className="max-w-2xl">
-          <h1 className="animate-hero-enter font-serif text-4xl font-semibold leading-tight tracking-tight text-ivory-50 drop-shadow-sm sm:text-5xl lg:text-6xl">
+        <div className="max-w-3xl">
+          <h1 className="animate-hero-enter type-hero-heading text-[#FAF9F6] drop-shadow-sm">
             {BRAND_CONFIG.name}
-            <span className="mt-1 block font-serif text-2xl font-normal italic text-gold-300 sm:text-3xl lg:text-4xl">
+            <span className="type-hero-subtitle mt-2 block italic text-[#D4AF72]">
               {BRAND_CONFIG.tagline}
             </span>
           </h1>
         </div>
       </HeroCarousel>
 
-      {/* Signature Accommodations Showcase */}
-      <section id="section-rooms" className="mx-auto max-w-7xl px-4 py-20 sm:px-6 lg:px-8">
-        <div className="flex flex-wrap items-end justify-between gap-4 border-b border-ivory-300 pb-6 dark:border-navy-800">
-          <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.22em] text-gold-600 dark:text-gold-400">
-              Accommodations
-            </p>
-            <h2 className="mt-2 font-serif text-3xl font-semibold tracking-tight text-navy-900 dark:text-ivory-100 sm:text-4xl">
-              Signature Rooms & Suites
-            </h2>
-          </div>
-          <Link
-            to="/rooms"
-            className="inline-flex items-center gap-1.5 text-sm font-semibold text-gold-600 transition hover:text-gold-700 dark:text-gold-400"
-          >
-            Browse All Rooms <ArrowRight className="h-4 w-4" />
-          </Link>
-        </div>
-
-        <div className="mt-10 grid gap-7 sm:grid-cols-2 lg:grid-cols-3">
-          {categories.map((cat) => (
-            <Link
-              key={cat._id}
-              to={`/rooms?category=${cat.slug}`}
-              className="group overflow-hidden rounded-xl border border-ivory-300 bg-white transition duration-300 hover:-translate-y-0.5 hover:border-gold-500/60 dark:border-navy-800 dark:bg-navy-900"
-            >
-              <div className="relative h-60 overflow-hidden">
-                <img
-                  src={cat.images?.[0] || HOTEL_GALLERY_IMAGES.deluxeRoom}
-                  alt={cat.name}
-                  className="h-full w-full object-cover transition duration-700 group-hover:scale-105"
-                />
-                <div className="absolute right-3 top-3 rounded-md bg-navy-950/85 px-3 py-1 text-xs font-semibold text-gold-300 backdrop-blur-sm">
-                  From ${cat.basePricePerNight}/night
-                </div>
-              </div>
-              <div className="p-6">
-                <div className="flex items-baseline justify-between gap-2">
-                  <h3 className="font-serif text-2xl font-semibold text-navy-900 dark:text-ivory-100">
-                    {cat.name}
-                  </h3>
-                  <span className="text-xs font-medium text-slate-500 dark:text-slate-400">
-                    {cat.sizeSqm} m²
-                  </span>
-                </div>
-                <p className="mt-2 line-clamp-2 text-sm leading-relaxed text-slate-600 dark:text-slate-300">
-                  {cat.tagline || cat.description}
-                </p>
-                <div className="mt-5 flex items-center justify-between border-t border-ivory-200 pt-3.5 text-xs text-slate-500 dark:border-navy-800 dark:text-slate-400">
-                  <span>{cat.bedType} • Up to {cat.maxAdults} guests</span>
-                  <span className="font-semibold text-emerald-700 dark:text-emerald-400">
-                    {cat.availableRooms} available
-                  </span>
-                </div>
-              </div>
-            </Link>
-          ))}
-        </div>
-      </section>
-
-      {/* Dining & Hospitality Feature (showcasing user's real hotel dining room) */}
-      <section id="section-dining" className="border-y border-ivory-300 bg-ivory-200/50 py-20 dark:border-navy-800 dark:bg-navy-900/40">
+      {/* 2. Our Story (#story) */}
+      <section
+        id="story"
+        className="section-anchor border-b border-[var(--border-color)] bg-[var(--bg-main)] py-20 lg:py-24 transition-colors duration-300"
+      >
         <div className="mx-auto grid max-w-7xl items-center gap-12 px-4 sm:px-6 lg:grid-cols-2 lg:px-8">
-          <div className="overflow-hidden rounded-xl border border-ivory-300 bg-white dark:border-navy-700 dark:bg-navy-900">
+          <div className="order-2 lg:order-1">
+            <p className="text-xs font-semibold uppercase tracking-[0.22em] text-[var(--accent-primary)]">
+              Our Story
+            </p>
+            <h2 className="type-section-heading mt-3 text-[var(--text-primary)]">
+              A Sanctuary Crafted Around Thoughtful Hospitality
+            </h2>
+            <p className="mt-5 text-[var(--text-secondary)]">
+              Founded with a singular dedication to warm, attentive service, {BRAND_CONFIG.name} blends timeless architectural grace with contemporary international comfort. Every balcony, dining table, and suite is curated to feel effortlessly restorative.
+            </p>
+            <p className="mt-4 text-[var(--text-secondary)]">
+              From seamless arrival and personalized pillow menus to around-the-clock culinary and concierge care, our philosophy remains simple: true luxury lies in calm precision and genuine human warmth.
+            </p>
+
+            <div className="mt-8 grid grid-cols-3 gap-4 border-t border-[var(--border-color)] pt-6">
+              <div>
+                <p className="font-serif text-2xl font-semibold text-[var(--accent-primary)] sm:text-3xl">
+                  {categories.length || 6}
+                </p>
+                <p className="mt-1 text-xs text-[var(--text-secondary)]">Suite Tiers</p>
+              </div>
+              <div>
+                <p className="font-serif text-2xl font-semibold text-[var(--accent-primary)] sm:text-3xl">
+                  24/7
+                </p>
+                <p className="mt-1 text-xs text-[var(--text-secondary)]">Concierge Desk</p>
+              </div>
+              <div>
+                <p className="font-serif text-2xl font-semibold text-[var(--accent-primary)] sm:text-3xl">
+                  {reviewStats.averageRating || '4.9'} ★
+                </p>
+                <p className="mt-1 text-xs text-[var(--text-secondary)]">Guest Rating</p>
+              </div>
+            </div>
+          </div>
+
+          <div className="order-1 overflow-hidden rounded-xl border border-[var(--border-color)] bg-[var(--bg-card)] shadow-luxury lg:order-2">
             <img
-              src={HOTEL_GALLERY_IMAGES.diningHall}
-              alt={`${BRAND_CONFIG.name} Sunlit Dining Room`}
-              className="h-80 w-full object-cover sm:h-[420px]"
+              src={HOTEL_GALLERY_IMAGES.twilight}
+              alt={`${BRAND_CONFIG.name} architectural entrance`}
+              loading="lazy"
+              className="h-80 w-full object-cover sm:h-[440px]"
             />
           </div>
-          <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.22em] text-gold-600 dark:text-gold-400">
-              Culinary & Wellness
-            </p>
-            <h2 className="mt-2 font-serif text-3xl font-semibold text-navy-900 dark:text-ivory-100 sm:text-4xl">
-              Signature Dining & 24-Hour Room Service
-            </h2>
-            <p className="mt-4 text-sm leading-relaxed text-slate-600 dark:text-slate-300">
-              Begin your morning in our sunlit dining hall or enjoy curated seasonal dishes delivered seamlessly to your suite folio at any hour.
-            </p>
-            <div className="mt-7 grid grid-cols-2 gap-4">
-              {[
-                { icon: UtensilsCrossed, title: 'Orbit Dining Room', desc: 'Breakfast through midnight service' },
-                { icon: Waves, title: 'Wellness & Spa', desc: 'Restorative thermal treatments' },
-                { icon: Car, title: 'Chauffeur Service', desc: 'Private airport transfers on demand' },
-                { icon: Wifi, title: 'High-Speed Fiber', desc: 'Seamless connectivity throughout' },
-              ].map((feat) => (
-                <div key={feat.title} className="rounded-lg border border-ivory-300 bg-white p-4 dark:border-navy-700 dark:bg-navy-900">
-                  <feat.icon className="h-5 w-5 text-gold-500" />
-                  <p className="mt-2.5 text-sm font-semibold text-navy-900 dark:text-ivory-100">{feat.title}</p>
-                  <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">{feat.desc}</p>
-                </div>
-              ))}
-            </div>
-            <div className="mt-7 flex gap-3">
-              <Link to="/dining">
-                <Button variant="primary">Explore Menu</Button>
+        </div>
+      </section>
+
+      {/* 3. Rooms Showcase (#rooms) */}
+      <section
+        id="rooms"
+        className="section-anchor bg-[var(--bg-secondary)] py-20 lg:py-24 transition-colors duration-300"
+      >
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <SectionHeading
+            eyebrow="Accommodations"
+            title="Rooms & Luxury Suites"
+            subtitle="Explore real-time availability, architectural layouts, and direct rates across our six accommodation tiers."
+            action={
+              <Link
+                to="/rooms"
+                className="inline-flex items-center gap-1.5 text-[15px] font-semibold text-[var(--accent-primary)] transition hover:underline"
+              >
+                Explore All Rooms <ArrowRight className="h-4 w-4" />
               </Link>
-              <Link to="/amenities">
-                <Button variant="secondary">View Amenities</Button>
-              </Link>
-            </div>
+            }
+          />
+
+          <div className="mt-10 grid gap-7 sm:grid-cols-2 lg:grid-cols-3">
+            {categories.map((cat) => (
+              <RoomCard
+                key={cat._id}
+                category={cat}
+                sampleRoomId={roomByCategoryId[cat._id]}
+              />
+            ))}
           </div>
         </div>
       </section>
 
-      {/* Guest Testimonials */}
-      <section id="section-reviews" className="mx-auto max-w-7xl px-4 py-20 sm:px-6 lg:px-8">
-        <div className="flex flex-wrap items-end justify-between gap-4 border-b border-ivory-300 pb-6 dark:border-navy-800">
-          <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.22em] text-gold-600 dark:text-gold-400">
-              Verified Guest Voices
-            </p>
-            <h2 className="mt-2 font-serif text-3xl font-semibold text-navy-900 dark:text-ivory-100 sm:text-4xl">
-              Rated {reviewStats.averageRating} / 5.0 by Our Guests
-            </h2>
-          </div>
-          <Link to="/reviews" className="text-sm font-semibold text-gold-600 hover:underline dark:text-gold-400">
-            Read All Reviews →
-          </Link>
-        </div>
+      {/* 4. Dining Section (#menu) */}
+      <section
+        id="menu"
+        className="section-anchor border-y border-[var(--border-color)] bg-[var(--bg-main)] py-20 lg:py-24 transition-colors duration-300"
+      >
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <div className="grid items-center gap-12 lg:grid-cols-2">
+            <div className="overflow-hidden rounded-xl border border-[var(--border-color)] bg-[var(--bg-card)] shadow-luxury">
+              <img
+                src={HOTEL_GALLERY_IMAGES.diningHall}
+                alt={`${BRAND_CONFIG.name} dining hall`}
+                loading="lazy"
+                className="h-80 w-full object-cover sm:h-[420px]"
+              />
+            </div>
 
-        <div className="mt-10 grid gap-6 md:grid-cols-3">
-          {reviews.map((rev) => (
-            <div key={rev._id} className="luxury-card p-6">
-              <div className="flex items-center gap-1 text-gold-500">
-                {Array.from({ length: rev.rating }).map((_, idx) => (
-                  <Star key={idx} className="h-4 w-4 fill-gold-500" />
+            <div>
+              <p className="text-xs font-semibold uppercase tracking-[0.22em] text-[var(--accent-primary)]">
+                Culinary Experience
+              </p>
+              <h2 className="type-section-heading mt-2 text-[var(--text-primary)]">
+                Signature Dining & Room Service
+              </h2>
+              <p className="mt-4 text-[var(--text-secondary)]">
+                Dine in our sunlit restaurant hall or enjoy chef-prepared seasonal selections delivered directly to your room folio 24 hours a day.
+              </p>
+
+              {/* Category Pills */}
+              <div className="mt-6 flex flex-wrap gap-2">
+                {Object.entries(MENU_CATEGORY_LABELS).map(([key, label]) => (
+                  <button
+                    key={key}
+                    type="button"
+                    onClick={() => setActiveMenuCat(key)}
+                    className={`rounded-lg px-3.5 py-1.5 text-xs font-semibold transition-colors duration-200 ${
+                      activeMenuCat === key
+                        ? 'bg-[var(--accent-primary)] text-[#101114]'
+                        : 'border border-[var(--border-color)] bg-[var(--bg-card)] text-[var(--text-secondary)] hover:border-[var(--accent-primary)] hover:text-[var(--text-primary)]'
+                    }`}
+                  >
+                    {label}
+                  </button>
                 ))}
               </div>
-              <h4 className="mt-3 font-serif text-xl font-semibold text-navy-900 dark:text-ivory-100">
-                {rev.title}
-              </h4>
-              <p className="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-300">
-                "{rev.comment}"
-              </p>
-              <div className="mt-4 border-t border-ivory-200 pt-3 text-xs text-slate-500 dark:border-navy-800">
-                <span className="font-semibold text-navy-900 dark:text-ivory-100">
-                  {rev.guestId?.firstName} {rev.guestId?.lastName}
-                </span>
-                {rev.categoryId?.name ? ` • ${rev.categoryId.name}` : ''}
+
+              {/* Featured Dishes */}
+              <div className="mt-6 divide-y divide-[var(--border-color)] rounded-xl border border-[var(--border-color)] bg-[var(--bg-card)]">
+                {filteredDishes.length === 0 ? (
+                  <p className="p-6 text-center text-sm text-[var(--text-secondary)]">
+                    No featured dishes in this category yet.
+                  </p>
+                ) : (
+                  filteredDishes.map((dish) => (
+                    <div key={dish._id} className="flex items-start justify-between gap-4 px-5 py-3.5">
+                      <div className="min-w-0">
+                        <p className="text-sm font-semibold text-[var(--text-primary)]">{dish.name}</p>
+                        <p className="mt-0.5 line-clamp-1 text-xs text-[var(--text-secondary)]">
+                          {dish.description}
+                        </p>
+                      </div>
+                      <span className="shrink-0 font-serif text-lg font-semibold text-[var(--accent-primary)] tabular-nums">
+                        ${dish.price}
+                      </span>
+                    </div>
+                  ))
+                )}
+              </div>
+
+              <div className="mt-6 flex flex-wrap gap-3">
+                <Link to="/dining">
+                  <PrimaryButton icon={UtensilsCrossed}>View Full Menu</PrimaryButton>
+                </Link>
+                <Link to={isAuthenticated ? '/guest/dining' : '/dining'}>
+                  <SecondaryButton>Order Room Service</SecondaryButton>
+                </Link>
               </div>
             </div>
-          ))}
+          </div>
         </div>
       </section>
 
-      {/* Concierge Inquiry */}
-      <section className="border-t border-ivory-300 bg-charcoal-900 py-20 text-white dark:border-navy-800">
-        <div className="mx-auto grid max-w-7xl gap-12 px-4 sm:px-6 lg:grid-cols-2 lg:px-8">
-          <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.22em] text-gold-400">
-              Personal Concierge
-            </p>
-            <h2 className="mt-2 font-serif text-3xl font-semibold sm:text-4xl">
-              Planning a Private Stay or Event?
-            </h2>
-            <p className="mt-3 text-sm leading-relaxed text-slate-300">
-              Reach the {BRAND_CONFIG.name} concierge desk directly for suite arrangements, executive delegations, airport transfers, or private dining bookings.
-            </p>
-            <ul className="mt-6 space-y-3 text-sm text-slate-300">
-              <li className="flex items-center gap-2.5">
-                <CheckCircle2 className="h-4 w-4 text-gold-400" /> Instant room availability & transparent rates
-              </li>
-              <li className="flex items-center gap-2.5">
-                <ShieldCheck className="h-4 w-4 text-gold-400" /> Dedicated 24/7 front desk & concierge hospitality
-              </li>
-            </ul>
+      {/* 5. Interactive Gallery (#gallery) */}
+      <section
+        id="gallery"
+        className="section-anchor bg-[var(--bg-secondary)] py-20 lg:py-24 transition-colors duration-300"
+      >
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <SectionHeading
+            eyebrow="Visual Portfolio"
+            title="Inside Orbit International Hotel"
+            subtitle="Explore our architecture, dining rooms, and tranquil guest suites. Select any photograph for a fullscreen view."
+          />
+
+          <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+            {GALLERY_ITEMS.map((item, idx) => (
+              <GalleryCard
+                key={item.id}
+                item={item}
+                onClick={() => openLightbox(idx)}
+              />
+            ))}
           </div>
-          <form onSubmit={handleContactSubmit} className="space-y-4 rounded-xl border border-white/10 bg-navy-950/70 p-6">
-            <div className="grid gap-4 sm:grid-cols-2">
-              <input
-                required
-                placeholder="Your Full Name"
-                value={contact.name}
-                onChange={(e) => setContact((c) => ({ ...c, name: e.target.value }))}
-                className="w-full rounded-lg border border-navy-700 bg-navy-900 px-3.5 py-2.5 text-sm text-white placeholder:text-slate-400 focus:border-gold-500 focus:outline-none"
-              />
-              <input
-                required
-                type="email"
-                placeholder="Email Address"
-                value={contact.email}
-                onChange={(e) => setContact((c) => ({ ...c, email: e.target.value }))}
-                className="w-full rounded-lg border border-navy-700 bg-navy-900 px-3.5 py-2.5 text-sm text-white placeholder:text-slate-400 focus:border-gold-500 focus:outline-none"
-              />
-            </div>
-            <input
-              required
-              placeholder="Subject (e.g. Executive Group Booking)"
-              value={contact.subject}
-              onChange={(e) => setContact((c) => ({ ...c, subject: e.target.value }))}
-              className="w-full rounded-lg border border-navy-700 bg-navy-900 px-3.5 py-2.5 text-sm text-white placeholder:text-slate-400 focus:border-gold-500 focus:outline-none"
-            />
-            <textarea
-              required
-              rows={3}
-              placeholder="How may our concierge assist you?"
-              value={contact.message}
-              onChange={(e) => setContact((c) => ({ ...c, message: e.target.value }))}
-              className="w-full rounded-lg border border-navy-700 bg-navy-900 px-3.5 py-2.5 text-sm text-white placeholder:text-slate-400 focus:border-gold-500 focus:outline-none"
-            />
-            <Button type="submit" variant="gold" loading={sendingContact} className="w-full">
-              Send Concierge Inquiry
-            </Button>
-          </form>
         </div>
       </section>
+
+      {/* Verified Guest Voices */}
+      <section className="border-t border-[var(--border-color)] bg-[var(--bg-main)] py-20 transition-colors duration-300">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <SectionHeading
+            eyebrow="Verified Guest Voices"
+            title={`Rated ${reviewStats.averageRating} / 5.0 by Our Guests`}
+            action={
+              <Link
+                to="/reviews"
+                className="text-[15px] font-semibold text-[var(--accent-primary)] hover:underline"
+              >
+                Read All Reviews →
+              </Link>
+            }
+          />
+
+          <div className="mt-10 grid gap-6 md:grid-cols-3">
+            {reviews.map((rev) => (
+              <div key={rev._id} className="luxury-card p-6">
+                <div className="flex items-center gap-1 text-[var(--accent-primary)]">
+                  {Array.from({ length: rev.rating }).map((_, idx) => (
+                    <Star key={idx} className="h-4 w-4 fill-current" />
+                  ))}
+                </div>
+                <h3 className="type-card-heading mt-3 text-[var(--text-primary)]">{rev.title}</h3>
+                <p className="mt-2 text-sm leading-relaxed text-[var(--text-secondary)]">
+                  "{rev.comment}"
+                </p>
+                <div className="mt-4 border-t border-[var(--border-color)] pt-3 text-xs text-[var(--text-secondary)]">
+                  <span className="font-semibold text-[var(--text-primary)]">
+                    {rev.guestId?.firstName} {rev.guestId?.lastName}
+                  </span>
+                  {rev.categoryId?.name ? ` • ${rev.categoryId.name}` : ''}
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* 6. Contact & Concierge (#contact) */}
+      <section
+        id="contact"
+        className="section-anchor border-t border-[var(--border-color)] bg-[var(--bg-main)] py-20 lg:py-24 transition-colors duration-300"
+      >
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <SectionHeading
+            eyebrow="Concierge & Reservations"
+            title="Contact Orbit International Hotel"
+            subtitle="Reach our front desk and private concierge team for group bookings, airport transfers, or tailored stay inquiries."
+          />
+
+          <div className="mt-10 grid gap-10 lg:grid-cols-5">
+            {/* Contact Details Card */}
+            <div className="luxury-card space-y-6 p-7 lg:col-span-2">
+              <div>
+                <h3 className="type-card-heading text-[var(--text-primary)]">{BRAND_CONFIG.name}</h3>
+                <p className="mt-1 font-serif italic text-sm text-[var(--accent-primary)]">
+                  {BRAND_CONFIG.tagline}
+                </p>
+              </div>
+
+              <ul className="space-y-4 text-sm text-[var(--text-secondary)]">
+                <li className="flex items-start gap-3">
+                  <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-[var(--accent-primary)]" />
+                  <span>{BRAND_CONFIG.address}</span>
+                </li>
+                <li className="flex items-center gap-3">
+                  <Phone className="h-4 w-4 shrink-0 text-[var(--accent-primary)]" />
+                  <a href={`tel:${BRAND_CONFIG.phone}`} className="hover:text-[var(--text-primary)]">
+                    {BRAND_CONFIG.phone}
+                  </a>
+                </li>
+                <li className="flex items-center gap-3">
+                  <Mail className="h-4 w-4 shrink-0 text-[var(--accent-primary)]" />
+                  <a href={`mailto:${BRAND_CONFIG.email}`} className="hover:text-[var(--text-primary)]">
+                    {BRAND_CONFIG.email}
+                  </a>
+                </li>
+                <li className="flex items-start gap-3">
+                  <Clock className="mt-0.5 h-4 w-4 shrink-0 text-[var(--accent-primary)]" />
+                  <span>{BRAND_CONFIG.receptionHours}</span>
+                </li>
+              </ul>
+
+              <div className="border-t border-[var(--border-color)] pt-5">
+                <p className="text-xs font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
+                  Connect With Us
+                </p>
+                <div className="mt-3 flex flex-wrap gap-2">
+                  <Link to="/rooms" className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--border-color)] bg-[var(--bg-secondary)] px-3 py-1.5 text-xs font-medium text-[var(--text-primary)] hover:border-[var(--accent-primary)]">
+                    <Globe className="h-3.5 w-3.5 text-[var(--accent-primary)]" /> Online Booking
+                  </Link>
+                  <Link to="/reviews" className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--border-color)] bg-[var(--bg-secondary)] px-3 py-1.5 text-xs font-medium text-[var(--text-primary)] hover:border-[var(--accent-primary)]">
+                    <Star className="h-3.5 w-3.5 text-[var(--accent-primary)]" /> Guest Reviews
+                  </Link>
+                </div>
+              </div>
+            </div>
+
+            {/* Inquiry Form */}
+            <form
+              onSubmit={handleContactSubmit}
+              noValidate
+              className="luxury-card space-y-4 p-7 lg:col-span-3"
+            >
+              <div className="grid gap-4 sm:grid-cols-2">
+                <FormInput
+                  label="Full Name"
+                  required
+                  placeholder="Your full name"
+                  value={contact.name}
+                  error={contactErrors.name}
+                  onChange={(e) => setContact((c) => ({ ...c, name: e.target.value }))}
+                />
+                <FormInput
+                  label="Email Address"
+                  type="email"
+                  required
+                  placeholder="you@example.com"
+                  value={contact.email}
+                  error={contactErrors.email}
+                  onChange={(e) => setContact((c) => ({ ...c, email: e.target.value }))}
+                />
+              </div>
+
+              <div className="grid gap-4 sm:grid-cols-2">
+                <FormInput
+                  label="Phone (Optional)"
+                  type="tel"
+                  placeholder="+1 (555) 000-0000"
+                  value={contact.phone}
+                  onChange={(e) => setContact((c) => ({ ...c, phone: e.target.value }))}
+                />
+                <FormInput
+                  label="Subject"
+                  required
+                  placeholder="Reservation or concierge inquiry"
+                  value={contact.subject}
+                  error={contactErrors.subject}
+                  onChange={(e) => setContact((c) => ({ ...c, subject: e.target.value }))}
+                />
+              </div>
+
+              <FormInput
+                as="textarea"
+                label="Message"
+                rows={4}
+                required
+                placeholder="How may our concierge team assist you?"
+                value={contact.message}
+                error={contactErrors.message}
+                onChange={(e) => setContact((c) => ({ ...c, message: e.target.value }))}
+              />
+
+              <div className="flex justify-end pt-1">
+                <PrimaryButton type="submit" size="lg" loading={sendingContact}>
+                  Send Concierge Inquiry
+                </PrimaryButton>
+              </div>
+            </form>
+          </div>
+        </div>
+      </section>
+
+      {/* Fullscreen Gallery Lightbox */}
+      {activeGalleryItem && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-[#101114]/92 p-4 backdrop-blur-md"
+          role="dialog"
+          aria-modal="true"
+          aria-label={activeGalleryItem.title}
+          onClick={closeLightbox}
+        >
+          <button
+            type="button"
+            onClick={closeLightbox}
+            aria-label="Close gallery lightbox"
+            className="absolute right-4 top-4 rounded-lg border border-white/20 bg-black/40 p-2.5 text-white transition hover:border-[#D4AF72] hover:text-[#D4AF72]"
+          >
+            <X className="h-5 w-5" />
+          </button>
+
+          <button
+            type="button"
+            onClick={(e) => { e.stopPropagation(); prevLightbox(); }}
+            aria-label="Previous image"
+            className="absolute left-3 top-1/2 -translate-y-1/2 rounded-full border border-white/20 bg-black/40 p-3 text-white transition hover:border-[#D4AF72] hover:text-[#D4AF72] sm:left-6"
+          >
+            <ChevronLeft className="h-6 w-6" />
+          </button>
+
+          <div
+            className="relative max-h-[85vh] max-w-5xl overflow-hidden rounded-xl border border-[#30343D] bg-[#181A20] shadow-luxury-lg"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <img
+              src={activeGalleryItem.src}
+              alt={activeGalleryItem.alt}
+              className="max-h-[72vh] w-full object-contain bg-[#101114]"
+            />
+            <div className="flex items-center justify-between gap-4 border-t border-[#30343D] px-5 py-3.5 text-white">
+              <div>
+                <p className="text-xs font-semibold uppercase tracking-wider text-[#D4AF72]">
+                  {activeGalleryItem.category}
+                </p>
+                <p className="font-serif text-lg font-semibold text-[#F5F5F5]">
+                  {activeGalleryItem.title}
+                </p>
+              </div>
+              <span className="text-xs font-medium text-[#A8AFBC]">
+                {lightboxIndex + 1} / {GALLERY_ITEMS.length}
+              </span>
+            </div>
+          </div>
+
+          <button
+            type="button"
+            onClick={(e) => { e.stopPropagation(); nextLightbox(); }}
+            aria-label="Next image"
+            className="absolute right-3 top-1/2 -translate-y-1/2 rounded-full border border-white/20 bg-black/40 p-3 text-white transition hover:border-[#D4AF72] hover:text-[#D4AF72] sm:right-6"
+          >
+            <ChevronRight className="h-6 w-6" />
+          </button>
+        </div>
+      )}
     </div>
   );
 }
