@@ -168,7 +168,7 @@ export default function GuestServiceRequestsPage() {
               <h3 className="mt-1.5 text-base font-bold">{req.title}</h3>
               <p className="mt-1 text-sm text-slate-600 dark:text-slate-300">{req.description}</p>
               {req.staffNotes && (
-                <p className="mt-3 rounded-lg bg-ivory-100 px-3 py-2 text-xs text-slate-600 dark:bg-navy-800 dark:text-slate-300">
+                <p className="mt-3 rounded-lg bg-[var(--bg-secondary)] px-3 py-2 text-xs text-[var(--text-secondary)]">
                   <strong>Staff Update:</strong> {req.staffNotes}
                 </p>
               )}
