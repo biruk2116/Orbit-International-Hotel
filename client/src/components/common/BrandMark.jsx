@@ -1,7 +1,7 @@
 import { BRAND_CONFIG } from '../../config/media';
 
 export default function BrandMark({
-  tone = 'auto', // 'light' (for dark bg/hero) | 'dark' (for light bg) | 'auto'
+  tone = 'auto', // 'light' | 'dark' | 'auto'
   variant = 'horizontal', // 'horizontal' | 'stacked'
   size = 'md', // 'sm' | 'md' | 'lg'
 }) {
@@ -21,7 +21,7 @@ export default function BrandMark({
   const imgSrc = isLight ? BRAND_CONFIG.logos.emblemLight : BRAND_CONFIG.logos.emblem;
 
   return (
-    <div className="inline-flex items-center gap-3">
+    <div className="inline-flex items-center gap-2.5">
       {tone === 'auto' ? (
         <>
           <img
@@ -46,17 +46,23 @@ export default function BrandMark({
       <div className="leading-none">
         <div className="flex items-baseline gap-1.5">
           <span
-            className={`font-serif ${
-              size === 'sm' ? 'text-xl' : 'text-2xl'
-            } font-semibold tracking-wide text-gold-500 dark:text-gold-300`}
+            className={`font-serif font-semibold tracking-wide ${
+              size === 'sm'
+                ? 'text-xl'
+                : 'text-[20px] sm:text-[23px] lg:text-[26px]'
+            } ${
+              isLight
+                ? 'text-[#D4AF72]'
+                : 'text-[var(--accent-primary)]'
+            }`}
           >
             {BRAND_CONFIG.shortName}
           </span>
           <span
-            className={`text-[10px] font-semibold uppercase tracking-[0.22em] ${
+            className={`text-[10px] font-semibold uppercase tracking-[0.18em] ${
               isLight
-                ? 'text-ivory-100/90'
-                : 'text-navy-900 dark:text-ivory-200'
+                ? 'text-[#FAF9F6]/90'
+                : 'text-[var(--text-primary)]'
             }`}
           >
             International Hotel
@@ -65,8 +71,8 @@ export default function BrandMark({
         <p
           className={`mt-0.5 font-serif text-[11px] italic tracking-wider ${
             isLight
-              ? 'text-gold-300'
-              : 'text-gold-600 dark:text-gold-400'
+              ? 'text-[#D4AF72]'
+              : 'text-[var(--accent-primary)]'
           }`}
         >
           {BRAND_CONFIG.tagline}
