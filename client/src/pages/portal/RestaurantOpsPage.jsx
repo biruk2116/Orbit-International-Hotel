@@ -89,7 +89,7 @@ export default function RestaurantOpsPage() {
         </div>
 
         <div className="flex items-center gap-2">
-          <div className="inline-flex rounded-lg border border-ivory-300 bg-white p-1 dark:border-navy-700 dark:bg-navy-900">
+          <div className="inline-flex rounded-lg border border-[var(--border-color)] bg-[var(--bg-card)] p-1">
             <button
               onClick={() => setTab('orders')}
               className={`rounded-md px-3 py-1.5 text-xs font-semibold ${
