@@ -61,7 +61,7 @@ export default function GuestsDirectoryPage() {
         <div className="luxury-card overflow-hidden">
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm">
-              <thead className="border-b border-ivory-200 bg-ivory-50 text-xs uppercase text-slate-500 dark:border-navy-800 dark:bg-navy-800/60">
+              <thead className="border-b border-[var(--border-color)] bg-[var(--bg-secondary)] text-xs uppercase text-[var(--text-secondary)]">
                 <tr>
                   <th className="px-4 py-3">Guest</th>
                   <th className="px-4 py-3">Contact</th>
@@ -71,9 +71,9 @@ export default function GuestsDirectoryPage() {
                   <th className="px-4 py-3 text-right">Profile</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-ivory-200 dark:divide-navy-800">
+              <tbody className="divide-y divide-[var(--border-color)]">
                 {guests.map((g) => (
-                  <tr key={g._id} className="hover:bg-ivory-50/70 dark:hover:bg-navy-800/40">
+                  <tr key={g._id} className="hover:bg-[var(--bg-secondary)]/60">
                     <td className="px-4 py-3 font-semibold">{g.firstName} {g.lastName}</td>
                     <td className="px-4 py-3 text-xs">
                       <p>{g.email}</p>
@@ -106,7 +106,7 @@ export default function GuestsDirectoryPage() {
       >
         {detail && (
           <div className="space-y-4">
-            <div className="grid grid-cols-2 gap-3 rounded-xl bg-ivory-100 p-4 text-xs dark:bg-navy-800">
+            <div className="grid grid-cols-2 gap-3 rounded-xl bg-[var(--bg-secondary)] p-4 text-xs">
               <p><strong>Phone:</strong> {detail.guest.phone}</p>
               <p><strong>VIP Tier:</strong> {detail.guest.vipStatus.toUpperCase()}</p>
               <p><strong>Bed Pref:</strong> {detail.guest.preferences?.bedPreference || 'Standard'}</p>
