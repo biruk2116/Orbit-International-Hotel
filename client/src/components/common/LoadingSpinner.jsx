@@ -7,8 +7,8 @@ export default function LoadingSpinner({ label = 'Loading...', fullScreen = fals
         fullScreen ? 'min-h-[60vh]' : 'py-12'
       }`}
     >
-      <Loader2 className="h-7 w-7 animate-spin text-gold-500" />
-      <p className="text-sm font-medium text-slate-500 dark:text-slate-400">{label}</p>
+      <Loader2 className="h-7 w-7 animate-spin text-[var(--accent-primary)]" />
+      <p className="text-sm font-medium text-[var(--text-secondary)]">{label}</p>
     </div>
   );
 }
