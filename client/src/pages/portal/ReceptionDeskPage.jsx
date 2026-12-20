@@ -357,7 +357,7 @@ export default function ReceptionDeskPage() {
       >
         {invoiceData && (
           <div className="space-y-4">
-            <div className="grid grid-cols-3 gap-3 rounded-xl bg-ivory-100 p-4 text-center dark:bg-navy-800">
+            <div className="grid grid-cols-3 gap-3 rounded-xl bg-[var(--bg-secondary)] p-4 text-center">
               <div>
                 <p className="text-xs text-slate-500">Total Bill</p>
                 <p className="text-lg font-bold tabular-nums">${invoiceData.totalAmount.toFixed(2)}</p>
