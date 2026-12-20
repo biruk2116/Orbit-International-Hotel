@@ -117,7 +117,7 @@ export default function ReportsAnalyticsPage() {
             </div>
             <div className="overflow-x-auto">
               <table className="w-full text-left text-sm">
-                <thead className="border-b border-ivory-200 bg-ivory-50 text-xs uppercase text-slate-500 dark:border-navy-800 dark:bg-navy-800/60">
+                <thead className="border-b border-[var(--border-color)] bg-[var(--bg-secondary)] text-xs uppercase text-[var(--text-secondary)]">
                   <tr>
                     {report.columns.map((c) => (
                       <th key={c.key} className="px-4 py-3">{c.label}</th>
