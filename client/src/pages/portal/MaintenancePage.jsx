@@ -94,8 +94,8 @@ export default function MaintenancePage() {
             onClick={() => setStatusFilter(s)}
             className={`rounded-full px-3.5 py-1.5 text-xs font-semibold capitalize ${
               statusFilter === s
-                ? 'bg-navy-900 text-white dark:bg-gold-500 dark:text-navy-950'
-                : 'border border-ivory-300 bg-white text-slate-600 dark:border-navy-700 dark:bg-navy-900 dark:text-slate-300'
+                ? 'bg-[var(--accent-primary)] text-[#101114]'
+                : 'border border-[var(--border-color)] bg-[var(--bg-card)] text-[var(--text-secondary)] hover:border-[var(--accent-primary)]'
             }`}
           >
             {s ? s.replace(/_/g, ' ') : 'All Tickets'}
