@@ -113,7 +113,7 @@ export default function BillingPaymentsPage() {
           <h2 className="mt-1 text-2xl font-bold text-navy-900 dark:text-ivory-100">Billing & Payments</h2>
         </div>
 
-        <div className="inline-flex rounded-lg border border-ivory-300 bg-white p-1 dark:border-navy-700 dark:bg-navy-900">
+        <div className="inline-flex rounded-lg border border-[var(--border-color)] bg-[var(--bg-card)] p-1">
           <button
             onClick={() => { setTab('invoices'); setPage(1); }}
             className={`rounded-md px-3 py-1.5 text-xs font-semibold ${
@@ -176,7 +176,7 @@ export default function BillingPaymentsPage() {
         <div className="luxury-card overflow-hidden">
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm">
-              <thead className="border-b border-ivory-200 bg-ivory-50 text-xs uppercase text-slate-500 dark:border-navy-800 dark:bg-navy-800/60">
+              <thead className="border-b border-[var(--border-color)] bg-[var(--bg-secondary)] text-xs uppercase text-[var(--text-secondary)]">
                 <tr>
                   <th className="px-4 py-3">Invoice #</th>
                   <th className="px-4 py-3">Guest & Room</th>
@@ -187,9 +187,9 @@ export default function BillingPaymentsPage() {
                   <th className="px-4 py-3 text-right">Actions</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-ivory-200 dark:divide-navy-800">
+              <tbody className="divide-y divide-[var(--border-color)]">
                 {invoices.map((inv) => (
-                  <tr key={inv._id} className="hover:bg-ivory-50/70 dark:hover:bg-navy-800/40">
+                  <tr key={inv._id} className="hover:bg-[var(--bg-secondary)]/60">
                     <td className="px-4 py-3 font-bold text-gold-600 dark:text-gold-400">{inv.invoiceNumber}</td>
                     <td className="px-4 py-3">
                       <p className="font-semibold">{inv.guestId?.firstName} {inv.guestId?.lastName}</p>
@@ -226,7 +226,7 @@ export default function BillingPaymentsPage() {
         <div className="luxury-card overflow-hidden">
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm">
-              <thead className="border-b border-ivory-200 bg-ivory-50 text-xs uppercase text-slate-500 dark:border-navy-800 dark:bg-navy-800/60">
+              <thead className="border-b border-[var(--border-color)] bg-[var(--bg-secondary)] text-xs uppercase text-[var(--text-secondary)]">
                 <tr>
                   <th className="px-4 py-3">Receipt #</th>
                   <th className="px-4 py-3">Invoice / Booking</th>
