@@ -85,7 +85,7 @@ export default function StaffManagementPage() {
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          <div className="inline-flex rounded-lg border border-ivory-300 bg-white p-1 dark:border-navy-700 dark:bg-navy-900">
+          <div className="inline-flex rounded-lg border border-[var(--border-color)] bg-[var(--bg-card)] p-1">
             <button
               onClick={() => setTab('staff')}
               className={`rounded-md px-3 py-1.5 text-xs font-semibold ${
@@ -127,7 +127,7 @@ export default function StaffManagementPage() {
         <div className="luxury-card overflow-hidden">
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm">
-              <thead className="border-b border-ivory-200 bg-ivory-50 text-xs uppercase text-slate-500 dark:border-navy-800 dark:bg-navy-800/60">
+              <thead className="border-b border-[var(--border-color)] bg-[var(--bg-secondary)] text-xs uppercase text-[var(--text-secondary)]">
                 <tr>
                   <th className="px-4 py-3">Emp Code</th>
                   <th className="px-4 py-3">Employee</th>
