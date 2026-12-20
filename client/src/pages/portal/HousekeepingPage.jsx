@@ -136,8 +136,8 @@ export default function HousekeepingPage() {
             onClick={() => setFilterStatus(st)}
             className={`rounded-full px-3.5 py-1.5 text-xs font-semibold capitalize ${
               filterStatus === st
-                ? 'bg-navy-900 text-white dark:bg-gold-500 dark:text-navy-950'
-                : 'border border-ivory-300 bg-white text-slate-600 dark:border-navy-700 dark:bg-navy-900 dark:text-slate-300'
+                ? 'bg-[var(--accent-primary)] text-[#101114]'
+                : 'border border-[var(--border-color)] bg-[var(--bg-card)] text-[var(--text-secondary)] hover:border-[var(--accent-primary)]'
             }`}
           >
             {st ? st.replace(/_/g, ' ') : 'All Tasks'}
