@@ -25,6 +25,7 @@ import {
 } from 'recharts';
 import api from '../../services/api';
 import { useAuth } from '../../context/AuthContext';
+import { useTheme } from '../../context/ThemeContext';
 import { ROLES, ROLE_LABELS } from '../../config/roles';
 import StatCard from '../../components/common/StatCard';
 import Badge from '../../components/common/Badge';
@@ -33,6 +34,7 @@ import LoadingSpinner from '../../components/common/LoadingSpinner';
 
 export default function OverviewDashboardPage() {
   const { user } = useAuth();
+  const { isDark } = useTheme();
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
   const [dates, setDates] = useState({ startDate: '', endDate: '' });
@@ -67,7 +69,7 @@ export default function OverviewDashboardPage() {
           <p className="text-xs font-bold uppercase tracking-[0.2em] text-gold-600 dark:text-gold-400">
             {ROLE_LABELS[user?.role]} Executive Console
           </p>
-          <h2 className="mt-1 text-2xl font-bold text-navy-900 dark:text-ivory-100">
+          <h2 className="type-dashboard-title mt-1 text-[var(--text-primary)]">
             Hotel Operations Overview
           </h2>
         </div>
@@ -146,15 +148,29 @@ export default function OverviewDashboardPage() {
               <AreaChart data={revenueTrends}>
                 <defs>
                   <linearGradient id="goldGrad" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%" stopColor="#C8A253" stopOpacity={0.35} />
-                    <stop offset="95%" stopColor="#C8A253" stopOpacity={0} />
+                    <stop offset="5%" stopColor={isDark ? '#D4AF72' : '#B8965A'} stopOpacity={0.35} />
+                    <stop offset="95%" stopColor={isDark ? '#D4AF72' : '#B8965A'} stopOpacity={0} />
                   </linearGradient>
                 </defs>
-                <CartesianGrid strokeDasharray="3 3" stroke="#E8E1D5" />
-                <XAxis dataKey="label" tick={{ fontSize: 11 }} />
-                <YAxis tick={{ fontSize: 11 }} />
-                <Tooltip />
-                <Area type="monotone" dataKey="revenue" name="Revenue ($)" stroke="#C8A253" strokeWidth={2.5} fill="url(#goldGrad)" />
+                <CartesianGrid strokeDasharray="3 3" stroke={isDark ? '#30343D' : '#E5E7EB'} />
+                <XAxis dataKey="label" tick={{ fontSize: 11, fill: isDark ? '#A8AFBC' : '#64748B' }} />
+                <YAxis tick={{ fontSize: 11, fill: isDark ? '#A8AFBC' : '#64748B' }} />
+                <Tooltip
+                  contentStyle={{
+                    backgroundColor: isDark ? '#20232B' : '#FFFFFF',
+                    borderColor: isDark ? '#30343D' : '#E5E7EB',
+                    color: isDark ? '#F5F5F5' : '#1A1A1A',
+                    borderRadius: '0.5rem',
+                  }}
+                />
+                <Area
+                  type="monotone"
+                  dataKey="revenue"
+                  name="Revenue ($)"
+                  stroke={isDark ? '#D4AF72' : '#B8965A'}
+                  strokeWidth={2.5}
+                  fill="url(#goldGrad)"
+                />
               </AreaChart>
             </ResponsiveContainer>
           </div>
@@ -162,17 +178,24 @@ export default function OverviewDashboardPage() {
 
         <div className="luxury-card p-5">
           <div className="mb-4">
-            <h3 className="text-base font-bold text-navy-900 dark:text-ivory-100">Revenue by Suite Category</h3>
-            <p className="text-xs text-slate-500">Live breakdown across room tiers</p>
+            <h3 className="text-base font-bold text-[var(--text-primary)]">Revenue by Suite Category</h3>
+            <p className="text-xs text-[var(--text-secondary)]">Live breakdown across room tiers</p>
           </div>
           <div className="h-72">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={categoryPerformance} layout="vertical" margin={{ left: 10 }}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#E8E1D5" />
-                <XAxis type="number" tick={{ fontSize: 11 }} />
-                <YAxis type="category" dataKey="_id" width={105} tick={{ fontSize: 11 }} />
-                <Tooltip />
-                <Bar dataKey="revenue" name="Revenue ($)" fill="#0B162C" radius={[0, 6, 6, 0]} />
+                <CartesianGrid strokeDasharray="3 3" stroke={isDark ? '#30343D' : '#E5E7EB'} />
+                <XAxis type="number" tick={{ fontSize: 11, fill: isDark ? '#A8AFBC' : '#64748B' }} />
+                <YAxis type="category" dataKey="_id" width={105} tick={{ fontSize: 11, fill: isDark ? '#A8AFBC' : '#64748B' }} />
+                <Tooltip
+                  contentStyle={{
+                    backgroundColor: isDark ? '#20232B' : '#FFFFFF',
+                    borderColor: isDark ? '#30343D' : '#E5E7EB',
+                    color: isDark ? '#F5F5F5' : '#1A1A1A',
+                    borderRadius: '0.5rem',
+                  }}
+                />
+                <Bar dataKey="revenue" name="Revenue ($)" fill={isDark ? '#D4AF72' : '#B8965A'} radius={[0, 6, 6, 0]} />
               </BarChart>
             </ResponsiveContainer>
           </div>
