@@ -2,21 +2,21 @@ import { Loader2 } from 'lucide-react';
 
 const VARIANTS = {
   primary:
-    'bg-navy-900 text-white hover:bg-navy-800 dark:bg-gold-500 dark:text-navy-950 dark:hover:bg-gold-400 shadow-sm',
+    'bg-[#1A1A1A] text-white hover:bg-[#2B2D35] dark:bg-[#D4AF72] dark:text-[#101114] dark:hover:bg-[#E3C38B] shadow-sm',
   gold:
-    'bg-gold-500 text-navy-950 hover:bg-gold-400 shadow-sm font-semibold',
+    'bg-[var(--accent-primary)] text-[#101114] hover:bg-[var(--accent-hover)] shadow-sm',
   secondary:
-    'border border-ivory-300 bg-white text-navy-900 hover:bg-ivory-200 dark:border-navy-700 dark:bg-navy-800 dark:text-ivory-100 dark:hover:bg-navy-700',
+    'border border-[var(--border-color)] bg-[var(--bg-card)] text-[var(--text-primary)] hover:border-[var(--accent-primary)] hover:text-[var(--accent-primary)]',
   ghost:
-    'text-slate-600 hover:bg-ivory-200 hover:text-navy-900 dark:text-slate-300 dark:hover:bg-navy-800 dark:hover:text-white',
+    'text-[var(--text-secondary)] hover:bg-[var(--bg-secondary)] hover:text-[var(--text-primary)]',
   danger:
     'bg-rose-600 text-white hover:bg-rose-700 shadow-sm',
 };
 
 const SIZES = {
-  sm: 'px-3 py-1.5 text-xs',
-  md: 'px-4 py-2 text-sm',
-  lg: 'px-6 py-3 text-sm',
+  sm: 'px-3.5 py-2 text-xs',
+  md: 'px-4 py-2.5 text-[14px] sm:text-[15px]',
+  lg: 'px-6 py-3 text-[14px] sm:text-[15px]',
 };
 
 export default function Button({
@@ -34,11 +34,19 @@ export default function Button({
     <button
       type={type}
       disabled={disabled || loading}
-      className={`inline-flex items-center justify-center gap-2 rounded-lg font-medium transition-all duration-150 disabled:cursor-not-allowed disabled:opacity-55 ${VARIANTS[variant]} ${SIZES[size]} ${className}`}
+      className={`inline-flex items-center justify-center gap-2 rounded-lg font-semibold transition-all duration-300 focus:outline-none focus:ring-2 focus:ring-[var(--accent-primary)]/40 disabled:cursor-not-allowed disabled:opacity-55 ${VARIANTS[variant]} ${SIZES[size]} ${className}`}
       {...props}
     >
       {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : Icon ? <Icon className="h-4 w-4" /> : null}
       {children}
     </button>
   );
+}
+
+export function PrimaryButton(props) {
+  return <Button variant="gold" {...props} />;
+}
+
+export function SecondaryButton(props) {
+  return <Button variant="secondary" {...props} />;
 }
