@@ -1,0 +1,46 @@
+export const THEME_TOKENS = {
+  light: {
+    bgMain: '#FAF9F6',
+    bgSecondary: '#F3F1EC',
+    bgCard: '#FFFFFF',
+    textPrimary: '#1A1A1A',
+    textSecondary: '#64748B',
+    accentPrimary: '#B8965A',
+    accentHover: '#A07F45',
+    border: '#E5E7EB',
+  },
+  dark: {
+    bgMain: '#101114',
+    bgSecondary: '#181A20',
+    bgCard: '#20232B',
+    textPrimary: '#F5F5F5',
+    textSecondary: '#A8AFBC',
+    accentPrimary: '#D4AF72',
+    accentHover: '#E3C38B',
+    border: '#30343D',
+  },
+  fonts: {
+    heading: '"Playfair Display", Georgia, serif',
+    body: '"Plus Jakarta Sans", Arial, sans-serif',
+  },
+  typography: {
+    hotelName: 'clamp(20px, 1.8vw, 26px)',
+    heroHeading: 'clamp(38px, 5.2vw, 76px)',
+    heroSubtitle: 'clamp(16px, 1.4vw, 20px)',
+    sectionHeading: 'clamp(30px, 3.4vw, 48px)',
+    sectionSubtitle: 'clamp(16px, 1.4vw, 20px)',
+    cardHeading: 'clamp(20px, 1.8vw, 24px)',
+    body: 'clamp(15px, 1vw, 16px)',
+    dashboardTitle: 'clamp(24px, 2.2vw, 32px)',
+  },
+  motion: {
+    themeTransitionMs: 300,
+    carouselIntervalMs: 5000,
+    carouselFadeMs: 1500,
+  },
+  radius: {
+    card: '0.75rem',
+    button: '0.5rem',
+    input: '0.5rem',
+  },
+};
