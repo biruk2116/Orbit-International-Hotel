@@ -64,7 +64,7 @@ export default function ReviewsPage() {
             Ratings & Verified Reviews
           </h1>
         </div>
-        <div className="flex items-center gap-3 rounded-xl border border-ivory-300 bg-white px-5 py-3 dark:border-navy-700 dark:bg-navy-900">
+        <div className="luxury-card flex items-center gap-3 px-5 py-3">
           <Star className="h-6 w-6 fill-gold-500 text-gold-500" />
           <div>
             <p className="text-xl font-bold text-navy-900 tabular-nums dark:text-ivory-100">
@@ -101,7 +101,7 @@ export default function ReviewsPage() {
                   {rev.categoryId?.name ? ` • ${rev.categoryId.name}` : ''}
                 </p>
                 {rev.staffResponse && (
-                  <div className="mt-4 rounded-xl border border-ivory-300 bg-ivory-100 p-3.5 text-xs dark:border-navy-700 dark:bg-navy-800">
+                  <div className="mt-4 rounded-xl border border-[var(--border-color)] bg-[var(--bg-secondary)] p-3.5 text-xs">
                     <span className="font-bold text-gold-700 dark:text-gold-400">Hotel Management Response: </span>
                     <span className="text-slate-600 dark:text-slate-300">{rev.staffResponse}</span>
                   </div>
