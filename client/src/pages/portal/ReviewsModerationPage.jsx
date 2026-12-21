@@ -48,7 +48,7 @@ export default function ReviewsModerationPage() {
         <p className="text-xs font-bold uppercase tracking-[0.2em] text-gold-600 dark:text-gold-400">
           Reputation Management
         </p>
-        <h2 className="mt-1 text-2xl font-bold text-navy-900 dark:text-ivory-100">Guest Reviews</h2>
+        <h2 className="type-dashboard-title mt-1 text-[var(--text-primary)]">Guest Reviews</h2>
       </div>
 
       {loading ? (
