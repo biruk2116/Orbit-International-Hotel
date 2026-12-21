@@ -104,13 +104,13 @@ export default function BillingPaymentsPage() {
   };
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-4">
+    <div className="space-y-4">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border-color)] pb-3.5">
         <div>
-          <p className="text-xs font-bold uppercase tracking-[0.2em] text-gold-600 dark:text-gold-400">
-            Folios, Receipts & Collections
+          <p className="text-[11px] font-semibold uppercase tracking-wider text-[var(--accent-primary)]">
+            Folios, Receipts &amp; Collections
           </p>
-          <h2 className="type-dashboard-title mt-1 text-[var(--text-primary)]">Billing &amp; Payments</h2>
+          <h2 className="type-dashboard-title text-[var(--text-primary)]">Billing &amp; Payments</h2>
         </div>
 
         <div className="inline-flex rounded-lg border border-[var(--border-color)] bg-[var(--bg-card)] p-1">
@@ -134,7 +134,7 @@ export default function BillingPaymentsPage() {
       </div>
 
       {summary && (
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="grid grid-cols-2 gap-3.5 lg:grid-cols-4">
           <StatCard title="Today's Collections" value={`$${summary.dailyRevenue.toLocaleString()}`} subtitle={`${summary.dailyTransactions} payments today`} icon={DollarSign} accent="emerald" />
           <StatCard title="Monthly Collections" value={`$${summary.monthlyRevenue.toLocaleString()}`} subtitle={`${summary.monthlyTransactions} payments MTD`} icon={CreditCard} accent="navy" />
           <StatCard title="Outstanding Balance" value={`$${summary.outstandingBalance.toLocaleString()}`} subtitle={`${summary.unpaidInvoiceCount} open invoices`} icon={Receipt} accent="rose" />
@@ -149,7 +149,7 @@ export default function BillingPaymentsPage() {
       )}
 
       {tab === 'invoices' && (
-        <div className="luxury-card flex flex-wrap gap-3 p-4">
+        <div className="luxury-card flex flex-wrap gap-3 p-3.5">
           <input
             type="text"
             placeholder="Search invoice # or guest name..."
