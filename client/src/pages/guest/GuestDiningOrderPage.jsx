@@ -21,8 +21,8 @@ export default function GuestDiningOrderPage() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h2 className="text-2xl font-bold text-navy-900 dark:text-ivory-100">In-Suite Dining Orders</h2>
-          <p className="text-sm text-slate-500">Track kitchen preparation and delivery status in real time.</p>
+          <h2 className="type-dashboard-title text-[var(--text-primary)]">In-Suite Dining Orders</h2>
+          <p className="text-sm text-[var(--text-secondary)]">Track kitchen preparation and delivery status in real time.</p>
         </div>
         <Link to="/dining">
           <Button variant="gold" icon={UtensilsCrossed}>Order from Menu</Button>
@@ -54,7 +54,7 @@ export default function GuestDiningOrderPage() {
               <p className="mt-1 text-xs text-slate-500">
                 {o.orderType.replace('_', ' ').toUpperCase()} {o.roomId ? `• Room ${o.roomId.roomNumber}` : ''} • {new Date(o.createdAt).toLocaleString()}
               </p>
-              <ul className="mt-3 space-y-1 border-y border-ivory-200 py-2.5 text-sm dark:border-navy-800">
+              <ul className="mt-3 space-y-1 border-y border-[var(--border-color)] py-2.5 text-sm">
                 {o.items.map((it, idx) => (
                   <li key={idx} className="flex justify-between">
                     <span>{it.quantity}× {it.name}</span>
