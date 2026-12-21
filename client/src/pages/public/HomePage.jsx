@@ -162,15 +162,50 @@ export default function HomePage() {
 
   return (
     <div className="bg-[var(--bg-main)] text-[var(--text-primary)] transition-colors duration-300">
-      {/* 1. Full-Screen Cinematic Hero Carousel — Strictly 2 Clean Lines */}
+      {/* 1. Full-Screen Centered Cinematic Hero Carousel */}
       <HeroCarousel slides={HERO_SLIDES} intervalMs={5000}>
-        <div className="max-w-3xl">
-          <h1 className="animate-hero-enter type-hero-heading text-[#FAF9F6] drop-shadow-sm">
-            {BRAND_CONFIG.name}
-            <span className="type-hero-subtitle mt-2 block italic text-[#D4AF72]">
-              {BRAND_CONFIG.tagline}
+        <div className="mx-auto flex max-w-3xl flex-col items-center text-center">
+          <div className="animate-hero-enter inline-flex items-center gap-2.5 rounded-full border border-[#D4AF72]/40 bg-[#101114]/50 px-4 py-1.5 backdrop-blur-sm">
+            <img
+              src={BRAND_CONFIG.logos.emblemLight}
+              alt={BRAND_CONFIG.name}
+              className="h-5 w-5 object-contain"
+            />
+            <span className="text-xs font-medium tracking-[0.2em] uppercase text-[#D4AF72]">
+              {BRAND_CONFIG.name}
             </span>
+          </div>
+
+          <p className="animate-hero-enter mt-4 font-serif text-lg italic tracking-wide text-[#E3C38B] sm:text-xl">
+            {BRAND_CONFIG.tagline}
+          </p>
+
+          <h1 className="animate-hero-enter type-hero-heading mt-3 text-[#FAF9F6] drop-shadow-sm">
+            Refined Luxury &amp; Timeless Hospitality
           </h1>
+
+          <p className="animate-hero-enter type-hero-subtitle mt-5 max-w-2xl font-sans font-normal text-[#FAF9F6]/90">
+            Discover tranquil skyline suites, sunlit signature dining, and attentive 24-hour concierge care crafted for discerning travelers.
+          </p>
+
+          <div className="animate-hero-enter mt-8 flex flex-wrap items-center justify-center gap-4">
+            <Link to="/rooms">
+              <PrimaryButton size="lg" className="min-w-[175px]">
+                Book Your Stay
+              </PrimaryButton>
+            </Link>
+            <a
+              href="/#story"
+              onClick={(e) => {
+                e.preventDefault();
+                scrollToSectionById('story');
+                window.history.replaceState(null, '', '/#story');
+              }}
+              className="inline-flex min-w-[175px] items-center justify-center gap-2 rounded-lg border border-white/35 bg-[#101114]/40 px-6 py-3 text-[14px] sm:text-[15px] font-semibold text-white backdrop-blur-sm transition-all duration-300 hover:border-[#D4AF72] hover:bg-[#101114]/65 hover:text-[#D4AF72]"
+            >
+              Our Story <ArrowRight className="h-4 w-4" />
+            </a>
+          </div>
         </div>
       </HeroCarousel>
 
@@ -181,16 +216,16 @@ export default function HomePage() {
       >
         <div className="mx-auto grid max-w-7xl items-center gap-12 px-4 sm:px-6 lg:grid-cols-2 lg:px-8">
           <div className="order-2 lg:order-1">
-            <p className="text-xs font-semibold uppercase tracking-[0.22em] text-[var(--accent-primary)]">
+            <p className="type-section-label text-[var(--accent-primary)]">
               Our Story
             </p>
-            <h2 className="type-section-heading mt-3 text-[var(--text-primary)]">
+            <h2 className="type-section-heading mt-2.5 text-[var(--text-primary)]">
               A Sanctuary Crafted Around Thoughtful Hospitality
             </h2>
-            <p className="mt-5 text-[var(--text-secondary)]">
+            <p className="mt-4 text-[15px] sm:text-[16px] leading-relaxed text-[var(--text-secondary)]">
               Founded with a singular dedication to warm, attentive service, {BRAND_CONFIG.name} blends timeless architectural grace with contemporary international comfort. Every balcony, dining table, and suite is curated to feel effortlessly restorative.
             </p>
-            <p className="mt-4 text-[var(--text-secondary)]">
+            <p className="mt-3.5 text-[15px] sm:text-[16px] leading-relaxed text-[var(--text-secondary)]">
               From seamless arrival and personalized pillow menus to around-the-clock culinary and concierge care, our philosophy remains simple: true luxury lies in calm precision and genuine human warmth.
             </p>
 
@@ -276,13 +311,13 @@ export default function HomePage() {
             </div>
 
             <div>
-              <p className="text-xs font-semibold uppercase tracking-[0.22em] text-[var(--accent-primary)]">
+              <p className="type-section-label text-[var(--accent-primary)]">
                 Culinary Experience
               </p>
               <h2 className="type-section-heading mt-2 text-[var(--text-primary)]">
-                Signature Dining & Room Service
+                Signature Dining &amp; Room Service
               </h2>
-              <p className="mt-4 text-[var(--text-secondary)]">
+              <p className="mt-3.5 text-[15px] sm:text-[16px] leading-relaxed text-[var(--text-secondary)]">
                 Dine in our sunlit restaurant hall or enjoy chef-prepared seasonal selections delivered directly to your room folio 24 hours a day.
               </p>
 
@@ -319,7 +354,7 @@ export default function HomePage() {
                           {dish.description}
                         </p>
                       </div>
-                      <span className="shrink-0 font-serif text-lg font-semibold text-[var(--accent-primary)] tabular-nums">
+                      <span className="shrink-0 font-serif text-[20px] font-semibold text-[var(--accent-primary)] tabular-nums">
                         ${dish.price}
                       </span>
                     </div>
