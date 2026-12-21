@@ -133,8 +133,8 @@ export default function OverviewDashboardPage() {
         )}
       </div>
 
-      {/* Primary KPI Grid (5 per row on wide desktop) */}
-      <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
+      {/* Primary KPI Grid (redistributes smoothly when sidebar collapses) */}
+      <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5">
         <StatCard
           title="Total Rooms"
           value={metrics.totalRooms}
@@ -185,10 +185,10 @@ export default function OverviewDashboardPage() {
         <div className="luxury-card p-4 lg:col-span-2">
           <div className="mb-3 flex items-center justify-between">
             <div>
-              <h3 className="text-[16px] font-semibold text-[var(--text-primary)]">
+              <h3 className="text-[15px] font-semibold text-[var(--text-primary)]">
                 Revenue &amp; Booking Trends
               </h3>
-              <p className="text-[12px] text-[var(--text-secondary)]">
+              <p className="text-[11px] text-[var(--text-secondary)]">
                 Monthly booking volume and gross revenue
               </p>
             </div>
@@ -229,10 +229,10 @@ export default function OverviewDashboardPage() {
 
         <div className="luxury-card p-4">
           <div className="mb-3">
-            <h3 className="text-[16px] font-semibold text-[var(--text-primary)]">
+            <h3 className="text-[15px] font-semibold text-[var(--text-primary)]">
               Revenue by Suite Category
             </h3>
-            <p className="text-[12px] text-[var(--text-secondary)]">
+            <p className="text-[11px] text-[var(--text-secondary)]">
               Live breakdown across room tiers
             </p>
           </div>
@@ -262,8 +262,8 @@ export default function OverviewDashboardPage() {
       <div className="grid gap-4 lg:grid-cols-3">
         <div className="luxury-card p-4">
           <div className="mb-2.5 flex items-center justify-between border-b border-[var(--border-color)] pb-2">
-            <h3 className="text-[14px] font-semibold text-[var(--text-primary)]">Recent Bookings</h3>
-            <Link to="/portal/reservations" className="text-[12px] font-medium text-[var(--accent-primary)] hover:underline">
+            <h3 className="text-[15px] font-semibold text-[var(--text-primary)]">Recent Bookings</h3>
+            <Link to="/portal/reservations" className="text-[11px] font-medium text-[var(--accent-primary)] hover:underline">
               View All
             </Link>
           </div>
@@ -291,8 +291,8 @@ export default function OverviewDashboardPage() {
 
         <div className="luxury-card p-4">
           <div className="mb-2.5 flex items-center justify-between border-b border-[var(--border-color)] pb-2">
-            <h3 className="text-[14px] font-semibold text-[var(--text-primary)]">Recent Transactions</h3>
-            <Link to="/portal/billing" className="text-[12px] font-medium text-[var(--accent-primary)] hover:underline">
+            <h3 className="text-[15px] font-semibold text-[var(--text-primary)]">Recent Transactions</h3>
+            <Link to="/portal/billing" className="text-[11px] font-medium text-[var(--accent-primary)] hover:underline">
               View All
             </Link>
           </div>
@@ -317,7 +317,7 @@ export default function OverviewDashboardPage() {
 
         <div className="luxury-card p-4">
           <div className="mb-2.5 flex items-center justify-between border-b border-[var(--border-color)] pb-2">
-            <h3 className="flex items-center gap-1.5 text-[14px] font-semibold text-[var(--text-primary)]">
+            <h3 className="flex items-center gap-1.5 text-[15px] font-semibold text-[var(--text-primary)]">
               <Activity className="h-4 w-4 text-[var(--accent-primary)]" /> Staff Activity
             </h3>
           </div>
