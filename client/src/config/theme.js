@@ -21,7 +21,7 @@ export const THEME_TOKENS = {
   },
   fonts: {
     heading: '"Playfair Display", Georgia, serif',
-    body: '"Plus Jakarta Sans", Arial, sans-serif',
+    body: '"Inter", system-ui, Arial, sans-serif',
   },
   typography: {
     hotelName: 'clamp(20px, 1.8vw, 26px)',
