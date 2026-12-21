@@ -3,7 +3,7 @@ import { Outlet, useNavigate } from 'react-router-dom';
 import { Bell, CheckCheck, LogOut, Menu } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useSocket } from '../context/SocketContext';
-import { GUEST_NAV_ITEMS, PORTAL_NAV_ITEMS, ROLE_LABELS } from '../config/roles';
+import { getNavGroupsForRole, ROLE_LABELS } from '../config/roles';
 import { BRAND_CONFIG } from '../config/media';
 import ThemeToggle from '../components/common/ThemeToggle';
 import CollapsibleSidebar from '../components/layout/CollapsibleSidebar';
@@ -22,10 +22,7 @@ export default function DashboardLayout({ mode = 'portal' }) {
   const [notifOpen, setNotifOpen] = useState(false);
   const navigate = useNavigate();
 
-  const navItems =
-    mode === 'guest'
-      ? GUEST_NAV_ITEMS
-      : PORTAL_NAV_ITEMS.filter((item) => item.roles.includes(user?.role));
+  const navGroups = getNavGroupsForRole(mode, user?.role);
 
   const handleToggleDesktopSidebar = () => {
     setCollapsed((prev) => {
@@ -44,10 +41,11 @@ export default function DashboardLayout({ mode = 'portal' }) {
   return (
     <div className="dashboard-shell flex min-h-screen bg-[var(--bg-main)] text-[var(--text-primary)] transition-colors duration-300">
       <CollapsibleSidebar
-        navItems={navItems}
+        navGroups={navGroups}
         mode={mode}
         user={user}
         collapsed={collapsed}
+        onToggleCollapse={handleToggleDesktopSidebar}
         mobileOpen={mobileOpen}
         onCloseMobile={() => setMobileOpen(false)}
         onLogout={handleLogout}
@@ -63,17 +61,6 @@ export default function DashboardLayout({ mode = 'portal' }) {
               onClick={() => setMobileOpen(true)}
               className="inline-flex h-8 w-8 items-center justify-center rounded-md border border-[var(--border-color)] bg-[var(--bg-card)] text-[var(--text-primary)] transition hover:border-[var(--accent-primary)] lg:hidden"
               aria-label="Open navigation menu"
-            >
-              <Menu className="h-4 w-4" />
-            </button>
-
-            {/* Desktop Collapse/Expand Trigger */}
-            <button
-              type="button"
-              onClick={handleToggleDesktopSidebar}
-              className="hidden h-8 w-8 items-center justify-center rounded-md border border-[var(--border-color)] bg-[var(--bg-card)] text-[var(--text-primary)] transition hover:border-[var(--accent-primary)] lg:inline-flex"
-              aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
-              title={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
             >
               <Menu className="h-4 w-4" />
             </button>
