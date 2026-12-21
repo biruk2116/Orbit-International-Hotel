@@ -40,7 +40,7 @@ export default function GuestDashboardPage() {
           <p className="text-xs font-bold uppercase tracking-[0.2em] text-gold-600 dark:text-gold-400">
             Personal Guest Suite
           </p>
-          <h2 className="mt-1 text-2xl font-bold text-navy-900 dark:text-ivory-100">
+          <h2 className="type-dashboard-title mt-1 text-[var(--text-primary)]">
             Welcome back, {user?.name}
           </h2>
         </div>
@@ -82,23 +82,23 @@ export default function GuestDashboardPage() {
 
       <div className="grid gap-6 lg:grid-cols-2">
         <div className="luxury-card p-6">
-          <div className="flex items-center justify-between border-b border-ivory-200 pb-3 dark:border-navy-800">
-            <h3 className="text-base font-bold">Recent Stays & Reservations</h3>
-            <Link to="/guest/bookings" className="inline-flex items-center gap-1 text-xs font-semibold text-gold-600 hover:underline">
+          <div className="flex items-center justify-between border-b border-[var(--border-color)] pb-3">
+            <h3 className="text-base font-bold">Recent Stays &amp; Reservations</h3>
+            <Link to="/guest/bookings" className="inline-flex items-center gap-1 text-xs font-semibold text-[var(--accent-primary)] hover:underline">
               View All <ArrowRight className="h-3.5 w-3.5" />
             </Link>
           </div>
           <div className="mt-4 space-y-3">
             {bookings.length === 0 ? (
-              <p className="py-6 text-center text-sm text-slate-500">No reservations found yet.</p>
+              <p className="py-6 text-center text-sm text-[var(--text-secondary)]">No reservations found yet.</p>
             ) : (
               bookings.slice(0, 4).map((b) => (
-                <div key={b._id} className="flex items-center justify-between rounded-xl border border-ivory-200 p-3.5 dark:border-navy-800">
+                <div key={b._id} className="flex items-center justify-between rounded-xl border border-[var(--border-color)] bg-[var(--bg-secondary)]/50 p-3.5">
                   <div>
-                    <p className="text-sm font-bold text-navy-900 dark:text-ivory-100">
+                    <p className="text-sm font-bold text-[var(--text-primary)]">
                       Room {b.roomId?.roomNumber} • {b.categoryId?.name}
                     </p>
-                    <p className="text-xs text-slate-500">
+                    <p className="text-xs text-[var(--text-secondary)]">
                       {b.bookingRef} • {new Date(b.checkIn).toLocaleDateString()} – {new Date(b.checkOut).toLocaleDateString()}
                     </p>
                   </div>
@@ -113,27 +113,27 @@ export default function GuestDashboardPage() {
         </div>
 
         <div className="luxury-card p-6">
-          <div className="flex items-center justify-between border-b border-ivory-200 pb-3 dark:border-navy-800">
-            <h3 className="text-base font-bold">Recent Room Service & Concierge</h3>
-            <Link to="/guest/requests" className="inline-flex items-center gap-1 text-xs font-semibold text-gold-600 hover:underline">
+          <div className="flex items-center justify-between border-b border-[var(--border-color)] pb-3">
+            <h3 className="text-base font-bold">Recent Room Service &amp; Concierge</h3>
+            <Link to="/guest/requests" className="inline-flex items-center gap-1 text-xs font-semibold text-[var(--accent-primary)] hover:underline">
               Manage <ArrowRight className="h-3.5 w-3.5" />
             </Link>
           </div>
           <div className="mt-4 space-y-3">
             {orders.slice(0, 2).map((o) => (
-              <div key={o._id} className="flex items-center justify-between rounded-xl border border-ivory-200 p-3.5 dark:border-navy-800">
+              <div key={o._id} className="flex items-center justify-between rounded-xl border border-[var(--border-color)] bg-[var(--bg-secondary)]/50 p-3.5">
                 <div>
                   <p className="text-sm font-semibold">Dining Order {o.orderNumber}</p>
-                  <p className="text-xs text-slate-500">{o.items?.length} item(s) • ${o.totalAmount?.toFixed(2)}</p>
+                  <p className="text-xs text-[var(--text-secondary)]">{o.items?.length} item(s) • ${o.totalAmount?.toFixed(2)}</p>
                 </div>
                 <Badge status={o.status} />
               </div>
             ))}
             {requests.slice(0, 2).map((r) => (
-              <div key={r._id} className="flex items-center justify-between rounded-xl border border-ivory-200 p-3.5 dark:border-navy-800">
+              <div key={r._id} className="flex items-center justify-between rounded-xl border border-[var(--border-color)] bg-[var(--bg-secondary)]/50 p-3.5">
                 <div>
                   <p className="text-sm font-semibold">{r.title}</p>
-                  <p className="text-xs text-slate-500">{r.requestNumber} • {r.type.replace('_', ' ')}</p>
+                  <p className="text-xs text-[var(--text-secondary)]">{r.requestNumber} • {r.type.replace('_', ' ')}</p>
                 </div>
                 <Badge status={r.status} />
               </div>
