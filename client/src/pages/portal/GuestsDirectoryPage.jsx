@@ -41,7 +41,7 @@ export default function GuestsDirectoryPage() {
           <p className="text-xs font-bold uppercase tracking-[0.2em] text-gold-600 dark:text-gold-400">
             Guest Profiles & Loyalty
           </p>
-          <h2 className="mt-1 text-2xl font-bold text-navy-900 dark:text-ivory-100">Guests Directory</h2>
+          <h2 className="type-dashboard-title mt-1 text-[var(--text-primary)]">Guests Directory</h2>
         </div>
         <div className="relative w-72">
           <Search className="absolute left-3 top-3 h-4 w-4 text-slate-400" />
