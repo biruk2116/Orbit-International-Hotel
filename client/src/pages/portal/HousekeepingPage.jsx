@@ -112,7 +112,7 @@ export default function HousekeepingPage() {
           <p className="text-xs font-bold uppercase tracking-[0.2em] text-gold-600 dark:text-gold-400">
             Room Readiness & Standards
           </p>
-          <h2 className="mt-1 text-2xl font-bold text-navy-900 dark:text-ivory-100">Housekeeping Operations</h2>
+          <h2 className="type-dashboard-title mt-1 text-[var(--text-primary)]">Housekeeping Operations</h2>
         </div>
         {canAssign && (
           <Button variant="gold" icon={Plus} onClick={() => setAssignOpen(true)}>
@@ -177,7 +177,7 @@ export default function HousekeepingPage() {
                   )}
                 </div>
 
-                <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-ivory-200 pt-3 dark:border-navy-800">
+                <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-[var(--border-color)] pt-3">
                   <select
                     value={task.cleaningStatus}
                     onChange={(e) => updateStatus(task._id, e.target.value)}
