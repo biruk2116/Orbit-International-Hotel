@@ -165,39 +165,40 @@ export default function RoomsManagementPage() {
   };
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-4">
+    <div className="space-y-4">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border-color)] pb-3.5">
         <div>
-          <p className="text-xs font-bold uppercase tracking-[0.2em] text-gold-600 dark:text-gold-400">
-            Inventory & Pricing
+          <p className="text-[11px] font-semibold uppercase tracking-wider text-[var(--accent-primary)]">
+            Inventory &amp; Pricing
           </p>
-          <h2 className="mt-1 text-2xl font-bold text-navy-900 dark:text-ivory-100">Rooms & Categories</h2>
+          <h2 className="type-dashboard-title text-[var(--text-primary)]">Rooms &amp; Categories</h2>
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
           <div className="inline-flex rounded-lg border border-[var(--border-color)] bg-[var(--bg-card)] p-1">
             <button
               onClick={() => setTab('rooms')}
-              className={`rounded-md px-3 py-1.5 text-xs font-semibold ${
-                tab === 'rooms' ? 'bg-navy-900 text-white dark:bg-gold-500 dark:text-navy-950' : 'text-slate-600 dark:text-slate-300'
+              className={`rounded-md px-3 py-1 text-[12px] font-semibold ${
+                tab === 'rooms' ? 'bg-navy-900 text-white dark:bg-gold-500 dark:text-navy-950' : 'text-[var(--text-secondary)]'
               }`}
             >
               Rooms ({rooms.length})
             </button>
             <button
               onClick={() => setTab('categories')}
-              className={`rounded-md px-3 py-1.5 text-xs font-semibold ${
-                tab === 'categories' ? 'bg-navy-900 text-white dark:bg-gold-500 dark:text-navy-950' : 'text-slate-600 dark:text-slate-300'
+              className={`rounded-md px-3 py-1 text-[12px] font-semibold ${
+                tab === 'categories' ? 'bg-navy-900 text-white dark:bg-gold-500 dark:text-navy-950' : 'text-[var(--text-secondary)]'
               }`}
             >
               Categories ({categories.length})
             </button>
           </div>
           {canManage && tab === 'rooms' && (
-            <Button variant="gold" icon={Plus} onClick={openCreateRoom}>Add Room</Button>
+            <Button size="sm" variant="gold" icon={Plus} onClick={openCreateRoom}>Add Room</Button>
           )}
           {canManage && tab === 'categories' && (
             <Button
+              size="sm"
               variant="gold"
               icon={Plus}
               onClick={() => {
@@ -256,7 +257,7 @@ export default function RoomsManagementPage() {
                   </div>
                   <p className="mt-1 text-xs text-slate-500">Floor {room.floor} • {room.viewType}</p>
                   {canManage && (
-                    <div className="mt-4 flex justify-end gap-2 border-t border-ivory-200 pt-3 dark:border-navy-800">
+                    <div className="mt-4 flex justify-end gap-2 border-t border-[var(--border-color)] pt-3">
                       <Button size="sm" variant="secondary" icon={Edit3} onClick={() => openEditRoom(room)}>Edit</Button>
                       <Button size="sm" variant="danger" icon={Trash2} onClick={() => setDeleteTarget(room)}>Delete</Button>
                     </div>
@@ -278,7 +279,7 @@ export default function RoomsManagementPage() {
                 <span className="text-lg font-bold text-gold-600 tabular-nums">${cat.basePricePerNight}</span>
               </div>
               <p className="mt-2 text-xs text-slate-600 dark:text-slate-300">{cat.description}</p>
-              <div className="mt-4 flex items-center justify-between border-t border-ivory-200 pt-3 text-xs dark:border-navy-800">
+              <div className="mt-4 flex items-center justify-between border-t border-[var(--border-color)] pt-3 text-xs">
                 <span><BedDouble className="mr-1 inline h-3.5 w-3.5" />{cat.totalRooms} rooms ({cat.availableRooms} free)</span>
                 {canManage && (
                   <Button
