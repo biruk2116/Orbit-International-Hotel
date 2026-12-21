@@ -60,27 +60,27 @@ export default function ReportsAnalyticsPage() {
   };
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-4">
+    <div className="space-y-4">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border-color)] pb-3.5">
         <div>
-          <p className="text-xs font-bold uppercase tracking-[0.2em] text-gold-600 dark:text-gold-400">
+          <p className="text-[11px] font-semibold uppercase tracking-wider text-[var(--accent-primary)]">
             Executive Intelligence
           </p>
-          <h2 className="type-dashboard-title mt-1 text-[var(--text-primary)]">Reports &amp; Analytics</h2>
+          <h2 className="type-dashboard-title text-[var(--text-primary)]">Reports &amp; Analytics</h2>
         </div>
 
         <div className="flex gap-2">
-          <Button variant="secondary" icon={FileSpreadsheet} loading={exporting === 'csv'} onClick={() => handleExport('csv')}>
+          <Button size="sm" variant="secondary" icon={FileSpreadsheet} loading={exporting === 'csv'} onClick={() => handleExport('csv')}>
             Export CSV
           </Button>
-          <Button variant="gold" icon={FileDown} loading={exporting === 'pdf'} onClick={() => handleExport('pdf')}>
+          <Button size="sm" variant="gold" icon={FileDown} loading={exporting === 'pdf'} onClick={() => handleExport('pdf')}>
             Export PDF
           </Button>
         </div>
       </div>
 
       {/* Filters */}
-      <div className="luxury-card grid gap-4 p-4 sm:grid-cols-3">
+      <div className="luxury-card grid gap-3 p-3.5 sm:grid-cols-3">
         <div>
           <label className="luxury-label">Report Type</label>
           <select value={type} onChange={(e) => setType(e.target.value)} className="luxury-input">
