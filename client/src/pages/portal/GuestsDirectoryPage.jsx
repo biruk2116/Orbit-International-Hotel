@@ -35,22 +35,22 @@ export default function GuestsDirectoryPage() {
   };
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-4">
+    <div className="space-y-4">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border-color)] pb-3.5">
         <div>
-          <p className="text-xs font-bold uppercase tracking-[0.2em] text-gold-600 dark:text-gold-400">
-            Guest Profiles & Loyalty
+          <p className="text-[11px] font-semibold uppercase tracking-wider text-[var(--accent-primary)]">
+            Guest Profiles &amp; Loyalty
           </p>
-          <h2 className="type-dashboard-title mt-1 text-[var(--text-primary)]">Guests Directory</h2>
+          <h2 className="type-dashboard-title text-[var(--text-primary)]">Guests Directory</h2>
         </div>
-        <div className="relative w-72">
-          <Search className="absolute left-3 top-3 h-4 w-4 text-slate-400" />
+        <div className="relative w-64 sm:w-72">
+          <Search className="absolute left-3 top-2.5 h-4 w-4 text-[var(--text-secondary)]" />
           <input
             type="text"
             placeholder="Search name, email, phone..."
             value={search}
             onChange={(e) => { setSearch(e.target.value); setPage(1); }}
-            className="luxury-input pl-9"
+            className="luxury-input h-8 pl-9"
           />
         </div>
       </div>
