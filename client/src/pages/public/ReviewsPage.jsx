@@ -55,13 +55,13 @@ export default function ReviewsPage() {
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
-      <div className="flex flex-wrap items-end justify-between gap-4 border-b border-ivory-300 pb-6 dark:border-navy-800">
+      <div className="flex flex-wrap items-end justify-between gap-4 border-b border-[var(--border-color)] pb-6">
         <div>
-          <p className="text-xs font-bold uppercase tracking-[0.2em] text-gold-600 dark:text-gold-400">
+          <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[var(--accent-primary)]">
             Guest Impressions
           </p>
-          <h1 className="mt-1.5 text-3xl font-bold text-navy-900 dark:text-ivory-100">
-            Ratings & Verified Reviews
+          <h1 className="type-section-heading mt-1.5 text-[var(--text-primary)]">
+            Ratings &amp; Verified Reviews
           </h1>
         </div>
         <div className="luxury-card flex items-center gap-3 px-5 py-3">
