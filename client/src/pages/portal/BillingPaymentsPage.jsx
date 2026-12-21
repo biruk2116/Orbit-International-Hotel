@@ -110,7 +110,7 @@ export default function BillingPaymentsPage() {
           <p className="text-xs font-bold uppercase tracking-[0.2em] text-gold-600 dark:text-gold-400">
             Folios, Receipts & Collections
           </p>
-          <h2 className="mt-1 text-2xl font-bold text-navy-900 dark:text-ivory-100">Billing & Payments</h2>
+          <h2 className="type-dashboard-title mt-1 text-[var(--text-primary)]">Billing &amp; Payments</h2>
         </div>
 
         <div className="inline-flex rounded-lg border border-[var(--border-color)] bg-[var(--bg-card)] p-1">
@@ -266,7 +266,7 @@ export default function BillingPaymentsPage() {
       >
         {selectedInvoice && (
           <div className="space-y-5">
-            <div className="rounded-xl border border-ivory-200 p-4 dark:border-navy-800">
+            <div className="rounded-xl border border-[var(--border-color)] p-4">
               <h4 className="mb-2 text-xs font-bold uppercase tracking-wider text-slate-500">Itemized Charges</h4>
               <div className="space-y-1.5 text-sm">
                 {selectedInvoice.lineItems.map((li, idx) => (
@@ -290,7 +290,7 @@ export default function BillingPaymentsPage() {
             </div>
 
             <div className="grid gap-4 md:grid-cols-2">
-              <form onSubmit={handleAddCharge} className="space-y-3 rounded-xl border border-ivory-200 p-4 dark:border-navy-800">
+              <form onSubmit={handleAddCharge} className="space-y-3 rounded-xl border border-[var(--border-color)] p-4">
                 <h4 className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider">
                   <Plus className="h-3.5 w-3.5 text-gold-500" /> Post Additional Charge
                 </h4>
@@ -307,7 +307,7 @@ export default function BillingPaymentsPage() {
                 <Button type="submit" size="sm" variant="secondary" loading={submitting}>Add Charge</Button>
               </form>
 
-              <form onSubmit={handleRecordPayment} className="space-y-3 rounded-xl border border-ivory-200 p-4 dark:border-navy-800">
+              <form onSubmit={handleRecordPayment} className="space-y-3 rounded-xl border border-[var(--border-color)] p-4">
                 <h4 className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider">
                   <CreditCard className="h-3.5 w-3.5 text-gold-500" /> Record Payment
                 </h4>
