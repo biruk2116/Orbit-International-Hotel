@@ -75,35 +75,35 @@ export default function StaffManagementPage() {
   };
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-4">
+    <div className="space-y-4">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border-color)] pb-3.5">
         <div>
-          <p className="text-xs font-bold uppercase tracking-[0.2em] text-gold-600 dark:text-gold-400">
-            Workforce & Audit Trail
+          <p className="text-[11px] font-semibold uppercase tracking-wider text-[var(--accent-primary)]">
+            Workforce &amp; Audit Trail
           </p>
-          <h2 className="mt-1 text-2xl font-bold text-navy-900 dark:text-ivory-100">Staff Management</h2>
+          <h2 className="type-dashboard-title text-[var(--text-primary)]">Staff Management</h2>
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
           <div className="inline-flex rounded-lg border border-[var(--border-color)] bg-[var(--bg-card)] p-1">
             <button
               onClick={() => setTab('staff')}
-              className={`rounded-md px-3 py-1.5 text-xs font-semibold ${
-                tab === 'staff' ? 'bg-navy-900 text-white dark:bg-gold-500 dark:text-navy-950' : 'text-slate-600 dark:text-slate-300'
+              className={`rounded-md px-3 py-1 text-[12px] font-semibold ${
+                tab === 'staff' ? 'bg-navy-900 text-white dark:bg-gold-500 dark:text-navy-950' : 'text-[var(--text-secondary)]'
               }`}
             >
               Employees ({staffList.length})
             </button>
             <button
               onClick={() => setTab('activity')}
-              className={`inline-flex items-center gap-1 rounded-md px-3 py-1.5 text-xs font-semibold ${
-                tab === 'activity' ? 'bg-navy-900 text-white dark:bg-gold-500 dark:text-navy-950' : 'text-slate-600 dark:text-slate-300'
+              className={`inline-flex items-center gap-1 rounded-md px-3 py-1 text-[12px] font-semibold ${
+                tab === 'activity' ? 'bg-navy-900 text-white dark:bg-gold-500 dark:text-navy-950' : 'text-[var(--text-secondary)]'
               }`}
             >
               <Activity className="h-3.5 w-3.5" /> Activity Logs
             </button>
           </div>
-          <Button variant="gold" icon={UserPlus} onClick={() => setModalOpen(true)}>
+          <Button size="sm" variant="gold" icon={UserPlus} onClick={() => setModalOpen(true)}>
             Register Employee
           </Button>
         </div>
