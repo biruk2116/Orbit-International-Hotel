@@ -66,7 +66,7 @@ export default function ReportsAnalyticsPage() {
           <p className="text-xs font-bold uppercase tracking-[0.2em] text-gold-600 dark:text-gold-400">
             Executive Intelligence
           </p>
-          <h2 className="mt-1 text-2xl font-bold text-navy-900 dark:text-ivory-100">Reports & Analytics</h2>
+          <h2 className="type-dashboard-title mt-1 text-[var(--text-primary)]">Reports &amp; Analytics</h2>
         </div>
 
         <div className="flex gap-2">
@@ -112,8 +112,8 @@ export default function ReportsAnalyticsPage() {
           )}
 
           <div className="luxury-card overflow-hidden">
-            <div className="border-b border-ivory-200 px-5 py-3.5 dark:border-navy-800">
-              <h3 className="text-sm font-bold tracking-wider text-navy-900 dark:text-ivory-100">{report.title}</h3>
+            <div className="border-b border-[var(--border-color)] px-5 py-3.5">
+              <h3 className="text-sm font-bold tracking-wider text-[var(--text-primary)]">{report.title}</h3>
             </div>
             <div className="overflow-x-auto">
               <table className="w-full text-left text-sm">
