@@ -163,23 +163,24 @@ export default function ReceptionDeskPage() {
   };
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-4">
+    <div className="space-y-4">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border-color)] pb-3.5">
         <div>
-          <p className="text-xs font-bold uppercase tracking-[0.2em] text-gold-600 dark:text-gold-400">
+          <p className="text-[11px] font-semibold uppercase tracking-wider text-[var(--accent-primary)]">
             Front Office Operations
           </p>
-          <h2 className="mt-1 text-2xl font-bold text-navy-900 dark:text-ivory-100">Receptionist Console</h2>
+          <h2 className="type-dashboard-title text-[var(--text-primary)]">Receptionist Console</h2>
         </div>
-        <div className="flex flex-wrap items-center gap-3">
+        <div className="flex flex-wrap items-center gap-2">
           <input
             type="text"
             placeholder="Search guest, ref, room..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            className="luxury-input w-56"
+            className="luxury-input h-8 w-48 sm:w-56"
           />
           <Button
+            size="sm"
             variant="gold"
             icon={UserPlus}
             onClick={() => {
@@ -192,7 +193,7 @@ export default function ReceptionDeskPage() {
         </div>
       </div>
 
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3.5 lg:grid-cols-4">
         <StatCard title="Arrivals Today" value={arrivalsToday.length} icon={LogIn} accent="emerald" />
         <StatCard title="Departures Today" value={departuresToday.length} icon={LogOut} accent="amber" />
         <StatCard title="In-House Guests" value={inHouse.length} icon={DoorOpen} accent="navy" />
@@ -200,9 +201,9 @@ export default function ReceptionDeskPage() {
       </div>
 
       {/* Arrivals & Departures */}
-      <div className="grid gap-6 lg:grid-cols-2">
-        <div className="luxury-card p-5">
-          <h3 className="border-b border-ivory-200 pb-3 text-base font-bold dark:border-navy-800">
+      <div className="grid gap-4 lg:grid-cols-2">
+        <div className="luxury-card p-4">
+          <h3 className="border-b border-[var(--border-color)] pb-2.5 text-[14px] font-semibold">
             Today's Check-In Queue ({filterList(arrivalsToday).length})
           </h3>
           <div className="mt-4 space-y-3">
@@ -240,9 +241,9 @@ export default function ReceptionDeskPage() {
           </div>
         </div>
 
-        <div className="luxury-card p-5">
-          <h3 className="border-b border-ivory-200 pb-3 text-base font-bold dark:border-navy-800">
-            In-House & Today's Check-Outs ({filterList(inHouse).length})
+        <div className="luxury-card p-4">
+          <h3 className="border-b border-[var(--border-color)] pb-2.5 text-[14px] font-semibold">
+            In-House &amp; Today's Check-Outs ({filterList(inHouse).length})
           </h3>
           <div className="mt-4 space-y-3">
             {filterList(inHouse).length === 0 ? (
@@ -276,9 +277,9 @@ export default function ReceptionDeskPage() {
       </div>
 
       {/* Live Room Status Rack */}
-      <div className="luxury-card p-5">
-        <h3 className="mb-4 text-base font-bold">Live Room Availability Rack</h3>
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-6">
+      <div className="luxury-card p-4">
+        <h3 className="mb-3 text-[14px] font-semibold">Live Room Availability Rack</h3>
+        <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 md:grid-cols-6">
           {rooms.map((r) => (
             <div
               key={r._id}
