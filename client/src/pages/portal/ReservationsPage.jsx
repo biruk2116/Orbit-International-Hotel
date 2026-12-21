@@ -116,13 +116,13 @@ export default function ReservationsPage() {
   });
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-4">
+    <div className="space-y-4">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border-color)] pb-3.5">
         <div>
-          <p className="text-xs font-bold uppercase tracking-[0.2em] text-gold-600 dark:text-gold-400">
-            Booking Engine & Timeline
+          <p className="text-[11px] font-semibold uppercase tracking-wider text-[var(--accent-primary)]">
+            Booking Engine &amp; Timeline
           </p>
-          <h2 className="mt-1 text-2xl font-bold text-navy-900 dark:text-ivory-100">Reservations Management</h2>
+          <h2 className="type-dashboard-title text-[var(--text-primary)]">Reservations Management</h2>
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
@@ -144,14 +144,14 @@ export default function ReservationsPage() {
               <Calendar className="h-3.5 w-3.5" /> Calendar
             </button>
           </div>
-          <Button variant="gold" icon={Plus} onClick={() => setCreateOpen(true)}>
+          <Button size="sm" variant="gold" icon={Plus} onClick={() => setCreateOpen(true)}>
             New Reservation
           </Button>
         </div>
       </div>
 
       {/* Filters */}
-      <div className="luxury-card flex flex-wrap items-center gap-3 p-4">
+      <div className="luxury-card flex flex-wrap items-center gap-3 p-3.5">
         <div className="relative flex-1 min-w-[200px]">
           <Search className="absolute left-3 top-3 h-4 w-4 text-slate-400" />
           <input
@@ -223,7 +223,7 @@ export default function ReservationsPage() {
                             {match.guestId?.lastName || match.bookingRef.slice(-4)}
                           </div>
                         ) : (
-                          <div className="h-5 rounded bg-ivory-100 dark:bg-navy-800/40" />
+                          <div className="h-5 rounded bg-[var(--bg-secondary)]" />
                         )}
                       </td>
                     );
