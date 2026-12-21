@@ -79,13 +79,13 @@ export default function RestaurantOpsPage() {
   };
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-4">
+    <div className="space-y-4">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border-color)] pb-3.5">
         <div>
-          <p className="text-xs font-bold uppercase tracking-[0.2em] text-gold-600 dark:text-gold-400">
-            Culinary & Room Service
+          <p className="text-[11px] font-semibold uppercase tracking-wider text-[var(--accent-primary)]">
+            Culinary &amp; Room Service
           </p>
-          <h2 className="mt-1 text-2xl font-bold text-navy-900 dark:text-ivory-100">Restaurant Operations</h2>
+          <h2 className="type-dashboard-title text-[var(--text-primary)]">Restaurant Operations</h2>
         </div>
 
         <div className="flex items-center gap-2">
@@ -116,12 +116,12 @@ export default function RestaurantOpsPage() {
       {loading ? (
         <LoadingSpinner label="Loading restaurant console..." />
       ) : tab === 'orders' ? (
-        <div className="grid gap-4 md:grid-cols-2">
+        <div className="grid gap-3.5 md:grid-cols-2">
           {orders.map((order) => {
             const idx = ORDER_FLOW.indexOf(order.status);
             const next = idx >= 0 && idx < ORDER_FLOW.length - 1 ? ORDER_FLOW[idx + 1] : null;
             return (
-              <div key={order._id} className="luxury-card flex flex-col justify-between p-5">
+              <div key={order._id} className="luxury-card flex flex-col justify-between p-4">
                 <div>
                   <div className="flex items-center justify-between gap-2">
                     <span className="text-xs font-bold tracking-wider text-gold-600 dark:text-gold-400">
@@ -136,7 +136,7 @@ export default function RestaurantOpsPage() {
                     {order.roomId ? `Room ${order.roomId.roomNumber}` : order.tableNumber ? `Table ${order.tableNumber}` : 'Walk-In Dining'}
                     {order.guestId ? ` — ${order.guestId.firstName} ${order.guestId.lastName}` : ''}
                   </p>
-                  <ul className="mt-3 space-y-1 border-y border-ivory-200 py-2 text-xs dark:border-navy-800">
+                  <ul className="mt-3 space-y-1 border-y border-[var(--border-color)] py-2 text-xs">
                     {order.items.map((it, i) => (
                       <li key={i} className="flex justify-between">
                         <span>{it.quantity}× {it.name}</span>
@@ -199,7 +199,7 @@ export default function RestaurantOpsPage() {
                 </div>
                 <p className="mt-1.5 text-xs text-slate-600 dark:text-slate-300">{item.description}</p>
               </div>
-              <div className="mt-4 flex items-center justify-between border-t border-ivory-200 pt-3 dark:border-navy-800">
+              <div className="mt-4 flex items-center justify-between border-t border-[var(--border-color)] pt-3">
                 <button
                   onClick={() => toggleMenuAvailability(item)}
                   className={`text-xs font-semibold ${item.isAvailable ? 'text-emerald-600' : 'text-rose-600'}`}
