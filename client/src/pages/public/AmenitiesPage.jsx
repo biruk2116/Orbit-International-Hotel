@@ -45,13 +45,13 @@ export default function AmenitiesPage() {
   return (
     <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
       <div className="max-w-2xl">
-        <p className="text-xs font-bold uppercase tracking-[0.2em] text-gold-600 dark:text-gold-400">
+        <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[var(--accent-primary)]">
           Curated Experiences
         </p>
-        <h1 className="mt-2 text-3xl font-bold text-navy-900 dark:text-ivory-100 sm:text-4xl">
-          Hotel Amenities & Wellness
+        <h1 className="type-section-heading mt-2 text-[var(--text-primary)]">
+          Hotel Amenities &amp; Wellness
         </h1>
-        <p className="mt-3 text-sm leading-relaxed text-slate-600 dark:text-slate-300">
+        <p className="mt-3 text-sm leading-relaxed text-[var(--text-secondary)]">
           Every facility at Orbit International Hotel is orchestrated around tranquility, effortless productivity, and restorative wellbeing.
         </p>
       </div>
