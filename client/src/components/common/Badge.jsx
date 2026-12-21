@@ -50,7 +50,7 @@ export default function Badge({ children, variant, status, className = '' }) {
 
   return (
     <span
-      className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold capitalize tracking-wide ${VARIANT_CLASSES[resolvedVariant]} ${className}`}
+      className={`inline-flex items-center rounded-full px-2 py-0.5 text-[11px] font-semibold capitalize tracking-wide ${VARIANT_CLASSES[resolvedVariant]} ${className}`}
     >
       {label}
     </span>
