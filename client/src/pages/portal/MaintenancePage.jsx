@@ -80,7 +80,7 @@ export default function MaintenancePage() {
           <p className="text-xs font-bold uppercase tracking-[0.2em] text-gold-600 dark:text-gold-400">
             Engineering & Facilities
           </p>
-          <h2 className="mt-1 text-2xl font-bold text-navy-900 dark:text-ivory-100">Maintenance Reports</h2>
+          <h2 className="type-dashboard-title mt-1 text-[var(--text-primary)]">Maintenance Reports</h2>
         </div>
         <Button variant="gold" icon={Plus} onClick={() => setModalOpen(true)}>
           Report Maintenance Issue
@@ -122,7 +122,7 @@ export default function MaintenancePage() {
                 </div>
               </div>
               <p className="mt-2 text-sm text-slate-600 dark:text-slate-300">{t.description}</p>
-              <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-ivory-200 pt-3 text-xs text-slate-500 dark:border-navy-800">
+              <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-[var(--border-color)] pt-3 text-xs text-[var(--text-secondary)]">
                 <span>Reported by {t.reportedBy?.name} • Est. ${t.estimatedCost || 0}</span>
                 {canResolve && ['open', 'in_progress'].includes(t.status) && (
                   <div className="flex gap-2">
