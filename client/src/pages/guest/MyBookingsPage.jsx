@@ -72,17 +72,17 @@ export default function MyBookingsPage() {
   };
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-4">
+    <div className="space-y-4">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border-color)] pb-3.5">
         <div>
           <h2 className="type-dashboard-title text-[var(--text-primary)]">My Bookings &amp; Folios</h2>
-          <p className="text-sm text-[var(--text-secondary)]">Review upcoming stays, download PDF invoices, or cancel eligible bookings.</p>
+          <p className="text-[12px] text-[var(--text-secondary)]">Review upcoming stays, download PDF invoices, or cancel eligible bookings.</p>
         </div>
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-2">
           <select
             value={statusFilter}
             onChange={(e) => { setStatusFilter(e.target.value); setPage(1); }}
-            className="luxury-input w-44"
+            className="luxury-input h-8 w-40"
           >
             <option value="">All Statuses</option>
             <option value="confirmed">Confirmed</option>
@@ -92,7 +92,7 @@ export default function MyBookingsPage() {
             <option value="cancelled">Cancelled</option>
           </select>
           <Link to="/rooms">
-            <Button variant="gold">Reserve New Room</Button>
+            <Button size="sm" variant="gold">Reserve New Room</Button>
           </Link>
         </div>
       </div>
