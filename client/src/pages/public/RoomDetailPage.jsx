@@ -143,32 +143,32 @@ export default function RoomDetailPage() {
           </div>
 
           <div className="luxury-card p-6">
-            <p className="text-xs font-bold uppercase tracking-[0.2em] text-gold-600 dark:text-gold-400">
+            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[var(--accent-primary)]">
               {room.categoryId?.name}
             </p>
-            <h1 className="mt-1 text-3xl font-bold text-navy-900 dark:text-ivory-100">
+            <h1 className="type-section-heading mt-1 text-[var(--text-primary)]">
               Room {room.roomNumber} — {room.viewType}
             </h1>
-            <p className="mt-3 text-sm leading-relaxed text-slate-600 dark:text-slate-300">
+            <p className="mt-3 text-sm leading-relaxed text-[var(--text-secondary)]">
               {room.description || room.categoryId?.description}
             </p>
 
-            <div className="mt-6 grid grid-cols-2 gap-4 border-y border-ivory-200 py-4 dark:border-navy-800 sm:grid-cols-4">
+            <div className="mt-6 grid grid-cols-2 gap-4 border-y border-[var(--border-color)] py-4 sm:grid-cols-4">
               <div>
-                <p className="text-xs text-slate-500">Nightly Rate</p>
-                <p className="text-lg font-bold text-navy-900 dark:text-ivory-100">${room.effectivePrice}</p>
+                <p className="text-xs text-[var(--text-secondary)]">Nightly Rate</p>
+                <p className="text-lg font-bold text-[var(--text-primary)]">${room.effectivePrice}</p>
               </div>
               <div>
-                <p className="text-xs text-slate-500">Size</p>
-                <p className="text-lg font-bold text-navy-900 dark:text-ivory-100">{room.categoryId?.sizeSqm} m²</p>
+                <p className="text-xs text-[var(--text-secondary)]">Size</p>
+                <p className="text-lg font-bold text-[var(--text-primary)]">{room.categoryId?.sizeSqm} m²</p>
               </div>
               <div>
-                <p className="text-xs text-slate-500">Bed Configuration</p>
-                <p className="text-sm font-bold text-navy-900 dark:text-ivory-100">{room.categoryId?.bedType}</p>
+                <p className="text-xs text-[var(--text-secondary)]">Bed Configuration</p>
+                <p className="text-sm font-bold text-[var(--text-primary)]">{room.categoryId?.bedType}</p>
               </div>
               <div>
-                <p className="text-xs text-slate-500">Capacity</p>
-                <p className="text-sm font-bold text-navy-900 dark:text-ivory-100">
+                <p className="text-xs text-[var(--text-secondary)]">Capacity</p>
+                <p className="text-sm font-bold text-[var(--text-primary)]">
                   {room.categoryId?.maxAdults} Adults, {room.categoryId?.maxChildren} Kids
                 </p>
               </div>
@@ -193,14 +193,14 @@ export default function RoomDetailPage() {
         {/* Right Booking Widget */}
         <div>
           <form onSubmit={handleReserve} className="luxury-card sticky top-24 p-6">
-            <div className="flex items-baseline justify-between border-b border-ivory-200 pb-4 dark:border-navy-800">
+            <div className="flex items-baseline justify-between border-b border-[var(--border-color)] pb-4">
               <div>
-                <span className="text-2xl font-bold text-navy-900 tabular-nums dark:text-ivory-100">
+                <span className="text-2xl font-bold text-[var(--text-primary)] tabular-nums">
                   ${room.effectivePrice}
                 </span>
-                <span className="text-xs text-slate-500"> / night</span>
+                <span className="text-xs text-[var(--text-secondary)]"> / night</span>
               </div>
-              <span className="inline-flex items-center gap-1 text-xs font-semibold text-gold-600 dark:text-gold-400">
+              <span className="inline-flex items-center gap-1 text-xs font-semibold text-[var(--accent-primary)]">
                 <Sparkles className="h-3.5 w-3.5" /> Best Rate Direct
               </span>
             </div>
@@ -288,7 +288,7 @@ export default function RoomDetailPage() {
                   <span>Hospitality Tax (12%)</span>
                   <span className="tabular-nums">${pricing.tax.toFixed(2)}</span>
                 </div>
-                <div className="flex justify-between border-t border-ivory-300 pt-2 font-bold text-navy-900 dark:border-navy-700 dark:text-ivory-100">
+                <div className="flex justify-between border-t border-[var(--border-color)] pt-2 font-bold text-[var(--text-primary)]">
                   <span>Estimated Total</span>
                   <span className="tabular-nums">${pricing.total.toFixed(2)}</span>
                 </div>
