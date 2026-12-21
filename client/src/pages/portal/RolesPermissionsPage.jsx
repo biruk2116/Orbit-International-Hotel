@@ -61,8 +61,8 @@ export default function RolesPermissionsPage() {
         <p className="text-xs font-bold uppercase tracking-[0.2em] text-gold-600 dark:text-gold-400">
           Security Governance
         </p>
-        <h2 className="mt-1 flex items-center gap-2 text-2xl font-bold text-navy-900 dark:text-ivory-100">
-          <ShieldCheck className="h-6 w-6 text-gold-500" /> Roles & Permission Matrix
+        <h2 className="type-dashboard-title mt-1 flex items-center gap-2 text-[var(--text-primary)]">
+          <ShieldCheck className="h-6 w-6 text-[var(--accent-primary)]" /> Roles &amp; Permission Matrix
         </h2>
         <p className="mt-1 text-sm text-slate-500">
           Granular role-based access control enforced across backend API endpoints and navigation.
@@ -72,7 +72,7 @@ export default function RolesPermissionsPage() {
       <div className="grid gap-6 lg:grid-cols-2">
         {roles.map((role) => (
           <div key={role.name} className="luxury-card p-5">
-            <div className="flex items-center justify-between border-b border-ivory-200 pb-3 dark:border-navy-800">
+            <div className="flex items-center justify-between border-b border-[var(--border-color)] pb-3">
               <div>
                 <h3 className="text-base font-bold">{role.displayName}</h3>
                 <p className="text-xs text-slate-500">{role.description}</p>
