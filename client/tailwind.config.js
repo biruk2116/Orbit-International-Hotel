@@ -49,7 +49,7 @@ export default {
         },
       },
       fontFamily: {
-        sans: ['"Plus Jakarta Sans"', 'Arial', 'sans-serif'],
+        sans: ['"Inter"', 'system-ui', 'Arial', 'sans-serif'],
         serif: ['"Playfair Display"', 'Georgia', 'serif'],
       },
       boxShadow: {
