@@ -11,7 +11,8 @@
   --accent-primary: #B8965A;
   --accent-hover: #A07F45;
   --border-color: #E5E7EB;
-  --nav-height: 76px;
+  --nav-height: 72px;
+  --sidebar-width: 240px;
 }
 
 .dark {
@@ -38,7 +39,7 @@
     color: var(--text-primary);
     font-size: clamp(15px, 1vw, 16px);
     font-weight: 400;
-    line-height: 1.65;
+    line-height: 1.6;
     overflow-x: hidden;
     transition: background-color 300ms ease, color 300ms ease;
   }
@@ -55,58 +56,129 @@
 
 /* Smooth anchor offset for sticky/fixed header */
 .section-anchor {
-  scroll-margin-top: 84px;
+  scroll-margin-top: 80px;
 }
 
-/* Typography scale utilities */
+/* Public Website Luxury Typography Scale */
 .type-hotel-name {
   font-family: 'Playfair Display', Georgia, serif;
-  font-size: clamp(20px, 1.8vw, 26px);
+  font-size: clamp(20px, 1.6vw, 24px);
   font-weight: 600;
   line-height: 1.15;
 }
 
 .type-hero-heading {
   font-family: 'Playfair Display', Georgia, serif;
-  font-size: clamp(38px, 5.2vw, 76px);
+  font-size: clamp(40px, 4.4vw, 64px);
   font-weight: 600;
-  line-height: 1.15;
+  line-height: 1.12;
   letter-spacing: -0.015em;
 }
 
 .type-hero-subtitle {
-  font-family: 'Playfair Display', Georgia, serif;
-  font-size: clamp(16px, 1.6vw, 20px);
-  font-weight: 500;
-  line-height: 1.4;
+  font-size: clamp(16px, 1.4vw, 20px);
+  font-weight: 400;
+  line-height: 1.55;
 }
 
 .type-section-heading {
   font-family: 'Playfair Display', Georgia, serif;
-  font-size: clamp(30px, 3.4vw, 48px);
+  font-size: clamp(32px, 3vw, 44px);
   font-weight: 600;
   line-height: 1.15;
   letter-spacing: -0.01em;
 }
 
+.type-section-label {
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+
 .type-section-subtitle {
-  font-size: clamp(16px, 1.4vw, 20px);
+  font-size: clamp(16px, 1.3vw, 19px);
   font-weight: 400;
   line-height: 1.6;
 }
 
+.type-room-title {
+  font-family: 'Playfair Display', Georgia, serif;
+  font-size: clamp(22px, 1.7vw, 26px);
+  font-weight: 600;
+  line-height: 1.22;
+}
+
 .type-card-heading {
   font-family: 'Playfair Display', Georgia, serif;
-  font-size: clamp(20px, 1.8vw, 24px);
+  font-size: clamp(18px, 1.4vw, 22px);
   font-weight: 600;
   line-height: 1.25;
 }
 
-.type-dashboard-title {
+/* Dashboard Compact Enterprise Typography & Spacing */
+.dashboard-shell {
+  font-family: 'Inter', system-ui, Arial, sans-serif;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.dashboard-shell h1,
+.dashboard-shell h2,
+.dashboard-shell h3,
+.dashboard-shell h4 {
+  font-family: 'Inter', system-ui, Arial, sans-serif;
+  line-height: 1.25;
+}
+
+.dashboard-shell .brand-serif {
   font-family: 'Playfair Display', Georgia, serif;
-  font-size: clamp(24px, 2.2vw, 32px);
+}
+
+.dashboard-shell .type-dashboard-title {
+  font-family: 'Inter', system-ui, Arial, sans-serif;
+  font-size: 22px;
   font-weight: 600;
-  line-height: 1.2;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+}
+
+.dashboard-shell .type-page-title {
+  font-family: 'Inter', system-ui, Arial, sans-serif;
+  font-size: 24px;
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+.dashboard-shell .type-section-heading {
+  font-family: 'Inter', system-ui, Arial, sans-serif;
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.dashboard-shell .luxury-card {
+  border-radius: 0.625rem;
+}
+
+.dashboard-shell .luxury-label {
+  font-size: 13px;
+  margin-bottom: 4px;
+}
+
+.dashboard-shell .luxury-input {
+  font-size: 14px;
+  padding: 0.45rem 0.75rem;
+}
+
+.dashboard-shell table th {
+  font-size: 12px;
+  padding: 0.625rem 0.875rem;
+}
+
+.dashboard-shell table td {
+  font-size: 13px;
+  padding: 0.625rem 0.875rem;
 }
 
 @layer components {
@@ -115,11 +187,11 @@
   }
 
   .luxury-input {
-    @apply w-full rounded-lg border border-[var(--border-color)] bg-[var(--bg-card)] px-3.5 py-2.5 text-base text-[var(--text-primary)] placeholder:text-[var(--text-secondary)] transition-colors duration-300 focus:border-[var(--accent-primary)] focus:outline-none focus:ring-2 focus:ring-gold-500/20;
+    @apply w-full rounded-lg border border-[var(--border-color)] bg-[var(--bg-card)] px-3.5 py-2 text-[14px] text-[var(--text-primary)] placeholder:text-[var(--text-secondary)] transition-colors duration-300 focus:border-[var(--accent-primary)] focus:outline-none focus:ring-2 focus:ring-gold-500/20;
   }
 
   .luxury-label {
-    @apply mb-1.5 block text-sm font-medium text-[var(--text-secondary)];
+    @apply mb-1 block text-[13px] font-medium text-[var(--text-secondary)];
   }
 }
 
