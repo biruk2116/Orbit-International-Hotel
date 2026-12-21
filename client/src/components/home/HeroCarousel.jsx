@@ -59,7 +59,7 @@ export default function HeroCarousel({
   return (
     <section
       id="section-home"
-      className="relative flex h-screen min-h-[100dvh] w-full flex-col justify-end overflow-hidden bg-navy-950 text-white"
+      className="relative flex min-h-[100dvh] w-full flex-col items-center justify-center overflow-hidden bg-[#101114] text-white"
       aria-roledescription="carousel"
       aria-label="Orbit International Hotel Showcase"
     >
@@ -90,8 +90,9 @@ export default function HeroCarousel({
           );
         })}
 
-        {/* Subtle gradient overlay preserving crisp photo brightness & full-bleed bottom coverage */}
-        <div className="absolute inset-0 z-20 bg-gradient-to-t from-navy-950/70 via-navy-950/10 to-navy-950/40" />
+        {/* Subtle dark overlay for crisp text readability */}
+        <div className="absolute inset-0 z-20 bg-[#101114]/50" />
+        <div className="absolute inset-0 z-20 bg-gradient-to-b from-[#101114]/50 via-transparent to-[#101114]/70" />
       </div>
 
       {/* Subtle Previous / Next Controls */}
@@ -101,7 +102,7 @@ export default function HeroCarousel({
             type="button"
             onClick={goPrev}
             aria-label="Previous slide"
-            className="absolute left-3 top-1/2 z-30 hidden -translate-y-1/2 rounded-full border border-white/25 bg-navy-950/40 p-2.5 text-white/90 backdrop-blur-md transition hover:border-gold-400/60 hover:bg-navy-950/70 hover:text-gold-300 sm:left-6 sm:flex"
+            className="absolute left-3 top-1/2 z-30 hidden -translate-y-1/2 rounded-full border border-white/25 bg-[#101114]/45 p-2.5 text-white/90 backdrop-blur-md transition hover:border-[#D4AF72]/70 hover:bg-[#101114]/75 hover:text-[#D4AF72] sm:left-6 sm:flex"
           >
             <ChevronLeft className="h-5 w-5" />
           </button>
@@ -109,40 +110,45 @@ export default function HeroCarousel({
             type="button"
             onClick={goNext}
             aria-label="Next slide"
-            className="absolute right-3 top-1/2 z-30 hidden -translate-y-1/2 rounded-full border border-white/25 bg-navy-950/40 p-2.5 text-white/90 backdrop-blur-md transition hover:border-gold-400/60 hover:bg-navy-950/70 hover:text-gold-300 sm:right-6 sm:flex"
+            className="absolute right-3 top-1/2 z-30 hidden -translate-y-1/2 rounded-full border border-white/25 bg-[#101114]/45 p-2.5 text-white/90 backdrop-blur-md transition hover:border-[#D4AF72]/70 hover:bg-[#101114]/75 hover:text-[#D4AF72] sm:right-6 sm:flex"
           >
             <ChevronRight className="h-5 w-5" />
           </button>
         </>
       )}
 
-      {/* Minimal Foreground Content + Navigation Dots */}
-      <div className="relative z-30 mx-auto flex w-full max-w-7xl flex-col gap-6 px-4 pb-10 pt-28 sm:flex-row sm:items-end sm:justify-between sm:px-6 lg:px-8 lg:pb-14">
-        <div>{children}</div>
-
-        {slides.length > 1 && (
-          <div className="flex items-center gap-2 pb-1" role="tablist" aria-label="Slide selector">
-            {slides.map((slide, idx) => {
-              const isActive = idx === activeIndex;
-              return (
-                <button
-                  key={slide.id || idx}
-                  type="button"
-                  role="tab"
-                  aria-selected={isActive}
-                  aria-label={`View slide ${idx + 1}: ${slide.alt}`}
-                  onClick={() => setActiveIndex(idx)}
-                  className={`h-2 rounded-full transition-all duration-300 ${
-                    isActive
-                      ? 'w-7 bg-gold-400'
-                      : 'w-2 bg-white/45 hover:bg-white/80'
-                  }`}
-                />
-              );
-            })}
-          </div>
-        )}
+      {/* Vertically & Horizontally Centered Hero Content */}
+      <div className="relative z-30 mx-auto flex w-full max-w-5xl flex-col items-center justify-center px-4 pb-20 pt-28 text-center sm:px-6 lg:px-8">
+        {children}
       </div>
+
+      {/* Centered Navigation Dots */}
+      {slides.length > 1 && (
+        <div
+          className="absolute bottom-7 left-1/2 z-30 flex -translate-x-1/2 items-center gap-2.5"
+          role="tablist"
+          aria-label="Slide selector"
+        >
+          {slides.map((slide, idx) => {
+            const isActive = idx === activeIndex;
+            return (
+              <button
+                key={slide.id || idx}
+                type="button"
+                role="tab"
+                aria-selected={isActive}
+                aria-label={`View slide ${idx + 1}: ${slide.alt}`}
+                onClick={() => setActiveIndex(idx)}
+                className={`h-2 rounded-full transition-all duration-300 ${
+                  isActive
+                    ? 'w-8 bg-[#D4AF72]'
+                    : 'w-2.5 bg-white/45 hover:bg-white/80'
+                }`}
+              />
+            );
+          })}
+        </div>
+      )}
     </section>
   );
 }
