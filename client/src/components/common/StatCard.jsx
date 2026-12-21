@@ -8,13 +8,13 @@ export default function StatCard({ title, value, subtitle, icon: Icon, accent = 
   };
 
   return (
-    <div className="flex h-full flex-col justify-between rounded-lg border border-[var(--border-color)] bg-[var(--bg-card)] p-4 transition-colors duration-300 hover:border-[var(--accent-primary)]/60">
-      <div className="flex items-start justify-between gap-2.5">
+    <div className="flex h-full flex-col justify-between rounded-lg border border-[var(--border-color)] bg-[var(--bg-card)] p-3.5 transition-colors duration-300 hover:border-[var(--accent-primary)]/60">
+      <div className="flex items-start justify-between gap-2">
         <div className="min-w-0 flex-1">
-          <p className="truncate text-[12px] font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
+          <p className="truncate text-[12px] font-medium text-[var(--text-secondary)]">
             {title}
           </p>
-          <p className="mt-1 truncate text-[26px] font-semibold leading-tight tracking-tight text-[var(--text-primary)] tabular-nums">
+          <p className="mt-0.5 truncate text-[22px] font-semibold leading-tight tracking-tight text-[var(--text-primary)] tabular-nums">
             {value}
           </p>
         </div>
@@ -25,7 +25,7 @@ export default function StatCard({ title, value, subtitle, icon: Icon, accent = 
         )}
       </div>
       {subtitle && (
-        <p className="mt-1.5 truncate text-[12px] text-[var(--text-secondary)]">{subtitle}</p>
+        <p className="mt-1 truncate text-[11px] text-[var(--text-secondary)]">{subtitle}</p>
       )}
     </div>
   );
