@@ -61,14 +61,14 @@ export default function RoomsPage() {
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
-      <div className="border-b border-ivory-300 pb-6 dark:border-navy-800">
-        <p className="text-xs font-bold uppercase tracking-[0.2em] text-gold-600 dark:text-gold-400">
+      <div className="border-b border-[var(--border-color)] pb-6">
+        <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[var(--accent-primary)]">
           Real-Time Inventory
         </p>
-        <h1 className="mt-1.5 text-3xl font-bold text-navy-900 dark:text-ivory-100">
-          Rooms & Luxury Suites
+        <h1 className="type-section-heading mt-1.5 text-[var(--text-primary)]">
+          Rooms &amp; Luxury Suites
         </h1>
-        <p className="mt-2 text-sm text-slate-600 dark:text-slate-300">
+        <p className="mt-2 text-sm text-[var(--text-secondary)]">
           Select your check-in and check-out dates to check live room availability and instant pricing.
         </p>
       </div>
@@ -144,14 +144,14 @@ export default function RoomsPage() {
             </div>
           </div>
         </div>
-        <div className="mt-4 flex items-center justify-between border-t border-ivory-200 pt-3 text-xs text-slate-500 dark:border-navy-800">
+        <div className="mt-4 flex items-center justify-between border-t border-[var(--border-color)] pt-3 text-xs text-[var(--text-secondary)]">
           <span className="inline-flex items-center gap-1.5">
-            <SlidersHorizontal className="h-3.5 w-3.5 text-gold-500" />
+            <SlidersHorizontal className="h-3.5 w-3.5 text-[var(--accent-primary)]" />
             {filters.checkIn && filters.checkOut
               ? `Showing real-time available rooms for ${filters.checkIn} to ${filters.checkOut}`
               : 'Showing all active rooms across Orbit International Hotel'}
           </span>
-          <button onClick={resetFilters} className="font-semibold text-gold-600 hover:underline dark:text-gold-400">
+          <button onClick={resetFilters} className="font-semibold text-[var(--accent-primary)] hover:underline">
             Reset Filters
           </button>
         </div>
@@ -189,19 +189,22 @@ export default function RoomsPage() {
                       <div className="absolute left-3 top-3">
                         <Badge status={room.status} />
                       </div>
-                      <div className="absolute bottom-3 right-3 rounded-lg bg-navy-950/85 px-3 py-1 text-xs font-bold text-gold-300 backdrop-blur-sm">
-                        ${room.effectivePrice} / night
+                      <div className="absolute bottom-3 right-3 rounded-lg bg-navy-950/85 px-3 py-1 backdrop-blur-sm">
+                        <span className="font-serif text-[20px] font-semibold text-gold-300 tabular-nums">
+                          ${room.effectivePrice}
+                        </span>
+                        <span className="ml-1 text-[12px] text-white/80">/ night</span>
                       </div>
                     </div>
 
                     <div className="flex flex-1 flex-col p-5">
                       <div className="flex items-start justify-between gap-2">
                         <div>
-                          <p className="text-xs font-semibold uppercase tracking-wider text-gold-600 dark:text-gold-400">
+                          <p className="type-section-label text-[var(--accent-primary)]">
                             {room.categoryId?.name}
                           </p>
-                          <h3 className="text-lg font-bold text-navy-900 dark:text-ivory-100">
-                            Suite / Room {room.roomNumber}
+                          <h3 className="type-room-title mt-0.5 text-[var(--text-primary)]">
+                            Room {room.roomNumber}
                           </h3>
                         </div>
                         <span className="rounded-md bg-[var(--bg-secondary)] px-2 py-0.5 text-xs font-medium text-[var(--text-secondary)]">
@@ -217,14 +220,14 @@ export default function RoomsPage() {
                         {(room.effectiveAmenities || []).slice(0, 3).map((am) => (
                           <span
                             key={am}
-                            className="rounded-full bg-[var(--bg-secondary)] px-2.5 py-0.5 text-[11px] text-[var(--text-secondary)]"
+                            className="rounded-full bg-[var(--bg-secondary)] px-2.5 py-0.5 text-[13px] text-[var(--text-secondary)]"
                           >
                             {am}
                           </span>
                         ))}
                       </div>
 
-                      <div className="mt-auto flex items-center justify-between border-t border-ivory-200 pt-4 text-xs text-slate-500 dark:border-navy-800">
+                      <div className="mt-auto flex items-center justify-between border-t border-[var(--border-color)] pt-4 text-xs text-[var(--text-secondary)]">
                         <div className="flex items-center gap-3">
                           <span className="inline-flex items-center gap-1">
                             <Users className="h-3.5 w-3.5" /> {room.categoryId?.maxAdults} Adults
@@ -235,9 +238,9 @@ export default function RoomsPage() {
                         </div>
                         <Link
                           to={`/rooms/${room._id}${detailQuery}`}
-                          className="inline-flex items-center gap-1 font-semibold text-navy-900 hover:text-gold-600 dark:text-gold-400"
+                          className="inline-flex items-center gap-1 font-semibold text-[var(--accent-primary)] hover:underline"
                         >
-                          Details & Book <ArrowRight className="h-3.5 w-3.5" />
+                          Details &amp; Book <ArrowRight className="h-3.5 w-3.5" />
                         </Link>
                       </div>
                     </div>
