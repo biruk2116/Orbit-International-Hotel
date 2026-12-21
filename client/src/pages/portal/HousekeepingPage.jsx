@@ -106,22 +106,22 @@ export default function HousekeepingPage() {
   );
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-4">
+    <div className="space-y-4">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border-color)] pb-3.5">
         <div>
-          <p className="text-xs font-bold uppercase tracking-[0.2em] text-gold-600 dark:text-gold-400">
-            Room Readiness & Standards
+          <p className="text-[11px] font-semibold uppercase tracking-wider text-[var(--accent-primary)]">
+            Room Readiness &amp; Standards
           </p>
-          <h2 className="type-dashboard-title mt-1 text-[var(--text-primary)]">Housekeeping Operations</h2>
+          <h2 className="type-dashboard-title text-[var(--text-primary)]">Housekeeping Operations</h2>
         </div>
         {canAssign && (
-          <Button variant="gold" icon={Plus} onClick={() => setAssignOpen(true)}>
+          <Button size="sm" variant="gold" icon={Plus} onClick={() => setAssignOpen(true)}>
             Assign Cleaning Task
           </Button>
         )}
       </div>
 
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
+      <div className="grid grid-cols-2 gap-3.5 lg:grid-cols-5">
         <StatCard title="Dirty" value={counts.dirty || 0} icon={AlertTriangle} accent="amber" />
         <StatCard title="In Progress" value={counts.cleaning_in_progress || 0} icon={Sparkles} accent="navy" />
         <StatCard title="Clean" value={counts.clean || 0} icon={CheckCircle2} accent="emerald" />
@@ -148,19 +148,19 @@ export default function HousekeepingPage() {
       {loading ? (
         <LoadingSpinner label="Loading housekeeping tasks..." />
       ) : (
-        <div className="grid gap-4 md:grid-cols-2">
+        <div className="grid gap-3.5 md:grid-cols-2">
           {tasks.map((task) => {
             const idx = CLEANING_FLOW.indexOf(task.cleaningStatus);
             const nextStatus = idx >= 0 && idx < CLEANING_FLOW.length - 1 ? CLEANING_FLOW[idx + 1] : null;
             return (
-              <div key={task._id} className="luxury-card flex flex-col justify-between p-5">
+              <div key={task._id} className="luxury-card flex flex-col justify-between p-4">
                 <div>
                   <div className="flex items-start justify-between gap-2">
                     <div>
-                      <p className="text-xs font-bold uppercase tracking-wider text-gold-600 dark:text-gold-400">
+                      <p className="text-[11px] font-semibold uppercase tracking-wider text-[var(--accent-primary)]">
                         {task.taskType.replace(/_/g, ' ')} • Priority: {task.priority}
                       </p>
-                      <h3 className="mt-0.5 text-lg font-bold">
+                      <h3 className="mt-0.5 text-[15px] font-semibold text-[var(--text-primary)]">
                         Room {task.roomId?.roomNumber} ({task.roomId?.categoryId?.name})
                       </h3>
                     </div>
