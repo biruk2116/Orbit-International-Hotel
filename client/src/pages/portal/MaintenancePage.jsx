@@ -74,15 +74,15 @@ export default function MaintenancePage() {
   };
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-4">
+    <div className="space-y-4">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border-color)] pb-3.5">
         <div>
-          <p className="text-xs font-bold uppercase tracking-[0.2em] text-gold-600 dark:text-gold-400">
-            Engineering & Facilities
+          <p className="text-[11px] font-semibold uppercase tracking-wider text-[var(--accent-primary)]">
+            Engineering &amp; Facilities
           </p>
-          <h2 className="type-dashboard-title mt-1 text-[var(--text-primary)]">Maintenance Reports</h2>
+          <h2 className="type-dashboard-title text-[var(--text-primary)]">Maintenance Reports</h2>
         </div>
-        <Button variant="gold" icon={Plus} onClick={() => setModalOpen(true)}>
+        <Button size="sm" variant="gold" icon={Plus} onClick={() => setModalOpen(true)}>
           Report Maintenance Issue
         </Button>
       </div>
