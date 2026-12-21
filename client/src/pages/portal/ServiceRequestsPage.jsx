@@ -37,15 +37,15 @@ export default function ServiceRequestsPage() {
   };
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-4">
+    <div className="space-y-4">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border-color)] pb-3.5">
         <div>
-          <p className="text-xs font-bold uppercase tracking-[0.2em] text-gold-600 dark:text-gold-400">
+          <p className="text-[11px] font-semibold uppercase tracking-wider text-[var(--accent-primary)]">
             Concierge Desk
           </p>
-          <h2 className="mt-1 text-2xl font-bold text-navy-900 dark:text-ivory-100">Guest Service Requests</h2>
+          <h2 className="type-dashboard-title text-[var(--text-primary)]">Guest Service Requests</h2>
         </div>
-        <select value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)} className="luxury-input w-44">
+        <select value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)} className="luxury-input h-8 w-44">
           <option value="">All Statuses</option>
           <option value="open">Open</option>
           <option value="in_progress">In Progress</option>
@@ -75,7 +75,7 @@ export default function ServiceRequestsPage() {
                 </p>
                 <p className="mt-2 text-sm text-slate-600 dark:text-slate-300">{r.description}</p>
               </div>
-              <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-ivory-200 pt-3 dark:border-navy-800">
+              <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-[var(--border-color)] pt-3">
                 <span className="text-xs font-semibold">
                   {r.chargeAmount > 0 ? `Fee: $${r.chargeAmount} (${r.billedToInvoice ? 'Billed' : 'Unbilled'})` : 'Complimentary'}
                 </span>
