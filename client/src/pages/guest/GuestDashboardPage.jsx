@@ -34,22 +34,22 @@ export default function GuestDashboardPage() {
   const activeBookings = bookings.filter((b) => ['pending', 'confirmed', 'checked_in'].includes(b.status));
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-4">
+    <div className="space-y-4">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border-color)] pb-3.5">
         <div>
-          <p className="text-xs font-bold uppercase tracking-[0.2em] text-gold-600 dark:text-gold-400">
+          <p className="text-[11px] font-semibold uppercase tracking-wider text-[var(--accent-primary)]">
             Personal Guest Suite
           </p>
-          <h2 className="type-dashboard-title mt-1 text-[var(--text-primary)]">
+          <h2 className="type-dashboard-title text-[var(--text-primary)]">
             Welcome back, {user?.name}
           </h2>
         </div>
         <Link to="/rooms">
-          <Button variant="gold" icon={CalendarCheck}>Book New Stay</Button>
+          <Button size="sm" variant="gold" icon={CalendarCheck}>Book New Stay</Button>
         </Link>
       </div>
 
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3.5 lg:grid-cols-4">
         <StatCard
           title="Active Reservations"
           value={activeBookings.length}
@@ -80,10 +80,10 @@ export default function GuestDashboardPage() {
         />
       </div>
 
-      <div className="grid gap-6 lg:grid-cols-2">
-        <div className="luxury-card p-6">
-          <div className="flex items-center justify-between border-b border-[var(--border-color)] pb-3">
-            <h3 className="text-base font-bold">Recent Stays &amp; Reservations</h3>
+      <div className="grid gap-4 lg:grid-cols-2">
+        <div className="luxury-card p-4">
+          <div className="flex items-center justify-between border-b border-[var(--border-color)] pb-2.5">
+            <h3 className="text-[14px] font-semibold">Recent Stays &amp; Reservations</h3>
             <Link to="/guest/bookings" className="inline-flex items-center gap-1 text-xs font-semibold text-[var(--accent-primary)] hover:underline">
               View All <ArrowRight className="h-3.5 w-3.5" />
             </Link>
@@ -112,9 +112,9 @@ export default function GuestDashboardPage() {
           </div>
         </div>
 
-        <div className="luxury-card p-6">
-          <div className="flex items-center justify-between border-b border-[var(--border-color)] pb-3">
-            <h3 className="text-base font-bold">Recent Room Service &amp; Concierge</h3>
+        <div className="luxury-card p-4">
+          <div className="flex items-center justify-between border-b border-[var(--border-color)] pb-2.5">
+            <h3 className="text-[14px] font-semibold">Recent Room Service &amp; Concierge</h3>
             <Link to="/guest/requests" className="inline-flex items-center gap-1 text-xs font-semibold text-[var(--accent-primary)] hover:underline">
               Manage <ArrowRight className="h-3.5 w-3.5" />
             </Link>
