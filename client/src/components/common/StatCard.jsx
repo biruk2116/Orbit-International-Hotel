@@ -8,25 +8,25 @@ export default function StatCard({ title, value, subtitle, icon: Icon, accent = 
   };
 
   return (
-    <div className="rounded-xl border border-[var(--border-color)] bg-[var(--bg-card)] p-4 shadow-luxury transition-colors duration-300 hover:border-[var(--accent-primary)]/60">
-      <div className="flex items-start justify-between gap-3">
-        <div className="min-w-0">
-          <p className="text-xs font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
+    <div className="flex h-full flex-col justify-between rounded-lg border border-[var(--border-color)] bg-[var(--bg-card)] p-4 transition-colors duration-300 hover:border-[var(--accent-primary)]/60">
+      <div className="flex items-start justify-between gap-2.5">
+        <div className="min-w-0 flex-1">
+          <p className="truncate text-[12px] font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
             {title}
           </p>
-          <p className="mt-1.5 truncate text-2xl font-semibold tracking-tight text-[var(--text-primary)] tabular-nums">
+          <p className="mt-1 truncate text-[26px] font-semibold leading-tight tracking-tight text-[var(--text-primary)] tabular-nums">
             {value}
           </p>
-          {subtitle && (
-            <p className="mt-1 truncate text-xs text-[var(--text-secondary)]">{subtitle}</p>
-          )}
         </div>
         {Icon && (
-          <div className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${iconColors[accent]}`}>
-            <Icon className="h-5 w-5" />
+          <div className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg ${iconColors[accent]}`}>
+            <Icon className="h-4 w-4" />
           </div>
         )}
       </div>
+      {subtitle && (
+        <p className="mt-1.5 truncate text-[12px] text-[var(--text-secondary)]">{subtitle}</p>
+      )}
     </div>
   );
 }
