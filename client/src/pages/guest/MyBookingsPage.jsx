@@ -75,8 +75,8 @@ export default function MyBookingsPage() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h2 className="text-2xl font-bold text-navy-900 dark:text-ivory-100">My Bookings & Folios</h2>
-          <p className="text-sm text-slate-500">Review upcoming stays, download PDF invoices, or cancel eligible bookings.</p>
+          <h2 className="type-dashboard-title text-[var(--text-primary)]">My Bookings &amp; Folios</h2>
+          <p className="text-sm text-[var(--text-secondary)]">Review upcoming stays, download PDF invoices, or cancel eligible bookings.</p>
         </div>
         <div className="flex items-center gap-3">
           <select
