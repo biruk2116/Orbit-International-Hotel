@@ -160,7 +160,7 @@ export default function DiningPage() {
                         {(item.dietaryTags || []).map((tag) => (
                           <span
                             key={tag}
-                            className="rounded-full bg-ivory-200 px-2 py-0.5 text-[10px] font-semibold text-navy-800 dark:bg-navy-800 dark:text-gold-300"
+                            className="rounded-full border border-[var(--border-color)] bg-[var(--bg-secondary)] px-2 py-0.5 text-[10px] font-semibold text-[var(--accent-primary)]"
                           >
                             {tag}
                           </span>
@@ -168,7 +168,7 @@ export default function DiningPage() {
                       </div>
                     </div>
 
-                    <div className="mt-4 flex items-center justify-end border-t border-ivory-200 pt-3 dark:border-navy-800">
+                    <div className="mt-4 flex items-center justify-end border-t border-[var(--border-color)] pt-3">
                       {qty === 0 ? (
                         <Button size="sm" variant="secondary" icon={Plus} onClick={() => updateQty(item, 1)}>
                           Add to Order
@@ -177,14 +177,14 @@ export default function DiningPage() {
                         <div className="flex items-center gap-2">
                           <button
                             onClick={() => updateQty(item, -1)}
-                            className="rounded-lg border border-ivory-300 p-1.5 hover:bg-ivory-200 dark:border-navy-700"
+                            className="rounded-lg border border-[var(--border-color)] p-1.5 hover:bg-[var(--bg-secondary)]"
                           >
                             <Minus className="h-3.5 w-3.5" />
                           </button>
                           <span className="w-6 text-center text-sm font-bold">{qty}</span>
                           <button
                             onClick={() => updateQty(item, 1)}
-                            className="rounded-lg border border-ivory-300 p-1.5 hover:bg-ivory-200 dark:border-navy-700"
+                            className="rounded-lg border border-[var(--border-color)] p-1.5 hover:bg-[var(--bg-secondary)]"
                           >
                             <Plus className="h-3.5 w-3.5" />
                           </button>
@@ -201,9 +201,9 @@ export default function DiningPage() {
         {/* Order Tray */}
         <div>
           <div className="luxury-card sticky top-24 p-6">
-            <div className="flex items-center gap-2 border-b border-ivory-200 pb-3 dark:border-navy-800">
-              <ShoppingBag className="h-5 w-5 text-gold-500" />
-              <h3 className="text-base font-bold text-navy-900 dark:text-ivory-100">Your Dining Order</h3>
+            <div className="flex items-center gap-2 border-b border-[var(--border-color)] pb-3">
+              <ShoppingBag className="h-5 w-5 text-[var(--accent-primary)]" />
+              <h3 className="text-base font-bold text-[var(--text-primary)]">Your Dining Order</h3>
             </div>
 
             {cartItems.length === 0 ? (
@@ -262,7 +262,7 @@ export default function DiningPage() {
                     <span>Service Tax (10%)</span>
                     <span className="tabular-nums">${(subtotal * 0.1).toFixed(2)}</span>
                   </div>
-                  <div className="flex justify-between border-t border-ivory-300 pt-1.5 font-bold dark:border-navy-700">
+                  <div className="flex justify-between border-t border-[var(--border-color)] pt-1.5 font-bold">
                     <span>Total</span>
                     <span className="tabular-nums">${(subtotal * 1.1).toFixed(2)}</span>
                   </div>
