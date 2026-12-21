@@ -63,8 +63,8 @@ export default function GuestProfilePage() {
   return (
     <div className="mx-auto max-w-3xl space-y-6">
       <div>
-        <h2 className="text-2xl font-bold text-navy-900 dark:text-ivory-100">Guest Profile & Preferences</h2>
-        <p className="text-sm text-slate-500">Keep your identity and suite preferences updated for express check-in.</p>
+        <h2 className="type-dashboard-title text-[var(--text-primary)]">Guest Profile &amp; Preferences</h2>
+        <p className="text-sm text-[var(--text-secondary)]">Keep your identity and suite preferences updated for express check-in.</p>
       </div>
 
       <form onSubmit={handleSave} className="luxury-card space-y-5 p-6">
@@ -126,8 +126,8 @@ export default function GuestProfilePage() {
           </div>
         </div>
 
-        <div className="border-t border-ivory-200 pt-4 dark:border-navy-800">
-          <h3 className="text-sm font-bold text-navy-900 dark:text-ivory-100">In-Suite Comfort Preferences</h3>
+        <div className="border-t border-[var(--border-color)] pt-4">
+          <h3 className="text-sm font-bold text-[var(--text-primary)]">In-Suite Comfort Preferences</h3>
           <div className="mt-3 grid gap-4 sm:grid-cols-3">
             <div>
               <label className="luxury-label">Bed Preference</label>
