@@ -187,15 +187,27 @@
 
 @layer components {
   .luxury-card {
-    @apply rounded-xl border bg-[var(--bg-card)] text-[var(--text-primary)] border-[var(--border-color)] shadow-luxury transition-colors duration-300;
+    @apply rounded-xl border bg-[var(--bg-card)] text-[var(--text-primary)] border-[var(--border-color)] shadow-xs transition-colors duration-300;
   }
 
   .luxury-input {
-    @apply w-full rounded-lg border border-[var(--border-color)] bg-[var(--bg-card)] px-3.5 py-2 text-[14px] text-[var(--text-primary)] placeholder:text-[var(--text-secondary)] transition-colors duration-300 focus:border-[var(--accent-primary)] focus:outline-none focus:ring-2 focus:ring-gold-500/20;
+    @apply w-full rounded-lg border border-[var(--border-color)] bg-[var(--bg-card)] px-3 py-1.5 text-[13px] text-[var(--text-primary)] placeholder:text-[var(--text-secondary)] transition-colors duration-200 focus:border-[var(--accent-primary)] focus:outline-none focus:ring-2 focus:ring-[#B8965A]/20 dark:focus:ring-[#D4AF72]/20;
   }
 
   .luxury-label {
-    @apply mb-1 block text-[13px] font-medium text-[var(--text-secondary)];
+    @apply mb-1 block text-[11.5px] font-medium text-[var(--text-secondary)];
+  }
+
+  .modern-tabs {
+    @apply inline-flex items-center gap-1 rounded-lg border border-[var(--border-color)] bg-[var(--bg-secondary)]/70 p-0.5;
+  }
+
+  .modern-tab {
+    @apply rounded-md px-3 py-1 text-[12px] font-medium text-[var(--text-secondary)] transition-all duration-200 hover:text-[var(--text-primary)];
+  }
+
+  .modern-tab-active {
+    @apply rounded-md bg-[var(--bg-card)] px-3 py-1 text-[12px] font-semibold text-[var(--text-primary)] shadow-xs ring-1 ring-[var(--border-color)];
   }
 }
 
