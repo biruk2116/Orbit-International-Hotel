@@ -154,7 +154,7 @@ function SidebarInner({
           onClick={isMobile ? onCloseMobile : undefined}
           className="group flex items-center gap-2.5 overflow-hidden"
         >
-          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-[#E5E7EB] bg-[#FFFFFF] shadow-xs transition-colors group-hover:border-[#B8965A]/60 dark:border-[#32384A] dark:bg-[#222736] dark:group-hover:border-[#D4AF72]/60">
+          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-[#E5E7EB] bg-[#FFFFFF] shadow-sm transition-colors group-hover:border-[#B8965A]/60 dark:border-[#32384A] dark:bg-[#222736] dark:group-hover:border-[#D4AF72]/60">
             <img
               src={emblemSrc}
               alt={BRAND_CONFIG.name}
