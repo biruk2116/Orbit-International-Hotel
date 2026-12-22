@@ -137,23 +137,23 @@ export default function StaffManagementPage() {
                   <th className="px-4 py-3 text-right">Actions</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-ivory-200 dark:divide-navy-800">
+              <tbody className="divide-y divide-[var(--border-color)]">
                 {staffList.map((s) => (
                   <tr key={s._id}>
-                    <td className="px-4 py-3 font-bold text-gold-600">{s.employeeCode}</td>
-                    <td className="px-4 py-3">
-                      <p className="font-semibold">{s.userId?.name}</p>
-                      <p className="text-xs text-slate-500">{s.userId?.email}</p>
+                    <td className="px-4 py-2.5 font-semibold text-[var(--accent-primary)]">{s.employeeCode}</td>
+                    <td className="px-4 py-2.5">
+                      <p className="font-semibold text-[var(--text-primary)]">{s.userId?.name}</p>
+                      <p className="text-[11.5px] text-[var(--text-secondary)]">{s.userId?.email}</p>
                     </td>
-                    <td className="px-4 py-3">
-                      <p className="font-medium">{ROLE_LABELS[s.userId?.role] || s.userId?.role}</p>
-                      <p className="text-xs capitalize text-slate-500">{s.jobTitle} ({s.department.replace('_', ' ')})</p>
+                    <td className="px-4 py-2.5">
+                      <p className="font-medium text-[var(--text-primary)]">{ROLE_LABELS[s.userId?.role] || s.userId?.role}</p>
+                      <p className="text-[11.5px] capitalize text-[var(--text-secondary)]">{s.jobTitle} • {s.department.replace('_', ' ')}</p>
                     </td>
-                    <td className="px-4 py-3 capitalize">{s.shift}</td>
-                    <td className="px-4 py-3">
+                    <td className="px-4 py-2.5 capitalize text-[var(--text-primary)]">{s.shift}</td>
+                    <td className="px-4 py-2.5">
                       <Badge status={s.userId?.isActive ? 'active' : 'inactive'} />
                     </td>
-                    <td className="px-4 py-3 text-right">
+                    <td className="px-4 py-2.5 text-right">
                       <Button
                         size="sm"
                         variant={s.userId?.isActive ? 'secondary' : 'primary'}
@@ -170,16 +170,16 @@ export default function StaffManagementPage() {
           </div>
         </div>
       ) : (
-        <div className="luxury-card divide-y divide-ivory-200 dark:divide-navy-800">
+        <div className="luxury-card divide-y divide-[var(--border-color)]">
           {logs.map((log) => (
-            <div key={log._id} className="flex flex-wrap items-center justify-between gap-2 px-5 py-3.5 text-sm">
+            <div key={log._id} className="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 text-[12.5px]">
               <div>
-                <p className="font-medium text-navy-900 dark:text-ivory-100">{log.description}</p>
-                <p className="text-xs text-slate-500">
-                  {log.actorName} ({ROLE_LABELS[log.actorRole] || log.actorRole}) • Module: {log.module}
+                <p className="font-medium text-[var(--text-primary)]">{log.description}</p>
+                <p className="text-[11.5px] text-[var(--text-secondary)]">
+                  {log.actorName} ({ROLE_LABELS[log.actorRole] || log.actorRole}) • {log.module}
                 </p>
               </div>
-              <span className="text-xs text-slate-400">{new Date(log.createdAt).toLocaleString()}</span>
+              <span className="text-[11.5px] text-[var(--text-secondary)]">{new Date(log.createdAt).toLocaleString()}</span>
             </div>
           ))}
         </div>
