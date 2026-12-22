@@ -7,6 +7,7 @@ import Badge from '../../components/common/Badge';
 import Button from '../../components/common/Button';
 import Modal from '../../components/common/Modal';
 import LoadingSpinner from '../../components/common/LoadingSpinner';
+import PageHeader from '../../components/common/PageHeader';
 
 export default function ReceptionDeskPage() {
   const { addToast } = useSocket();
@@ -163,66 +164,64 @@ export default function ReceptionDeskPage() {
   };
 
   return (
-    <div className="space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border-color)] pb-3.5">
-        <div>
-          <p className="text-[11px] font-semibold uppercase tracking-wider text-[var(--accent-primary)]">
-            Front Office Operations
-          </p>
-          <h2 className="type-dashboard-title text-[var(--text-primary)]">Receptionist Console</h2>
-        </div>
-        <div className="flex flex-wrap items-center gap-2">
-          <input
-            type="text"
-            placeholder="Search guest, ref, room..."
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            className="luxury-input h-8 w-48 sm:w-56"
-          />
-          <Button
-            size="sm"
-            variant="gold"
-            icon={UserPlus}
-            onClick={() => {
-              setWalkIn((w) => ({ ...w, roomId: availableRooms[0]?._id || '' }));
-              setWalkInOpen(true);
-            }}
-          >
-            Walk-In Registration
-          </Button>
-        </div>
-      </div>
+    <div className="space-y-3.5">
+      <PageHeader
+        eyebrow="Front Office"
+        title="Receptionist Console"
+        actions={
+          <>
+            <input
+              type="text"
+              placeholder="Search guest, ref, room..."
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              className="luxury-input h-8 w-44 sm:w-52"
+            />
+            <Button
+              size="sm"
+              variant="gold"
+              icon={UserPlus}
+              onClick={() => {
+                setWalkIn((w) => ({ ...w, roomId: availableRooms[0]?._id || '' }));
+                setWalkInOpen(true);
+              }}
+            >
+              Walk-In Check-In
+            </Button>
+          </>
+        }
+      />
 
-      <div className="grid grid-cols-2 gap-3.5 lg:grid-cols-4">
-        <StatCard title="Arrivals Today" value={arrivalsToday.length} icon={LogIn} accent="emerald" />
-        <StatCard title="Departures Today" value={departuresToday.length} icon={LogOut} accent="amber" />
-        <StatCard title="In-House Guests" value={inHouse.length} icon={DoorOpen} accent="navy" />
-        <StatCard title="Rooms Ready" value={roomCounts.available} subtitle={`${roomCounts.occupied} occupied • ${roomCounts.maintenance} maint.`} icon={CreditCard} accent="gold" />
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+        <StatCard title="Arrivals" value={arrivalsToday.length} subtitle="Today" icon={LogIn} accent="emerald" />
+        <StatCard title="Departures" value={departuresToday.length} subtitle="Today" icon={LogOut} accent="amber" />
+        <StatCard title="In-House" value={inHouse.length} subtitle="Active stays" icon={DoorOpen} accent="navy" />
+        <StatCard title="Ready Rooms" value={roomCounts.available} subtitle={`${roomCounts.occupied} occ. • ${roomCounts.maintenance} maint.`} icon={CreditCard} accent="gold" />
       </div>
 
       {/* Arrivals & Departures */}
-      <div className="grid gap-4 lg:grid-cols-2">
-        <div className="luxury-card p-4">
-          <h3 className="border-b border-[var(--border-color)] pb-2.5 text-[14px] font-semibold">
-            Today's Check-In Queue ({filterList(arrivalsToday).length})
+      <div className="grid gap-3.5 lg:grid-cols-2">
+        <div className="luxury-card p-3.5">
+          <h3 className="border-b border-[var(--border-color)] pb-2 text-[13.5px] font-semibold text-[var(--text-primary)]">
+            Check-In Queue ({filterList(arrivalsToday).length})
           </h3>
-          <div className="mt-4 space-y-3">
+          <div className="mt-3 space-y-2.5">
             {filterList(arrivalsToday).length === 0 ? (
-              <p className="py-6 text-center text-xs text-slate-500">No pending arrivals matching filter.</p>
+              <p className="py-5 text-center text-[12px] text-[var(--text-secondary)]">No pending arrivals matching filter.</p>
             ) : (
               filterList(arrivalsToday).map((res) => (
-                <div key={res._id} className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-ivory-200 p-3.5 dark:border-navy-800">
+                <div key={res._id} className="flex flex-wrap items-center justify-between gap-2.5 rounded-lg border border-[var(--border-color)] bg-[var(--bg-secondary)]/35 p-3">
                   <div>
                     <div className="flex items-center gap-2">
-                      <span className="text-xs font-bold text-gold-600">{res.bookingRef}</span>
+                      <span className="text-[11.5px] font-semibold text-[var(--accent-primary)]">{res.bookingRef}</span>
                       <Badge status={res.paymentStatus} />
                     </div>
-                    <p className="mt-0.5 text-sm font-bold">{res.guestId?.firstName} {res.guestId?.lastName}</p>
-                    <p className="text-xs text-slate-500">
-                      Room {res.roomId?.roomNumber} ({res.categoryId?.name}) • {res.nights} nights
+                    <p className="mt-0.5 text-[13px] font-semibold text-[var(--text-primary)]">{res.guestId?.firstName} {res.guestId?.lastName}</p>
+                    <p className="text-[11.5px] text-[var(--text-secondary)]">
+                      Room {res.roomId?.roomNumber} • {res.categoryId?.name} • {res.nights} nt
                     </p>
                   </div>
-                  <div className="flex gap-2">
+                  <div className="flex gap-1.5">
                     <Button
                       size="sm"
                       variant="secondary"
@@ -241,29 +240,29 @@ export default function ReceptionDeskPage() {
           </div>
         </div>
 
-        <div className="luxury-card p-4">
-          <h3 className="border-b border-[var(--border-color)] pb-2.5 text-[14px] font-semibold">
-            In-House &amp; Today's Check-Outs ({filterList(inHouse).length})
+        <div className="luxury-card p-3.5">
+          <h3 className="border-b border-[var(--border-color)] pb-2 text-[13.5px] font-semibold text-[var(--text-primary)]">
+            In-House &amp; Departures ({filterList(inHouse).length})
           </h3>
-          <div className="mt-4 space-y-3">
+          <div className="mt-3 space-y-2.5">
             {filterList(inHouse).length === 0 ? (
-              <p className="py-6 text-center text-xs text-slate-500">No in-house guests matching filter.</p>
+              <p className="py-5 text-center text-[12px] text-[var(--text-secondary)]">No in-house guests matching filter.</p>
             ) : (
               filterList(inHouse).map((res) => (
-                <div key={res._id} className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-ivory-200 p-3.5 dark:border-navy-800">
+                <div key={res._id} className="flex flex-wrap items-center justify-between gap-2.5 rounded-lg border border-[var(--border-color)] bg-[var(--bg-secondary)]/35 p-3">
                   <div>
                     <div className="flex items-center gap-2">
-                      <span className="text-xs font-bold text-navy-900 dark:text-gold-400">Room {res.roomId?.roomNumber}</span>
+                      <span className="text-[11.5px] font-semibold text-[var(--accent-primary)]">Room {res.roomId?.roomNumber}</span>
                       <Badge status={res.paymentStatus} />
                     </div>
-                    <p className="mt-0.5 text-sm font-bold">{res.guestId?.firstName} {res.guestId?.lastName}</p>
-                    <p className="text-xs text-slate-500">
-                      {res.bookingRef} • Checkout {new Date(res.checkOut).toLocaleDateString()}
+                    <p className="mt-0.5 text-[13px] font-semibold text-[var(--text-primary)]">{res.guestId?.firstName} {res.guestId?.lastName}</p>
+                    <p className="text-[11.5px] text-[var(--text-secondary)]">
+                      {res.bookingRef} • Out {new Date(res.checkOut).toLocaleDateString()}
                     </p>
                   </div>
-                  <div className="flex gap-2">
+                  <div className="flex gap-1.5">
                     <Button size="sm" variant="secondary" icon={CreditCard} onClick={() => openFolio(res)}>
-                      Folio & Pay
+                      Folio
                     </Button>
                     <Button size="sm" variant="gold" icon={LogOut} onClick={() => handleStatusChange(res._id, 'checked_out')}>
                       Check Out
@@ -277,21 +276,21 @@ export default function ReceptionDeskPage() {
       </div>
 
       {/* Live Room Status Rack */}
-      <div className="luxury-card p-4">
-        <h3 className="mb-3 text-[14px] font-semibold">Live Room Availability Rack</h3>
+      <div className="luxury-card p-3.5">
+        <h3 className="mb-2.5 text-[13.5px] font-semibold text-[var(--text-primary)]">Live Room Rack</h3>
         <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 md:grid-cols-6">
           {rooms.map((r) => (
             <div
               key={r._id}
-              className="rounded-xl border border-ivory-200 p-3 dark:border-navy-800"
+              className="rounded-lg border border-[var(--border-color)] bg-[var(--bg-secondary)]/30 p-2.5 transition-colors hover:border-[var(--accent-primary)]/40"
             >
-              <div className="flex items-center justify-between">
-                <span className="text-base font-bold text-navy-900 dark:text-ivory-100">{r.roomNumber}</span>
+              <div className="flex items-center justify-between gap-1">
+                <span className="text-[14px] font-semibold text-[var(--text-primary)]">{r.roomNumber}</span>
                 <Badge status={r.status} />
               </div>
-              <p className="mt-1 truncate text-xs text-slate-500">{r.categoryId?.name}</p>
-              <p className="mt-1 text-[11px] capitalize text-slate-400">
-                Clean: {r.cleaningStatus?.replace(/_/g, ' ')}
+              <p className="mt-1 truncate text-[11.5px] text-[var(--text-secondary)]">{r.categoryId?.name}</p>
+              <p className="mt-0.5 truncate text-[11px] capitalize text-[var(--text-secondary)]">
+                {r.cleaningStatus?.replace(/_/g, ' ')}
               </p>
             </div>
           ))}
@@ -358,23 +357,23 @@ export default function ReceptionDeskPage() {
       >
         {invoiceData && (
           <div className="space-y-4">
-            <div className="grid grid-cols-3 gap-3 rounded-xl bg-[var(--bg-secondary)] p-4 text-center">
+            <div className="grid grid-cols-3 gap-3 rounded-lg border border-[var(--border-color)] bg-[var(--bg-secondary)]/50 p-3.5 text-center">
               <div>
-                <p className="text-xs text-slate-500">Total Bill</p>
-                <p className="text-lg font-bold tabular-nums">${invoiceData.totalAmount.toFixed(2)}</p>
+                <p className="text-[11px] text-[var(--text-secondary)]">Total Bill</p>
+                <p className="text-[16px] font-semibold tabular-nums text-[var(--text-primary)]">${invoiceData.totalAmount.toFixed(2)}</p>
               </div>
               <div>
-                <p className="text-xs text-slate-500">Paid</p>
-                <p className="text-lg font-bold text-emerald-600 tabular-nums">${invoiceData.paidAmount.toFixed(2)}</p>
+                <p className="text-[11px] text-[var(--text-secondary)]">Paid</p>
+                <p className="text-[16px] font-semibold text-emerald-600 tabular-nums dark:text-emerald-400">${invoiceData.paidAmount.toFixed(2)}</p>
               </div>
               <div>
-                <p className="text-xs text-slate-500">Balance Due</p>
-                <p className="text-lg font-bold text-rose-600 tabular-nums">${invoiceData.balanceDue.toFixed(2)}</p>
+                <p className="text-[11px] text-[var(--text-secondary)]">Balance Due</p>
+                <p className="text-[16px] font-semibold text-rose-600 tabular-nums dark:text-rose-400">${invoiceData.balanceDue.toFixed(2)}</p>
               </div>
             </div>
 
             {invoiceData.balanceDue > 0 && (
-              <form onSubmit={handleRecordPayment} className="space-y-3 rounded-xl border border-ivory-200 p-4 dark:border-navy-800">
+              <form onSubmit={handleRecordPayment} className="space-y-3 rounded-lg border border-[var(--border-color)] p-3.5">
                 <h4 className="text-xs font-bold uppercase tracking-wider">Collect Payment</h4>
                 <div className="grid gap-3 sm:grid-cols-3">
                   <input
