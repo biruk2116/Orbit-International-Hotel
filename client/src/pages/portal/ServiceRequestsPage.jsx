@@ -5,6 +5,7 @@ import { useSocket } from '../../context/SocketContext';
 import Badge from '../../components/common/Badge';
 import Button from '../../components/common/Button';
 import LoadingSpinner from '../../components/common/LoadingSpinner';
+import PageHeader from '../../components/common/PageHeader';
 
 export default function ServiceRequestsPage() {
   const { addToast } = useSocket();
@@ -37,49 +38,47 @@ export default function ServiceRequestsPage() {
   };
 
   return (
-    <div className="space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border-color)] pb-3.5">
-        <div>
-          <p className="text-[11px] font-semibold uppercase tracking-wider text-[var(--accent-primary)]">
-            Concierge Desk
-          </p>
-          <h2 className="type-dashboard-title text-[var(--text-primary)]">Guest Service Requests</h2>
-        </div>
-        <select value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)} className="luxury-input h-8 w-44">
-          <option value="">All Statuses</option>
-          <option value="open">Open</option>
-          <option value="in_progress">In Progress</option>
-          <option value="completed">Completed</option>
-        </select>
-      </div>
+    <div className="space-y-3.5">
+      <PageHeader
+        eyebrow="Concierge Desk"
+        title="Service Requests"
+        actions={
+          <select value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)} className="luxury-input h-8 w-40">
+            <option value="">All Statuses</option>
+            <option value="open">Open</option>
+            <option value="in_progress">In Progress</option>
+            <option value="completed">Completed</option>
+          </select>
+        }
+      />
 
       {loading ? (
         <LoadingSpinner label="Loading concierge queue..." />
       ) : (
-        <div className="grid gap-4 md:grid-cols-2">
+        <div className="grid gap-3.5 md:grid-cols-2">
           {requests.map((r) => (
-            <div key={r._id} className="luxury-card flex flex-col justify-between p-5">
+            <div key={r._id} className="luxury-card flex flex-col justify-between p-3.5">
               <div>
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-xs font-bold text-gold-600 dark:text-gold-400">
-                    {r.requestNumber} • {r.type.replace('_', ' ').toUpperCase()}
+                  <span className="text-[11px] font-semibold uppercase tracking-wider text-[var(--accent-primary)]">
+                    {r.requestNumber} • {r.type.replace('_', ' ')}
                   </span>
                   <div className="flex gap-1.5">
                     <Badge status={r.priority} />
                     <Badge status={r.status} />
                   </div>
                 </div>
-                <h3 className="mt-1 text-base font-bold">{r.title}</h3>
-                <p className="mt-1 text-xs text-slate-500">
+                <h3 className="mt-1 text-[14.5px] font-semibold text-[var(--text-primary)]">{r.title}</h3>
+                <p className="mt-0.5 text-[11.5px] text-[var(--text-secondary)]">
                   {r.guestId?.firstName} {r.guestId?.lastName} {r.roomId ? `• Room ${r.roomId.roomNumber}` : ''}
                 </p>
-                <p className="mt-2 text-sm text-slate-600 dark:text-slate-300">{r.description}</p>
+                <p className="mt-1.5 text-[12.5px] text-[var(--text-secondary)]">{r.description}</p>
               </div>
-              <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-[var(--border-color)] pt-3">
-                <span className="text-xs font-semibold">
+              <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-[var(--border-color)] pt-2.5">
+                <span className="text-[11.5px] font-medium text-[var(--text-primary)]">
                   {r.chargeAmount > 0 ? `Fee: $${r.chargeAmount} (${r.billedToInvoice ? 'Billed' : 'Unbilled'})` : 'Complimentary'}
                 </span>
-                <div className="flex gap-2">
+                <div className="flex gap-1.5">
                   {r.status === 'open' && (
                     <Button size="sm" variant="secondary" icon={BellRing} onClick={() => updateStatus(r._id, 'in_progress')}>
                       Start
@@ -92,7 +91,7 @@ export default function ServiceRequestsPage() {
                       icon={CheckCircle2}
                       onClick={() => updateStatus(r._id, 'completed', r.chargeAmount > 0 && !r.billedToInvoice)}
                     >
-                      Complete {r.chargeAmount > 0 && !r.billedToInvoice ? '& Post Fee' : ''}
+                      Complete {r.chargeAmount > 0 && !r.billedToInvoice ? '& Bill' : ''}
                     </Button>
                   )}
                 </div>
