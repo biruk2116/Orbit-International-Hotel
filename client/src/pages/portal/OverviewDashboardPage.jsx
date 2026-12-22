@@ -31,6 +31,7 @@ import StatCard from '../../components/common/StatCard';
 import Badge from '../../components/common/Badge';
 import Button from '../../components/common/Button';
 import LoadingSpinner from '../../components/common/LoadingSpinner';
+import { RoleDirectoryStrip } from '../../components/common/RoleBriefBanner';
 
 export default function OverviewDashboardPage() {
   const { user } = useAuth();
@@ -325,6 +326,9 @@ export default function OverviewDashboardPage() {
           </div>
         </div>
       </div>
+
+      {/* All 6 Hotel Roles & Workflow Directory */}
+      <RoleDirectoryStrip />
     </div>
   );
 }
