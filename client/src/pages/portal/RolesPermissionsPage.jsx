@@ -56,45 +56,43 @@ export default function RolesPermissionsPage() {
   if (loading) return <LoadingSpinner label="Loading RBAC access matrix..." />;
 
   return (
-    <div className="space-y-6">
-      <div>
-        <p className="text-xs font-bold uppercase tracking-[0.2em] text-gold-600 dark:text-gold-400">
-          Security Governance
+    <div className="space-y-4">
+      <div className="border-b border-[var(--border-color)] pb-3">
+        <p className="text-[11px] font-semibold uppercase tracking-wider text-[var(--accent-primary)]">
+          Access Control
         </p>
-        <h2 className="type-dashboard-title mt-1 flex items-center gap-2 text-[var(--text-primary)]">
-          <ShieldCheck className="h-6 w-6 text-[var(--accent-primary)]" /> Roles &amp; Permission Matrix
+        <h2 className="type-dashboard-title mt-0.5 flex items-center gap-2 text-[var(--text-primary)]">
+          <ShieldCheck className="h-5 w-5 text-[var(--accent-primary)]" /> Roles &amp; Permissions
         </h2>
-        <p className="mt-1 text-sm text-slate-500">
-          Granular role-based access control enforced across backend API endpoints and navigation.
-        </p>
       </div>
 
-      <div className="grid gap-6 lg:grid-cols-2">
+      <div className="grid gap-3.5 lg:grid-cols-2">
         {roles.map((role) => (
-          <div key={role.name} className="luxury-card p-5">
-            <div className="flex items-center justify-between border-b border-[var(--border-color)] pb-3">
+          <div key={role.name} className="luxury-card p-3.5">
+            <div className="flex items-center justify-between border-b border-[var(--border-color)] pb-2.5">
               <div>
-                <h3 className="text-base font-bold">{role.displayName}</h3>
-                <p className="text-xs text-slate-500">{role.description}</p>
+                <h3 className="text-[14px] font-semibold text-[var(--text-primary)]">{role.displayName}</h3>
+                <p className="text-[11.5px] text-[var(--text-secondary)]">{role.description}</p>
               </div>
               {role.name !== 'super_admin' && (
                 <Button size="sm" variant="gold" loading={savingRole === role.name} onClick={() => saveRole(role)}>
-                  Save Policy
+                  Save
                 </Button>
               )}
             </div>
-            <div className="mt-4 grid grid-cols-1 gap-2 sm:grid-cols-2">
+            <div className="mt-3 grid grid-cols-1 gap-1.5 sm:grid-cols-2">
               {allPermissions.map((perm) => {
                 const checked = role.permissions.includes(perm);
                 return (
-                  <label key={perm} className="flex items-center gap-2 text-xs">
+                  <label key={perm} className="flex cursor-pointer items-center gap-2 text-[12px]">
                     <input
                       type="checkbox"
                       disabled={role.name === 'super_admin'}
                       checked={checked}
                       onChange={() => togglePermission(role.name, perm)}
+                      className="h-3.5 w-3.5 accent-[#B8965A]"
                     />
-                    <span className={checked ? 'font-medium text-navy-900 dark:text-ivory-100' : 'text-slate-400'}>
+                    <span className={checked ? 'font-medium text-[var(--text-primary)]' : 'text-[var(--text-secondary)]'}>
                       {perm}
                     </span>
                   </label>
