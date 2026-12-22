@@ -8,6 +8,7 @@ import Badge from '../../components/common/Badge';
 import Button from '../../components/common/Button';
 import Modal from '../../components/common/Modal';
 import LoadingSpinner from '../../components/common/LoadingSpinner';
+import PageHeader from '../../components/common/PageHeader';
 
 export default function MaintenancePage() {
   const { user } = useAuth();
@@ -74,31 +75,29 @@ export default function MaintenancePage() {
   };
 
   return (
-    <div className="space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border-color)] pb-3.5">
-        <div>
-          <p className="text-[11px] font-semibold uppercase tracking-wider text-[var(--accent-primary)]">
-            Engineering &amp; Facilities
-          </p>
-          <h2 className="type-dashboard-title text-[var(--text-primary)]">Maintenance Reports</h2>
-        </div>
-        <Button size="sm" variant="gold" icon={Plus} onClick={() => setModalOpen(true)}>
-          Report Maintenance Issue
-        </Button>
-      </div>
+    <div className="space-y-3.5">
+      <PageHeader
+        eyebrow="Facilities"
+        title="Maintenance"
+        actions={
+          <Button size="sm" variant="gold" icon={Plus} onClick={() => setModalOpen(true)}>
+            Report Issue
+          </Button>
+        }
+      />
 
-      <div className="flex flex-wrap gap-2">
+      <div className="flex flex-wrap gap-1.5">
         {['', 'open', 'in_progress', 'resolved', 'closed'].map((s) => (
           <button
             key={s}
             onClick={() => setStatusFilter(s)}
-            className={`rounded-full px-3.5 py-1.5 text-xs font-semibold capitalize ${
+            className={`rounded-full px-3 py-1 text-[11.5px] font-semibold capitalize transition-colors ${
               statusFilter === s
                 ? 'bg-[var(--accent-primary)] text-[#101114]'
-                : 'border border-[var(--border-color)] bg-[var(--bg-card)] text-[var(--text-secondary)] hover:border-[var(--accent-primary)]'
+                : 'border border-[var(--border-color)] bg-[var(--bg-card)] text-[var(--text-secondary)] hover:border-[var(--accent-primary)] hover:text-[var(--text-primary)]'
             }`}
           >
-            {s ? s.replace(/_/g, ' ') : 'All Tickets'}
+            {s ? s.replace(/_/g, ' ') : 'All'}
           </button>
         ))}
       </div>
@@ -106,33 +105,33 @@ export default function MaintenancePage() {
       {loading ? (
         <LoadingSpinner label="Loading maintenance tickets..." />
       ) : (
-        <div className="grid gap-4 md:grid-cols-2">
+        <div className="grid gap-3.5 md:grid-cols-2">
           {tickets.map((t) => (
-            <div key={t._id} className="luxury-card p-5">
+            <div key={t._id} className="luxury-card p-3.5">
               <div className="flex items-start justify-between gap-2">
                 <div>
-                  <span className="text-xs font-bold text-gold-600 dark:text-gold-400">
+                  <span className="text-[11px] font-semibold uppercase tracking-wider text-[var(--accent-primary)]">
                     {t.ticketNumber} • Room {t.roomId?.roomNumber} • {t.category}
                   </span>
-                  <h3 className="mt-1 text-base font-bold">{t.title}</h3>
+                  <h3 className="mt-0.5 text-[14.5px] font-semibold text-[var(--text-primary)]">{t.title}</h3>
                 </div>
                 <div className="flex gap-1.5">
                   <Badge status={t.severity} />
                   <Badge status={t.status} />
                 </div>
               </div>
-              <p className="mt-2 text-sm text-slate-600 dark:text-slate-300">{t.description}</p>
-              <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-[var(--border-color)] pt-3 text-xs text-[var(--text-secondary)]">
-                <span>Reported by {t.reportedBy?.name} • Est. ${t.estimatedCost || 0}</span>
+              <p className="mt-1.5 text-[12.5px] text-[var(--text-secondary)]">{t.description}</p>
+              <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-[var(--border-color)] pt-2.5 text-[11.5px] text-[var(--text-secondary)]">
+                <span>By {t.reportedBy?.name} • Est. ${t.estimatedCost || 0}</span>
                 {canResolve && ['open', 'in_progress'].includes(t.status) && (
-                  <div className="flex gap-2">
+                  <div className="flex gap-1.5">
                     {t.status === 'open' && (
                       <Button size="sm" variant="secondary" icon={Wrench} onClick={() => updateTicketStatus(t._id, 'in_progress')}>
-                        Start Work
+                        Start
                       </Button>
                     )}
                     <Button size="sm" variant="primary" icon={CheckCircle2} onClick={() => updateTicketStatus(t._id, 'resolved')}>
-                      Mark Resolved
+                      Resolve
                     </Button>
                   </div>
                 )}
