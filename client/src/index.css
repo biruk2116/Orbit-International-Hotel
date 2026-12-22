@@ -187,7 +187,7 @@
 
 @layer components {
   .luxury-card {
-    @apply rounded-xl border bg-[var(--bg-card)] text-[var(--text-primary)] border-[var(--border-color)] shadow-xs transition-colors duration-300;
+    @apply rounded-xl border bg-[var(--bg-card)] text-[var(--text-primary)] border-[var(--border-color)] shadow-sm transition-colors duration-300;
   }
 
   .luxury-input {
@@ -207,7 +207,7 @@
   }
 
   .modern-tab-active {
-    @apply rounded-md bg-[var(--bg-card)] px-3 py-1 text-[12px] font-semibold text-[var(--text-primary)] shadow-xs ring-1 ring-[var(--border-color)];
+    @apply rounded-md bg-[var(--bg-card)] px-3 py-1 text-[12px] font-semibold text-[var(--text-primary)] shadow-sm ring-1 ring-[var(--border-color)];
   }
 }
 
