@@ -43,28 +43,28 @@ export default function ReviewsModerationPage() {
   };
 
   return (
-    <div className="space-y-6">
-      <div>
-        <p className="text-xs font-bold uppercase tracking-[0.2em] text-gold-600 dark:text-gold-400">
-          Reputation Management
+    <div className="space-y-4">
+      <div className="border-b border-[var(--border-color)] pb-3">
+        <p className="text-[11px] font-semibold uppercase tracking-wider text-[var(--accent-primary)]">
+          Reputation
         </p>
-        <h2 className="type-dashboard-title mt-1 text-[var(--text-primary)]">Guest Reviews</h2>
+        <h2 className="type-dashboard-title mt-0.5 text-[var(--text-primary)]">Guest Reviews</h2>
       </div>
 
       {loading ? (
         <LoadingSpinner label="Loading guest reviews..." />
       ) : (
-        <div className="space-y-4">
+        <div className="space-y-3">
           {reviews.map((rev) => (
-            <div key={rev._id} className="luxury-card p-5">
+            <div key={rev._id} className="luxury-card p-3.5">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="flex items-center gap-2">
-                  <div className="flex text-gold-500">
+                  <div className="flex text-[var(--accent-primary)]">
                     {Array.from({ length: rev.rating }).map((_, i) => (
-                      <Star key={i} className="h-4 w-4 fill-gold-500" />
+                      <Star key={i} className="h-3.5 w-3.5 fill-current" />
                     ))}
                   </div>
-                  <span className="text-sm font-bold">
+                  <span className="text-[13px] font-semibold text-[var(--text-primary)]">
                     {rev.guestId?.firstName} {rev.guestId?.lastName}
                   </span>
                 </div>
@@ -81,15 +81,15 @@ export default function ReviewsModerationPage() {
                     icon={MessageSquareReply}
                     onClick={() => { setReplyTarget(rev); setReplyText(rev.staffResponse || ''); }}
                   >
-                    Respond
+                    Reply
                   </Button>
                 </div>
               </div>
-              <h4 className="mt-2 font-bold">{rev.title}</h4>
-              <p className="mt-1 text-sm text-slate-600 dark:text-slate-300">{rev.comment}</p>
+              <h4 className="mt-2 text-[13px] font-semibold text-[var(--text-primary)]">{rev.title}</h4>
+              <p className="mt-1 text-[12.5px] leading-relaxed text-[var(--text-secondary)]">{rev.comment}</p>
               {rev.staffResponse && (
-                <p className="mt-3 rounded-lg bg-[var(--bg-secondary)] p-3 text-xs">
-                  <strong>Hotel Response:</strong> {rev.staffResponse}
+                <p className="mt-2.5 rounded-lg border border-[var(--border-color)] bg-[var(--bg-secondary)] px-3 py-2 text-[12px] text-[var(--text-primary)]">
+                  <strong>Reply:</strong> {rev.staffResponse}
                 </p>
               )}
             </div>
