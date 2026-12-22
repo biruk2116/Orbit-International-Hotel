@@ -9,6 +9,7 @@ import Button from '../../components/common/Button';
 import Modal from '../../components/common/Modal';
 import ConfirmDialog from '../../components/common/ConfirmDialog';
 import LoadingSpinner from '../../components/common/LoadingSpinner';
+import PageHeader from '../../components/common/PageHeader';
 
 export default function RoomsManagementPage() {
   const { user } = useAuth();
@@ -165,99 +166,92 @@ export default function RoomsManagementPage() {
   };
 
   return (
-    <div className="space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border-color)] pb-3.5">
-        <div>
-          <p className="text-[11px] font-semibold uppercase tracking-wider text-[var(--accent-primary)]">
-            Inventory &amp; Pricing
-          </p>
-          <h2 className="type-dashboard-title text-[var(--text-primary)]">Rooms &amp; Categories</h2>
-        </div>
-
-        <div className="flex flex-wrap items-center gap-2">
-          <div className="inline-flex rounded-lg border border-[var(--border-color)] bg-[var(--bg-card)] p-1">
-            <button
-              onClick={() => setTab('rooms')}
-              className={`rounded-md px-3 py-1 text-[12px] font-semibold ${
-                tab === 'rooms' ? 'bg-navy-900 text-white dark:bg-gold-500 dark:text-navy-950' : 'text-[var(--text-secondary)]'
-              }`}
-            >
-              Rooms ({rooms.length})
-            </button>
-            <button
-              onClick={() => setTab('categories')}
-              className={`rounded-md px-3 py-1 text-[12px] font-semibold ${
-                tab === 'categories' ? 'bg-navy-900 text-white dark:bg-gold-500 dark:text-navy-950' : 'text-[var(--text-secondary)]'
-              }`}
-            >
-              Categories ({categories.length})
-            </button>
-          </div>
-          {canManage && tab === 'rooms' && (
-            <Button size="sm" variant="gold" icon={Plus} onClick={openCreateRoom}>Add Room</Button>
-          )}
-          {canManage && tab === 'categories' && (
-            <Button
-              size="sm"
-              variant="gold"
-              icon={Plus}
-              onClick={() => {
-                setEditingCat(null);
-                setCatForm({ name: '', tagline: '', description: '', basePricePerNight: 250, maxAdults: 2, maxChildren: 1, sizeSqm: 40, bedType: 'King Bed' });
-                setCatModalOpen(true);
-              }}
-            >
-              Add Category
-            </Button>
-          )}
-        </div>
-      </div>
+    <div className="space-y-3.5">
+      <PageHeader
+        eyebrow="Inventory & Rates"
+        title="Rooms & Categories"
+        actions={
+          <>
+            <div className="modern-tabs">
+              <button
+                onClick={() => setTab('rooms')}
+                className={tab === 'rooms' ? 'modern-tab-active' : 'modern-tab'}
+              >
+                Rooms ({rooms.length})
+              </button>
+              <button
+                onClick={() => setTab('categories')}
+                className={tab === 'categories' ? 'modern-tab-active' : 'modern-tab'}
+              >
+                Categories ({categories.length})
+              </button>
+            </div>
+            {canManage && tab === 'rooms' && (
+              <Button size="sm" variant="gold" icon={Plus} onClick={openCreateRoom}>Add Room</Button>
+            )}
+            {canManage && tab === 'categories' && (
+              <Button
+                size="sm"
+                variant="gold"
+                icon={Plus}
+                onClick={() => {
+                  setEditingCat(null);
+                  setCatForm({ name: '', tagline: '', description: '', basePricePerNight: 250, maxAdults: 2, maxChildren: 1, sizeSqm: 40, bedType: 'King Bed' });
+                  setCatModalOpen(true);
+                }}
+              >
+                Add Category
+              </Button>
+            )}
+          </>
+        }
+      />
 
       {loading ? (
         <LoadingSpinner label="Loading rooms..." />
       ) : tab === 'rooms' ? (
         <>
-          <div className="flex gap-2">
+          <div className="flex flex-wrap gap-1.5">
             {['', 'available', 'occupied', 'reserved', 'maintenance'].map((s) => (
               <button
                 key={s}
                 onClick={() => setStatusFilter(s)}
-                className={`rounded-full px-3.5 py-1.5 text-xs font-semibold capitalize ${
+                className={`rounded-full px-3 py-1 text-[11.5px] font-semibold capitalize transition-colors ${
                   statusFilter === s
                     ? 'bg-[var(--accent-primary)] text-[#101114]'
-                    : 'border border-[var(--border-color)] bg-[var(--bg-card)] text-[var(--text-secondary)] hover:border-[var(--accent-primary)]'
+                    : 'border border-[var(--border-color)] bg-[var(--bg-card)] text-[var(--text-secondary)] hover:border-[var(--accent-primary)] hover:text-[var(--text-primary)]'
                 }`}
               >
-                {s || 'All Statuses'}
+                {s || 'All'}
               </button>
             ))}
           </div>
 
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="grid gap-3.5 sm:grid-cols-2 lg:grid-cols-3">
             {rooms.map((room) => (
-              <div key={room._id} className="luxury-card overflow-hidden">
-                <div className="relative h-40">
+              <div key={room._id} className="luxury-card overflow-hidden transition-colors hover:border-[var(--accent-primary)]/40">
+                <div className="relative h-36">
                   <img
                     src={room.effectiveImages?.[0] || '/images/room-deluxe.jpg'}
                     alt=""
                     className="h-full w-full object-cover"
                   />
-                  <div className="absolute left-3 top-3 flex gap-1.5">
+                  <div className="absolute left-2.5 top-2.5 flex gap-1.5">
                     <Badge status={room.status} />
                     <Badge status={room.cleaningStatus} />
                   </div>
                 </div>
-                <div className="p-4">
-                  <div className="flex items-start justify-between">
+                <div className="p-3.5">
+                  <div className="flex items-start justify-between gap-2">
                     <div>
-                      <p className="text-xs font-semibold text-gold-600 dark:text-gold-400">{room.categoryId?.name}</p>
-                      <h3 className="text-lg font-bold">Room {room.roomNumber}</h3>
+                      <p className="text-[11px] font-semibold text-[var(--accent-primary)]">{room.categoryId?.name}</p>
+                      <h3 className="text-[15px] font-semibold text-[var(--text-primary)]">Room {room.roomNumber}</h3>
                     </div>
-                    <p className="text-base font-bold tabular-nums">${room.effectivePrice}/nt</p>
+                    <p className="text-[14px] font-semibold tabular-nums text-[var(--text-primary)]">${room.effectivePrice}/nt</p>
                   </div>
-                  <p className="mt-1 text-xs text-slate-500">Floor {room.floor} • {room.viewType}</p>
+                  <p className="mt-1 text-[11.5px] text-[var(--text-secondary)]">Floor {room.floor} • {room.viewType}</p>
                   {canManage && (
-                    <div className="mt-4 flex justify-end gap-2 border-t border-[var(--border-color)] pt-3">
+                    <div className="mt-3 flex justify-end gap-2 border-t border-[var(--border-color)] pt-2.5">
                       <Button size="sm" variant="secondary" icon={Edit3} onClick={() => openEditRoom(room)}>Edit</Button>
                       <Button size="sm" variant="danger" icon={Trash2} onClick={() => setDeleteTarget(room)}>Delete</Button>
                     </div>
@@ -268,18 +262,18 @@ export default function RoomsManagementPage() {
           </div>
         </>
       ) : (
-        <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+        <div className="grid gap-3.5 md:grid-cols-2 lg:grid-cols-3">
           {categories.map((cat) => (
-            <div key={cat._id} className="luxury-card p-5">
-              <div className="flex items-start justify-between">
+            <div key={cat._id} className="luxury-card p-3.5">
+              <div className="flex items-start justify-between gap-2">
                 <div>
-                  <h3 className="text-lg font-bold">{cat.name}</h3>
-                  <p className="text-xs text-slate-500">{cat.bedType} • {cat.sizeSqm} m² • Max {cat.maxAdults}A/{cat.maxChildren}C</p>
+                  <h3 className="text-[15px] font-semibold text-[var(--text-primary)]">{cat.name}</h3>
+                  <p className="text-[11.5px] text-[var(--text-secondary)]">{cat.bedType} • {cat.sizeSqm} m² • {cat.maxAdults}A/{cat.maxChildren}C</p>
                 </div>
-                <span className="text-lg font-bold text-gold-600 tabular-nums">${cat.basePricePerNight}</span>
+                <span className="text-[15px] font-semibold text-[var(--accent-primary)] tabular-nums">${cat.basePricePerNight}</span>
               </div>
-              <p className="mt-2 text-xs text-slate-600 dark:text-slate-300">{cat.description}</p>
-              <div className="mt-4 flex items-center justify-between border-t border-[var(--border-color)] pt-3 text-xs">
+              <p className="mt-2 line-clamp-2 text-[12px] text-[var(--text-secondary)]">{cat.description}</p>
+              <div className="mt-3 flex items-center justify-between border-t border-[var(--border-color)] pt-2.5 text-[11.5px] text-[var(--text-secondary)]">
                 <span><BedDouble className="mr-1 inline h-3.5 w-3.5" />{cat.totalRooms} rooms ({cat.availableRooms} free)</span>
                 {canManage && (
                   <Button
