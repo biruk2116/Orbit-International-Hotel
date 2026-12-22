@@ -3,9 +3,10 @@ import { Outlet, useNavigate } from 'react-router-dom';
 import { Bell, CheckCheck, LogOut, Menu } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useSocket } from '../context/SocketContext';
-import { getNavGroupsForRole, ROLE_LABELS } from '../config/roles';
+import { getNavGroupsForRole, ROLE_LABELS, ROLES } from '../config/roles';
 import { BRAND_CONFIG } from '../config/media';
 import ThemeToggle from '../components/common/ThemeToggle';
+import RoleBriefBanner from '../components/common/RoleBriefBanner';
 import CollapsibleSidebar from '../components/layout/CollapsibleSidebar';
 
 const SIDEBAR_STORAGE_KEY = 'orbit_sidebar_collapsed';
@@ -160,7 +161,8 @@ export default function DashboardLayout({ mode = 'portal' }) {
           </div>
         </header>
 
-        <main className="flex-1 p-4">
+        <main className="flex-1 p-4 sm:p-5">
+          <RoleBriefBanner role={mode === 'guest' ? ROLES.GUEST : user?.role} />
           <Outlet />
         </main>
       </div>
