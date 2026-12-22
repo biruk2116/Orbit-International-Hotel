@@ -65,13 +65,13 @@ export default function GuestServiceRequestsPage() {
   };
 
   return (
-    <div className="grid gap-6 lg:grid-cols-3">
-      <div className="luxury-card p-6 lg:col-span-1">
-        <div className="flex items-center gap-2">
-          <Plus className="h-5 w-5 text-gold-500" />
-          <h2 className="text-lg font-bold">New Concierge Request</h2>
+    <div className="grid gap-4 lg:grid-cols-3">
+      <div className="luxury-card p-4 lg:col-span-1">
+        <div className="flex items-center gap-2 border-b border-[var(--border-color)] pb-2.5">
+          <Plus className="h-4 w-4 text-[var(--accent-primary)]" />
+          <h2 className="text-[14px] font-semibold text-[var(--text-primary)]">New Concierge Request</h2>
         </div>
-        <form onSubmit={handleSubmit} className="mt-4 space-y-4">
+        <form onSubmit={handleSubmit} className="mt-3 space-y-3">
           {reservations.length > 0 && (
             <div>
               <label className="luxury-label">Linked Stay</label>
@@ -143,33 +143,33 @@ export default function GuestServiceRequestsPage() {
         </form>
       </div>
 
-      <div className="space-y-4 lg:col-span-2">
-        <h2 className="text-xl font-bold text-navy-900 dark:text-ivory-100">My Service Requests</h2>
+      <div className="space-y-3 lg:col-span-2">
+        <h2 className="type-dashboard-title text-[var(--text-primary)]">Concierge Requests</h2>
         {loading ? (
           <LoadingSpinner label="Loading requests..." />
         ) : requests.length === 0 ? (
           <EmptyState
             icon={BellRing}
-            title="No service requests yet"
-            description="Need extra pillows, laundry pickup, or an airport chauffeur? Submit a request on the left."
+            title="No requests yet"
+            description="Need extra pillows, laundry pickup, or an airport transfer? Submit a request on the left."
           />
         ) : (
           requests.map((req) => (
-            <div key={req._id} className="luxury-card p-5">
+            <div key={req._id} className="luxury-card p-3.5">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <span className="text-xs font-bold tracking-wider text-gold-600 dark:text-gold-400">
-                  {req.requestNumber} • {req.type.replace('_', ' ').toUpperCase()}
+                <span className="text-[11px] font-semibold uppercase tracking-wider text-[var(--accent-primary)]">
+                  {req.requestNumber} • {req.type.replace('_', ' ')}
                 </span>
-                <div className="flex gap-2">
+                <div className="flex gap-1.5">
                   <Badge status={req.priority} />
                   <Badge status={req.status} />
                 </div>
               </div>
-              <h3 className="mt-1.5 text-base font-bold">{req.title}</h3>
-              <p className="mt-1 text-sm text-slate-600 dark:text-slate-300">{req.description}</p>
+              <h3 className="mt-1 text-[14.5px] font-semibold text-[var(--text-primary)]">{req.title}</h3>
+              <p className="mt-1 text-[12.5px] text-[var(--text-secondary)]">{req.description}</p>
               {req.staffNotes && (
-                <p className="mt-3 rounded-lg bg-[var(--bg-secondary)] px-3 py-2 text-xs text-[var(--text-secondary)]">
-                  <strong>Staff Update:</strong> {req.staffNotes}
+                <p className="mt-2.5 rounded-lg border border-[var(--border-color)] bg-[var(--bg-secondary)]/60 px-3 py-2 text-[12px] text-[var(--text-primary)]">
+                  <strong>Update:</strong> {req.staffNotes}
                 </p>
               )}
             </div>
