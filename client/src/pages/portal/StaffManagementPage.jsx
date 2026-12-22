@@ -7,6 +7,7 @@ import Badge from '../../components/common/Badge';
 import Button from '../../components/common/Button';
 import Modal from '../../components/common/Modal';
 import LoadingSpinner from '../../components/common/LoadingSpinner';
+import PageHeader from '../../components/common/PageHeader';
 
 export default function StaffManagementPage() {
   const { addToast } = useSocket();
@@ -75,39 +76,32 @@ export default function StaffManagementPage() {
   };
 
   return (
-    <div className="space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border-color)] pb-3.5">
-        <div>
-          <p className="text-[11px] font-semibold uppercase tracking-wider text-[var(--accent-primary)]">
-            Workforce &amp; Audit Trail
-          </p>
-          <h2 className="type-dashboard-title text-[var(--text-primary)]">Staff Management</h2>
-        </div>
-
-        <div className="flex flex-wrap items-center gap-2">
-          <div className="inline-flex rounded-lg border border-[var(--border-color)] bg-[var(--bg-card)] p-1">
-            <button
-              onClick={() => setTab('staff')}
-              className={`rounded-md px-3 py-1 text-[12px] font-semibold ${
-                tab === 'staff' ? 'bg-navy-900 text-white dark:bg-gold-500 dark:text-navy-950' : 'text-[var(--text-secondary)]'
-              }`}
-            >
-              Employees ({staffList.length})
-            </button>
-            <button
-              onClick={() => setTab('activity')}
-              className={`inline-flex items-center gap-1 rounded-md px-3 py-1 text-[12px] font-semibold ${
-                tab === 'activity' ? 'bg-navy-900 text-white dark:bg-gold-500 dark:text-navy-950' : 'text-[var(--text-secondary)]'
-              }`}
-            >
-              <Activity className="h-3.5 w-3.5" /> Activity Logs
-            </button>
-          </div>
-          <Button size="sm" variant="gold" icon={UserPlus} onClick={() => setModalOpen(true)}>
-            Register Employee
-          </Button>
-        </div>
-      </div>
+    <div className="space-y-3.5">
+      <PageHeader
+        eyebrow="Workforce & Audit Trail"
+        title="Staff Management"
+        actions={
+          <>
+            <div className="modern-tabs">
+              <button
+                onClick={() => setTab('staff')}
+                className={tab === 'staff' ? 'modern-tab-active' : 'modern-tab'}
+              >
+                Employees ({staffList.length})
+              </button>
+              <button
+                onClick={() => setTab('activity')}
+                className={tab === 'activity' ? 'modern-tab-active inline-flex items-center gap-1' : 'modern-tab inline-flex items-center gap-1'}
+              >
+                <Activity className="h-3.5 w-3.5" /> Logs
+              </button>
+            </div>
+            <Button size="sm" variant="gold" icon={UserPlus} onClick={() => setModalOpen(true)}>
+              Add Staff
+            </Button>
+          </>
+        }
+      />
 
       {tab === 'staff' && (
         <div className="luxury-card p-4">
