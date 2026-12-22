@@ -153,7 +153,7 @@ export default function ReservationsPage() {
             placeholder="Search booking ref, guest, or email..."
             value={filters.search}
             onChange={(e) => setFilters((f) => ({ ...f, search: e.target.value, page: 1 }))}
-            className="luxury-input h-8 pl-8.5"
+            className="luxury-input h-8 pl-9"
           />
         </div>
         <select
