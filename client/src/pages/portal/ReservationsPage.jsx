@@ -7,6 +7,7 @@ import Button from '../../components/common/Button';
 import Modal from '../../components/common/Modal';
 import Pagination from '../../components/common/Pagination';
 import LoadingSpinner from '../../components/common/LoadingSpinner';
+import PageHeader from '../../components/common/PageHeader';
 
 export default function ReservationsPage() {
   const { addToast } = useSocket();
@@ -116,56 +117,49 @@ export default function ReservationsPage() {
   });
 
   return (
-    <div className="space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border-color)] pb-3.5">
-        <div>
-          <p className="text-[11px] font-semibold uppercase tracking-wider text-[var(--accent-primary)]">
-            Booking Engine &amp; Timeline
-          </p>
-          <h2 className="type-dashboard-title text-[var(--text-primary)]">Reservations Management</h2>
-        </div>
-
-        <div className="flex flex-wrap items-center gap-2">
-          <div className="inline-flex rounded-lg border border-[var(--border-color)] bg-[var(--bg-card)] p-1">
-            <button
-              onClick={() => setView('list')}
-              className={`inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-semibold ${
-                view === 'list' ? 'bg-navy-900 text-white dark:bg-gold-500 dark:text-navy-950' : 'text-slate-600 dark:text-slate-300'
-              }`}
-            >
-              <List className="h-3.5 w-3.5" /> List
-            </button>
-            <button
-              onClick={() => setView('calendar')}
-              className={`inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-semibold ${
-                view === 'calendar' ? 'bg-navy-900 text-white dark:bg-gold-500 dark:text-navy-950' : 'text-slate-600 dark:text-slate-300'
-              }`}
-            >
-              <Calendar className="h-3.5 w-3.5" /> Calendar
-            </button>
-          </div>
-          <Button size="sm" variant="gold" icon={Plus} onClick={() => setCreateOpen(true)}>
-            New Reservation
-          </Button>
-        </div>
-      </div>
+    <div className="space-y-3.5">
+      <PageHeader
+        eyebrow="Bookings & Timeline"
+        title="Reservations"
+        actions={
+          <>
+            <div className="modern-tabs">
+              <button
+                onClick={() => setView('list')}
+                className={view === 'list' ? 'modern-tab-active inline-flex items-center gap-1.5' : 'modern-tab inline-flex items-center gap-1.5'}
+              >
+                <List className="h-3.5 w-3.5" /> List
+              </button>
+              <button
+                onClick={() => setView('calendar')}
+                className={view === 'calendar' ? 'modern-tab-active inline-flex items-center gap-1.5' : 'modern-tab inline-flex items-center gap-1.5'}
+              >
+                <Calendar className="h-3.5 w-3.5" /> Calendar
+              </button>
+            </div>
+            <Button size="sm" variant="gold" icon={Plus} onClick={() => setCreateOpen(true)}>
+              New Booking
+            </Button>
+          </>
+        }
+      />
 
       {/* Filters */}
-      <div className="luxury-card flex flex-wrap items-center gap-3 p-3.5">
-        <div className="relative flex-1 min-w-[200px]">
-          <Search className="absolute left-3 top-3 h-4 w-4 text-slate-400" />
+      <div className="luxury-card flex flex-wrap items-center gap-2.5 p-3">
+        <div className="relative min-w-[200px] flex-1">
+          <Search className="absolute left-3 top-2.5 h-3.5 w-3.5 text-[var(--text-secondary)]" />
           <input
             type="text"
-            placeholder="Search booking ref, guest name, or email..."
+            placeholder="Search booking ref, guest, or email..."
             value={filters.search}
             onChange={(e) => setFilters((f) => ({ ...f, search: e.target.value, page: 1 }))}
-            className="luxury-input pl-9"
+            className="luxury-input h-8 pl-8.5"
           />
         </div>
         <select
           value={filters.status}
           onChange={(e) => setFilters((f) => ({ ...f, status: e.target.value, page: 1 }))}
-          className="luxury-input w-48"
+          className="luxury-input h-8 w-44"
         >
           <option value="">All Statuses</option>
           <option value="pending">Pending</option>
@@ -180,24 +174,24 @@ export default function ReservationsPage() {
       {loading ? (
         <LoadingSpinner label="Loading reservations..." />
       ) : view === 'calendar' ? (
-        <div className="luxury-card overflow-x-auto p-4">
-          <table className="w-full min-w-[900px] border-collapse text-xs">
+        <div className="luxury-card overflow-x-auto p-3.5">
+          <table className="w-full min-w-[900px] border-collapse text-[12px]">
             <thead>
               <tr>
-                <th className="border-b border-ivory-300 p-2 text-left font-bold dark:border-navy-700">Room</th>
+                <th className="border-b border-[var(--border-color)] p-2 text-left font-semibold text-[var(--text-primary)]">Room</th>
                 {calendarDays.map((day) => (
-                  <th key={day.toISOString()} className="border-b border-ivory-300 p-2 text-center font-semibold dark:border-navy-700">
+                  <th key={day.toISOString()} className="border-b border-[var(--border-color)] p-2 text-center font-semibold text-[var(--text-primary)]">
                     <div>{day.toLocaleDateString('en-US', { weekday: 'short' })}</div>
-                    <div className="text-[11px] text-slate-500">{day.getDate()}/{day.getMonth() + 1}</div>
+                    <div className="text-[11px] font-normal text-[var(--text-secondary)]">{day.getDate()}/{day.getMonth() + 1}</div>
                   </th>
                 ))}
               </tr>
             </thead>
             <tbody>
               {rooms.map((room) => (
-                <tr key={room._id} className="border-b border-ivory-200 dark:border-navy-800">
-                  <td className="p-2 font-bold text-navy-900 dark:text-ivory-100">
-                    {room.roomNumber} <span className="font-normal text-slate-400">({room.categoryId?.name?.split(' ')[0]})</span>
+                <tr key={room._id} className="border-b border-[var(--border-color)]">
+                  <td className="p-2 font-semibold text-[var(--text-primary)]">
+                    {room.roomNumber} <span className="font-normal text-[var(--text-secondary)]">({room.categoryId?.name?.split(' ')[0]})</span>
                   </td>
                   {calendarDays.map((day) => {
                     const dayStart = new Date(day); dayStart.setHours(0, 0, 0, 0);
@@ -214,10 +208,10 @@ export default function ReservationsPage() {
                         {match ? (
                           <div
                             title={`${match.bookingRef}: ${match.guestId?.firstName} ${match.guestId?.lastName} (${match.status})`}
-                            className={`rounded px-1 py-1 text-[10px] font-semibold truncate ${
+                            className={`truncate rounded px-1 py-1 text-[10px] font-semibold ${
                               match.status === 'checked_in'
-                                ? 'bg-navy-900 text-white dark:bg-gold-500 dark:text-navy-950'
-                                : 'bg-gold-500/25 text-navy-900 dark:text-gold-300'
+                                ? 'bg-[#0F172A] text-white dark:bg-[#D4AF72] dark:text-[#101114]'
+                                : 'bg-[#B8965A]/20 text-[var(--text-primary)] dark:bg-[#D4AF72]/25 dark:text-[#E5C98E]'
                             }`}
                           >
                             {match.guestId?.lastName || match.bookingRef.slice(-4)}
@@ -236,42 +230,42 @@ export default function ReservationsPage() {
       ) : (
         <div className="luxury-card overflow-hidden">
           <div className="overflow-x-auto">
-            <table className="w-full text-left text-sm">
-              <thead className="border-b border-[var(--border-color)] bg-[var(--bg-secondary)] text-xs uppercase tracking-wider text-[var(--text-secondary)]">
+            <table className="w-full text-left">
+              <thead className="border-b border-[var(--border-color)] bg-[var(--bg-secondary)]/70 text-[11px] uppercase tracking-wider text-[var(--text-secondary)]">
                 <tr>
-                  <th className="px-4 py-3">Booking Ref</th>
-                  <th className="px-4 py-3">Guest</th>
-                  <th className="px-4 py-3">Room</th>
-                  <th className="px-4 py-3">Dates</th>
-                  <th className="px-4 py-3">Status</th>
-                  <th className="px-4 py-3">Total</th>
-                  <th className="px-4 py-3 text-right">Actions</th>
+                  <th className="px-4 py-2.5">Ref</th>
+                  <th className="px-4 py-2.5">Guest</th>
+                  <th className="px-4 py-2.5">Room</th>
+                  <th className="px-4 py-2.5">Dates</th>
+                  <th className="px-4 py-2.5">Status</th>
+                  <th className="px-4 py-2.5">Total</th>
+                  <th className="px-4 py-2.5 text-right">Actions</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-[var(--border-color)]">
                 {reservations.map((r) => (
-                  <tr key={r._id} className="hover:bg-[var(--bg-secondary)]/60">
-                    <td className="px-4 py-3 font-bold text-gold-600 dark:text-gold-400">{r.bookingRef}</td>
-                    <td className="px-4 py-3">
-                      <p className="font-semibold">{r.guestId?.firstName} {r.guestId?.lastName}</p>
-                      <p className="text-xs text-slate-500">{r.guestId?.email}</p>
+                  <tr key={r._id} className="hover:bg-[var(--bg-secondary)]/50">
+                    <td className="px-4 py-2.5 font-semibold text-[var(--accent-primary)]">{r.bookingRef}</td>
+                    <td className="px-4 py-2.5">
+                      <p className="font-semibold text-[var(--text-primary)]">{r.guestId?.firstName} {r.guestId?.lastName}</p>
+                      <p className="text-[11.5px] text-[var(--text-secondary)]">{r.guestId?.email}</p>
                     </td>
-                    <td className="px-4 py-3">
-                      <p className="font-medium">Room {r.roomId?.roomNumber}</p>
-                      <p className="text-xs text-slate-500">{r.categoryId?.name}</p>
+                    <td className="px-4 py-2.5">
+                      <p className="font-medium text-[var(--text-primary)]">Room {r.roomId?.roomNumber}</p>
+                      <p className="text-[11.5px] text-[var(--text-secondary)]">{r.categoryId?.name}</p>
                     </td>
-                    <td className="px-4 py-3 text-xs">
+                    <td className="px-4 py-2.5 text-[12px] text-[var(--text-primary)]">
                       {new Date(r.checkIn).toLocaleDateString()} → {new Date(r.checkOut).toLocaleDateString()}
-                      <span className="block text-slate-400">{r.nights} night(s)</span>
+                      <span className="block text-[11px] text-[var(--text-secondary)]">{r.nights} nt</span>
                     </td>
-                    <td className="px-4 py-3">
+                    <td className="px-4 py-2.5">
                       <div className="flex flex-col gap-1">
                         <Badge status={r.status} />
                         <Badge status={r.paymentStatus} />
                       </div>
                     </td>
-                    <td className="px-4 py-3 font-bold tabular-nums">${r.totalAmount?.toFixed(2)}</td>
-                    <td className="px-4 py-3 text-right">
+                    <td className="px-4 py-2.5 font-semibold tabular-nums text-[var(--text-primary)]">${r.totalAmount?.toFixed(2)}</td>
+                    <td className="px-4 py-2.5 text-right">
                       <div className="inline-flex flex-wrap justify-end gap-1.5">
                         {r.status === 'pending' && (
                           <Button size="sm" variant="secondary" icon={CheckCircle2} onClick={() => handleTransition(r._id, 'confirmed')}>
