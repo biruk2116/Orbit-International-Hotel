@@ -10,6 +10,7 @@ import Button from '../../components/common/Button';
 import Modal from '../../components/common/Modal';
 import Pagination from '../../components/common/Pagination';
 import LoadingSpinner from '../../components/common/LoadingSpinner';
+import PageHeader from '../../components/common/PageHeader';
 
 export default function BillingPaymentsPage() {
   const { user } = useAuth();
@@ -104,44 +105,37 @@ export default function BillingPaymentsPage() {
   };
 
   return (
-    <div className="space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border-color)] pb-3.5">
-        <div>
-          <p className="text-[11px] font-semibold uppercase tracking-wider text-[var(--accent-primary)]">
-            Folios, Receipts &amp; Collections
-          </p>
-          <h2 className="type-dashboard-title text-[var(--text-primary)]">Billing &amp; Payments</h2>
-        </div>
-
-        <div className="inline-flex rounded-lg border border-[var(--border-color)] bg-[var(--bg-card)] p-1">
-          <button
-            onClick={() => { setTab('invoices'); setPage(1); }}
-            className={`rounded-md px-3 py-1.5 text-xs font-semibold ${
-              tab === 'invoices' ? 'bg-navy-900 text-white dark:bg-gold-500 dark:text-navy-950' : 'text-slate-600 dark:text-slate-300'
-            }`}
-          >
-            Guest Folios / Invoices
-          </button>
-          <button
-            onClick={() => { setTab('payments'); setPage(1); }}
-            className={`rounded-md px-3 py-1.5 text-xs font-semibold ${
-              tab === 'payments' ? 'bg-navy-900 text-white dark:bg-gold-500 dark:text-navy-950' : 'text-slate-600 dark:text-slate-300'
-            }`}
-          >
-            Payment History
-          </button>
-        </div>
-      </div>
+    <div className="space-y-3.5">
+      <PageHeader
+        eyebrow="Folios & Receipts"
+        title="Billing & Payments"
+        actions={
+          <div className="modern-tabs">
+            <button
+              onClick={() => { setTab('invoices'); setPage(1); }}
+              className={tab === 'invoices' ? 'modern-tab-active' : 'modern-tab'}
+            >
+              Folios / Invoices
+            </button>
+            <button
+              onClick={() => { setTab('payments'); setPage(1); }}
+              className={tab === 'payments' ? 'modern-tab-active' : 'modern-tab'}
+            >
+              Payments
+            </button>
+          </div>
+        }
+      />
 
       {summary && (
-        <div className="grid grid-cols-2 gap-3.5 lg:grid-cols-4">
-          <StatCard title="Today's Collections" value={`$${summary.dailyRevenue.toLocaleString()}`} subtitle={`${summary.dailyTransactions} payments today`} icon={DollarSign} accent="emerald" />
-          <StatCard title="Monthly Collections" value={`$${summary.monthlyRevenue.toLocaleString()}`} subtitle={`${summary.monthlyTransactions} payments MTD`} icon={CreditCard} accent="navy" />
-          <StatCard title="Outstanding Balance" value={`$${summary.outstandingBalance.toLocaleString()}`} subtitle={`${summary.unpaidInvoiceCount} open invoices`} icon={Receipt} accent="rose" />
+        <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+          <StatCard title="Today" value={`$${summary.dailyRevenue.toLocaleString()}`} subtitle={`${summary.dailyTransactions} payments`} icon={DollarSign} accent="emerald" />
+          <StatCard title="Month" value={`$${summary.monthlyRevenue.toLocaleString()}`} subtitle={`${summary.monthlyTransactions} payments`} icon={CreditCard} accent="navy" />
+          <StatCard title="Outstanding" value={`$${summary.outstandingBalance.toLocaleString()}`} subtitle={`${summary.unpaidInvoiceCount} open`} icon={Receipt} accent="rose" />
           <StatCard
-            title="Payment Channels"
+            title="Channels"
             value={summary.methodBreakdown?.length || 0}
-            subtitle={summary.methodBreakdown?.map((m) => `${m._id}: $${m.total.toFixed(0)}`).join(' • ') || 'Cash, Card, Bank, Mobile'}
+            subtitle={summary.methodBreakdown?.map((m) => `${m._id}: $${m.total.toFixed(0)}`).join(' • ') || 'Card, Cash, Bank'}
             icon={CreditCard}
             accent="gold"
           />
@@ -149,20 +143,20 @@ export default function BillingPaymentsPage() {
       )}
 
       {tab === 'invoices' && (
-        <div className="luxury-card flex flex-wrap gap-3 p-3.5">
+        <div className="luxury-card flex flex-wrap gap-2.5 p-3">
           <input
             type="text"
-            placeholder="Search invoice # or guest name..."
+            placeholder="Search invoice # or guest..."
             value={search}
             onChange={(e) => { setSearch(e.target.value); setPage(1); }}
-            className="luxury-input max-w-xs"
+            className="luxury-input h-8 max-w-xs"
           />
           <select
             value={statusFilter}
             onChange={(e) => { setStatusFilter(e.target.value); setPage(1); }}
-            className="luxury-input w-44"
+            className="luxury-input h-8 w-40"
           >
-            <option value="">All Billing Statuses</option>
+            <option value="">All Statuses</option>
             <option value="unpaid">Unpaid</option>
             <option value="partial">Partial</option>
             <option value="paid">Paid</option>
@@ -175,40 +169,40 @@ export default function BillingPaymentsPage() {
       ) : tab === 'invoices' ? (
         <div className="luxury-card overflow-hidden">
           <div className="overflow-x-auto">
-            <table className="w-full text-left text-sm">
-              <thead className="border-b border-[var(--border-color)] bg-[var(--bg-secondary)] text-xs uppercase text-[var(--text-secondary)]">
+            <table className="w-full text-left">
+              <thead className="border-b border-[var(--border-color)] bg-[var(--bg-secondary)]/70 text-[11px] uppercase tracking-wider text-[var(--text-secondary)]">
                 <tr>
-                  <th className="px-4 py-3">Invoice #</th>
-                  <th className="px-4 py-3">Guest & Room</th>
-                  <th className="px-4 py-3">Total</th>
-                  <th className="px-4 py-3">Paid</th>
-                  <th className="px-4 py-3">Balance Due</th>
-                  <th className="px-4 py-3">Status</th>
-                  <th className="px-4 py-3 text-right">Actions</th>
+                  <th className="px-4 py-2.5">Invoice</th>
+                  <th className="px-4 py-2.5">Guest &amp; Room</th>
+                  <th className="px-4 py-2.5">Total</th>
+                  <th className="px-4 py-2.5">Paid</th>
+                  <th className="px-4 py-2.5">Due</th>
+                  <th className="px-4 py-2.5">Status</th>
+                  <th className="px-4 py-2.5 text-right">Actions</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-[var(--border-color)]">
                 {invoices.map((inv) => (
-                  <tr key={inv._id} className="hover:bg-[var(--bg-secondary)]/60">
-                    <td className="px-4 py-3 font-bold text-gold-600 dark:text-gold-400">{inv.invoiceNumber}</td>
-                    <td className="px-4 py-3">
-                      <p className="font-semibold">{inv.guestId?.firstName} {inv.guestId?.lastName}</p>
-                      <p className="text-xs text-slate-500">
+                  <tr key={inv._id} className="hover:bg-[var(--bg-secondary)]/50">
+                    <td className="px-4 py-2.5 font-semibold text-[var(--accent-primary)]">{inv.invoiceNumber}</td>
+                    <td className="px-4 py-2.5">
+                      <p className="font-semibold text-[var(--text-primary)]">{inv.guestId?.firstName} {inv.guestId?.lastName}</p>
+                      <p className="text-[11.5px] text-[var(--text-secondary)]">
                         {inv.reservationId?.bookingRef} • Room {inv.reservationId?.roomId?.roomNumber || '—'}
                       </p>
                     </td>
-                    <td className="px-4 py-3 font-semibold tabular-nums">${inv.totalAmount.toFixed(2)}</td>
-                    <td className="px-4 py-3 text-emerald-600 tabular-nums">${inv.paidAmount.toFixed(2)}</td>
-                    <td className="px-4 py-3 font-bold text-rose-600 tabular-nums">${inv.balanceDue.toFixed(2)}</td>
-                    <td className="px-4 py-3"><Badge status={inv.status} /></td>
-                    <td className="px-4 py-3 text-right">
-                      <div className="inline-flex gap-2">
+                    <td className="px-4 py-2.5 font-semibold tabular-nums text-[var(--text-primary)]">${inv.totalAmount.toFixed(2)}</td>
+                    <td className="px-4 py-2.5 text-emerald-600 tabular-nums dark:text-emerald-400">${inv.paidAmount.toFixed(2)}</td>
+                    <td className="px-4 py-2.5 font-semibold text-rose-600 tabular-nums dark:text-rose-400">${inv.balanceDue.toFixed(2)}</td>
+                    <td className="px-4 py-2.5"><Badge status={inv.status} /></td>
+                    <td className="px-4 py-2.5 text-right">
+                      <div className="inline-flex gap-1.5">
                         <Button size="sm" variant="secondary" icon={FileDown} onClick={() => downloadBlob(`/billing/invoices/${inv._id}/pdf`, `${inv.invoiceNumber}.pdf`)}>
                           PDF
                         </Button>
                         {canManageBilling && (
                           <Button size="sm" variant="primary" onClick={() => openFolioModal(inv._id)}>
-                            Manage Folio
+                            Folio
                           </Button>
                         )}
                       </div>
@@ -218,39 +212,39 @@ export default function BillingPaymentsPage() {
               </tbody>
             </table>
           </div>
-          <div className="px-4 pb-4">
+          <div className="px-4 pb-3.5">
             <Pagination pagination={pagination} onPageChange={setPage} />
           </div>
         </div>
       ) : (
         <div className="luxury-card overflow-hidden">
           <div className="overflow-x-auto">
-            <table className="w-full text-left text-sm">
-              <thead className="border-b border-[var(--border-color)] bg-[var(--bg-secondary)] text-xs uppercase text-[var(--text-secondary)]">
+            <table className="w-full text-left">
+              <thead className="border-b border-[var(--border-color)] bg-[var(--bg-secondary)]/70 text-[11px] uppercase tracking-wider text-[var(--text-secondary)]">
                 <tr>
-                  <th className="px-4 py-3">Receipt #</th>
-                  <th className="px-4 py-3">Invoice / Booking</th>
-                  <th className="px-4 py-3">Guest</th>
-                  <th className="px-4 py-3">Method</th>
-                  <th className="px-4 py-3">Date</th>
-                  <th className="px-4 py-3 text-right">Amount</th>
+                  <th className="px-4 py-2.5">Receipt</th>
+                  <th className="px-4 py-2.5">Invoice / Ref</th>
+                  <th className="px-4 py-2.5">Guest</th>
+                  <th className="px-4 py-2.5">Method</th>
+                  <th className="px-4 py-2.5">Date</th>
+                  <th className="px-4 py-2.5 text-right">Amount</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-ivory-200 dark:divide-navy-800">
+              <tbody className="divide-y divide-[var(--border-color)]">
                 {payments.map((p) => (
-                  <tr key={p._id}>
-                    <td className="px-4 py-3 font-bold text-gold-600">{p.receiptNumber}</td>
-                    <td className="px-4 py-3 text-xs">{p.invoiceId?.invoiceNumber} • {p.reservationId?.bookingRef}</td>
-                    <td className="px-4 py-3">{p.guestId?.firstName} {p.guestId?.lastName}</td>
-                    <td className="px-4 py-3 capitalize">{p.method.replace('_', ' ')}</td>
-                    <td className="px-4 py-3 text-xs text-slate-500">{new Date(p.paidAt).toLocaleString()}</td>
-                    <td className="px-4 py-3 text-right font-bold text-emerald-600 tabular-nums">+${p.amount.toFixed(2)}</td>
+                  <tr key={p._id} className="hover:bg-[var(--bg-secondary)]/50">
+                    <td className="px-4 py-2.5 font-semibold text-[var(--accent-primary)]">{p.receiptNumber}</td>
+                    <td className="px-4 py-2.5 text-[12px] text-[var(--text-secondary)]">{p.invoiceId?.invoiceNumber} • {p.reservationId?.bookingRef}</td>
+                    <td className="px-4 py-2.5 font-medium text-[var(--text-primary)]">{p.guestId?.firstName} {p.guestId?.lastName}</td>
+                    <td className="px-4 py-2.5 capitalize text-[var(--text-primary)]">{p.method.replace('_', ' ')}</td>
+                    <td className="px-4 py-2.5 text-[11.5px] text-[var(--text-secondary)]">{new Date(p.paidAt).toLocaleString()}</td>
+                    <td className="px-4 py-2.5 text-right font-semibold text-emerald-600 tabular-nums dark:text-emerald-400">+${p.amount.toFixed(2)}</td>
                   </tr>
                 ))}
               </tbody>
             </table>
           </div>
-          <div className="px-4 pb-4">
+          <div className="px-4 pb-3.5">
             <Pagination pagination={pagination} onPageChange={setPage} />
           </div>
         </div>
@@ -265,34 +259,34 @@ export default function BillingPaymentsPage() {
         maxWidth="max-w-3xl"
       >
         {selectedInvoice && (
-          <div className="space-y-5">
-            <div className="rounded-xl border border-[var(--border-color)] p-4">
-              <h4 className="mb-2 text-xs font-bold uppercase tracking-wider text-slate-500">Itemized Charges</h4>
-              <div className="space-y-1.5 text-sm">
+          <div className="space-y-4">
+            <div className="rounded-lg border border-[var(--border-color)] p-3.5">
+              <h4 className="mb-2 text-[11px] font-semibold uppercase tracking-wider text-[var(--text-secondary)]">Itemized Charges</h4>
+              <div className="space-y-1.5 text-[13px] text-[var(--text-primary)]">
                 {selectedInvoice.lineItems.map((li, idx) => (
                   <div key={idx} className="flex justify-between">
                     <span>{li.description}</span>
                     <span className="font-semibold tabular-nums">${li.amount.toFixed(2)}</span>
                   </div>
                 ))}
-                <div className="flex justify-between border-t border-ivory-200 pt-2 text-xs text-slate-500 dark:border-navy-800">
+                <div className="flex justify-between border-t border-[var(--border-color)] pt-2 text-[12px] text-[var(--text-secondary)]">
                   <span>Tax (12%)</span>
                   <span>${selectedInvoice.taxAmount.toFixed(2)}</span>
                 </div>
-                <div className="flex justify-between font-bold">
-                  <span>Total / Paid / Balance Due</span>
+                <div className="flex justify-between font-semibold">
+                  <span>Total / Paid / Due</span>
                   <span className="tabular-nums">
                     ${selectedInvoice.totalAmount.toFixed(2)} / ${selectedInvoice.paidAmount.toFixed(2)} /{' '}
-                    <span className="text-rose-600">${selectedInvoice.balanceDue.toFixed(2)}</span>
+                    <span className="text-rose-600 dark:text-rose-400">${selectedInvoice.balanceDue.toFixed(2)}</span>
                   </span>
                 </div>
               </div>
             </div>
 
-            <div className="grid gap-4 md:grid-cols-2">
-              <form onSubmit={handleAddCharge} className="space-y-3 rounded-xl border border-[var(--border-color)] p-4">
-                <h4 className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider">
-                  <Plus className="h-3.5 w-3.5 text-gold-500" /> Post Additional Charge
+            <div className="grid gap-3.5 md:grid-cols-2">
+              <form onSubmit={handleAddCharge} className="space-y-2.5 rounded-lg border border-[var(--border-color)] p-3.5">
+                <h4 className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
+                  <Plus className="h-3.5 w-3.5 text-[var(--accent-primary)]" /> Add Charge
                 </h4>
                 <select value={chargeForm.type} onChange={(e) => setChargeForm((c) => ({ ...c, type: e.target.value }))} className="luxury-input">
                   <option value="service">Concierge / Spa / Laundry</option>
@@ -307,9 +301,9 @@ export default function BillingPaymentsPage() {
                 <Button type="submit" size="sm" variant="secondary" loading={submitting}>Add Charge</Button>
               </form>
 
-              <form onSubmit={handleRecordPayment} className="space-y-3 rounded-xl border border-[var(--border-color)] p-4">
-                <h4 className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider">
-                  <CreditCard className="h-3.5 w-3.5 text-gold-500" /> Record Payment
+              <form onSubmit={handleRecordPayment} className="space-y-2.5 rounded-lg border border-[var(--border-color)] p-3.5">
+                <h4 className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
+                  <CreditCard className="h-3.5 w-3.5 text-[var(--accent-primary)]" /> Record Payment
                 </h4>
                 <input
                   type="number"
@@ -335,8 +329,8 @@ export default function BillingPaymentsPage() {
             </div>
 
             {invoicePayments.length > 0 && (
-              <div className="text-xs text-slate-500">
-                <p className="mb-1 font-bold uppercase">Recorded Payments:</p>
+              <div className="text-[11.5px] text-[var(--text-secondary)]">
+                <p className="mb-1 font-semibold uppercase text-[var(--text-primary)]">Recorded Payments</p>
                 {invoicePayments.map((p) => (
                   <p key={p._id}>{p.receiptNumber} • {p.method.toUpperCase()} • ${p.amount.toFixed(2)} • {new Date(p.paidAt).toLocaleString()}</p>
                 ))}
