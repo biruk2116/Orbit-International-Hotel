@@ -9,6 +9,7 @@ import Button from '../../components/common/Button';
 import Modal from '../../components/common/Modal';
 import StatCard from '../../components/common/StatCard';
 import LoadingSpinner from '../../components/common/LoadingSpinner';
+import PageHeader from '../../components/common/PageHeader';
 
 const CLEANING_FLOW = ['dirty', 'cleaning_in_progress', 'clean', 'inspected', 'ready_for_guest'];
 
@@ -106,41 +107,39 @@ export default function HousekeepingPage() {
   );
 
   return (
-    <div className="space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border-color)] pb-3.5">
-        <div>
-          <p className="text-[11px] font-semibold uppercase tracking-wider text-[var(--accent-primary)]">
-            Room Readiness &amp; Standards
-          </p>
-          <h2 className="type-dashboard-title text-[var(--text-primary)]">Housekeeping Operations</h2>
-        </div>
-        {canAssign && (
-          <Button size="sm" variant="gold" icon={Plus} onClick={() => setAssignOpen(true)}>
-            Assign Cleaning Task
-          </Button>
-        )}
-      </div>
+    <div className="space-y-3.5">
+      <PageHeader
+        eyebrow="Room Readiness"
+        title="Housekeeping"
+        actions={
+          canAssign && (
+            <Button size="sm" variant="gold" icon={Plus} onClick={() => setAssignOpen(true)}>
+              Assign Task
+            </Button>
+          )
+        }
+      />
 
-      <div className="grid grid-cols-2 gap-3.5 lg:grid-cols-5">
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-5">
         <StatCard title="Dirty" value={counts.dirty || 0} icon={AlertTriangle} accent="amber" />
-        <StatCard title="In Progress" value={counts.cleaning_in_progress || 0} icon={Sparkles} accent="navy" />
+        <StatCard title="Cleaning" value={counts.cleaning_in_progress || 0} icon={Sparkles} accent="navy" />
         <StatCard title="Clean" value={counts.clean || 0} icon={CheckCircle2} accent="emerald" />
         <StatCard title="Inspected" value={counts.inspected || 0} icon={CheckCircle2} accent="gold" />
-        <StatCard title="Ready for Guest" value={counts.ready_for_guest || 0} icon={CheckCircle2} accent="emerald" />
+        <StatCard title="Ready" value={counts.ready_for_guest || 0} icon={CheckCircle2} accent="emerald" />
       </div>
 
-      <div className="flex flex-wrap gap-2">
+      <div className="flex flex-wrap gap-1.5">
         {['', ...CLEANING_FLOW].map((st) => (
           <button
             key={st}
             onClick={() => setFilterStatus(st)}
-            className={`rounded-full px-3.5 py-1.5 text-xs font-semibold capitalize ${
+            className={`rounded-full px-3 py-1 text-[11.5px] font-semibold capitalize transition-colors ${
               filterStatus === st
                 ? 'bg-[var(--accent-primary)] text-[#101114]'
-                : 'border border-[var(--border-color)] bg-[var(--bg-card)] text-[var(--text-secondary)] hover:border-[var(--accent-primary)]'
+                : 'border border-[var(--border-color)] bg-[var(--bg-card)] text-[var(--text-secondary)] hover:border-[var(--accent-primary)] hover:text-[var(--text-primary)]'
             }`}
           >
-            {st ? st.replace(/_/g, ' ') : 'All Tasks'}
+            {st ? st.replace(/_/g, ' ') : 'All'}
           </button>
         ))}
       </div>
@@ -153,48 +152,48 @@ export default function HousekeepingPage() {
             const idx = CLEANING_FLOW.indexOf(task.cleaningStatus);
             const nextStatus = idx >= 0 && idx < CLEANING_FLOW.length - 1 ? CLEANING_FLOW[idx + 1] : null;
             return (
-              <div key={task._id} className="luxury-card flex flex-col justify-between p-4">
+              <div key={task._id} className="luxury-card flex flex-col justify-between p-3.5">
                 <div>
                   <div className="flex items-start justify-between gap-2">
                     <div>
                       <p className="text-[11px] font-semibold uppercase tracking-wider text-[var(--accent-primary)]">
-                        {task.taskType.replace(/_/g, ' ')} • Priority: {task.priority}
+                        {task.taskType.replace(/_/g, ' ')} • {task.priority}
                       </p>
-                      <h3 className="mt-0.5 text-[15px] font-semibold text-[var(--text-primary)]">
-                        Room {task.roomId?.roomNumber} ({task.roomId?.categoryId?.name})
+                      <h3 className="mt-0.5 text-[14.5px] font-semibold text-[var(--text-primary)]">
+                        Room {task.roomId?.roomNumber} • {task.roomId?.categoryId?.name}
                       </h3>
                     </div>
                     <Badge status={task.cleaningStatus} />
                   </div>
-                  <p className="mt-2 text-xs text-slate-500">
-                    Assigned to: <span className="font-semibold">{task.assignedTo?.name || 'Unassigned'}</span>
+                  <p className="mt-1.5 text-[11.5px] text-[var(--text-secondary)]">
+                    Assigned: <span className="font-medium text-[var(--text-primary)]">{task.assignedTo?.name || 'Unassigned'}</span>
                   </p>
-                  {task.notes && <p className="mt-2 text-xs text-slate-600 dark:text-slate-300">{task.notes}</p>}
+                  {task.notes && <p className="mt-1.5 text-[12px] text-[var(--text-secondary)]">{task.notes}</p>}
                   {task.damagedItemsReported?.length > 0 && (
-                    <div className="mt-2 rounded-lg bg-rose-50 px-3 py-1.5 text-xs text-rose-700 dark:bg-rose-950/50 dark:text-rose-300">
-                      Damages reported: {task.damagedItemsReported.map((d) => d.item).join(', ')}
+                    <div className="mt-2 rounded-lg border border-rose-200/70 bg-rose-50 px-3 py-1.5 text-[11.5px] text-rose-700 dark:border-rose-800/70 dark:bg-rose-950/50 dark:text-rose-300">
+                      Damaged: {task.damagedItemsReported.map((d) => d.item).join(', ')}
                     </div>
                   )}
                 </div>
 
-                <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-[var(--border-color)] pt-3">
+                <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-[var(--border-color)] pt-2.5">
                   <select
                     value={task.cleaningStatus}
                     onChange={(e) => updateStatus(task._id, e.target.value)}
-                    className="luxury-input w-48 py-1.5 text-xs"
+                    className="luxury-input h-8 w-44 py-1 text-[12px]"
                   >
                     {CLEANING_FLOW.map((s) => (
                       <option key={s} value={s}>{s.replace(/_/g, ' ')}</option>
                     ))}
                   </select>
 
-                  <div className="flex gap-2">
+                  <div className="flex gap-1.5">
                     <Button size="sm" variant="secondary" icon={AlertTriangle} onClick={() => setDamageTarget(task)}>
-                      Report Damage
+                      Damage
                     </Button>
                     {nextStatus && (
                       <Button size="sm" variant="primary" onClick={() => updateStatus(task._id, nextStatus)}>
-                        Mark {nextStatus.replace(/_/g, ' ')}
+                        {nextStatus.replace(/_/g, ' ')}
                       </Button>
                     )}
                   </div>
