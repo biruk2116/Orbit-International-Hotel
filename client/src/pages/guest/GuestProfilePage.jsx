@@ -4,6 +4,7 @@ import { useAuth } from '../../context/AuthContext';
 import { useSocket } from '../../context/SocketContext';
 import Button from '../../components/common/Button';
 import LoadingSpinner from '../../components/common/LoadingSpinner';
+import PageHeader from '../../components/common/PageHeader';
 
 export default function GuestProfilePage() {
   const { refreshSession } = useAuth();
@@ -61,13 +62,14 @@ export default function GuestProfilePage() {
   if (loading) return <LoadingSpinner label="Loading guest profile..." />;
 
   return (
-    <div className="mx-auto max-w-3xl space-y-6">
-      <div>
-        <h2 className="type-dashboard-title text-[var(--text-primary)]">Guest Profile &amp; Preferences</h2>
-        <p className="text-sm text-[var(--text-secondary)]">Keep your identity and suite preferences updated for express check-in.</p>
-      </div>
+    <div className="mx-auto max-w-3xl space-y-4">
+      <PageHeader
+        eyebrow="Guest Preferences"
+        title="My Profile"
+        subtitle="Keep your identity and suite preferences updated for express check-in."
+      />
 
-      <form onSubmit={handleSave} className="luxury-card space-y-5 p-6">
+      <form onSubmit={handleSave} className="luxury-card space-y-4 p-4 sm:p-5">
         <div className="grid gap-4 sm:grid-cols-2">
           <div>
             <label className="luxury-label">First Name</label>
