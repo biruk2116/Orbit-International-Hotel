@@ -48,7 +48,7 @@ export default function GuestsDirectoryPage() {
               placeholder="Search name, email, phone..."
               value={search}
               onChange={(e) => { setSearch(e.target.value); setPage(1); }}
-              className="luxury-input h-8 pl-8.5"
+              className="luxury-input h-8 pl-9"
             />
           </div>
         }
