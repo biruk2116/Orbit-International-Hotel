@@ -6,6 +6,7 @@ import Badge from '../../components/common/Badge';
 import Button from '../../components/common/Button';
 import Modal from '../../components/common/Modal';
 import LoadingSpinner from '../../components/common/LoadingSpinner';
+import PageHeader from '../../components/common/PageHeader';
 
 const ORDER_FLOW = ['pending', 'preparing', 'ready', 'delivering', 'delivered'];
 
@@ -79,39 +80,32 @@ export default function RestaurantOpsPage() {
   };
 
   return (
-    <div className="space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border-color)] pb-3.5">
-        <div>
-          <p className="text-[11px] font-semibold uppercase tracking-wider text-[var(--accent-primary)]">
-            Culinary &amp; Room Service
-          </p>
-          <h2 className="type-dashboard-title text-[var(--text-primary)]">Restaurant Operations</h2>
-        </div>
-
-        <div className="flex items-center gap-2">
-          <div className="inline-flex rounded-lg border border-[var(--border-color)] bg-[var(--bg-card)] p-1">
-            <button
-              onClick={() => setTab('orders')}
-              className={`rounded-md px-3 py-1.5 text-xs font-semibold ${
-                tab === 'orders' ? 'bg-navy-900 text-white dark:bg-gold-500 dark:text-navy-950' : 'text-slate-600 dark:text-slate-300'
-              }`}
-            >
-              Order Queue ({orders.length})
-            </button>
-            <button
-              onClick={() => setTab('menu')}
-              className={`rounded-md px-3 py-1.5 text-xs font-semibold ${
-                tab === 'menu' ? 'bg-navy-900 text-white dark:bg-gold-500 dark:text-navy-950' : 'text-slate-600 dark:text-slate-300'
-              }`}
-            >
-              Menu Items ({menu.length})
-            </button>
-          </div>
-          {tab === 'menu' && (
-            <Button variant="gold" icon={Plus} onClick={() => setMenuModal(true)}>Add Dish</Button>
-          )}
-        </div>
-      </div>
+    <div className="space-y-3.5">
+      <PageHeader
+        eyebrow="Kitchen & Room Service"
+        title="Restaurant Operations"
+        actions={
+          <>
+            <div className="modern-tabs">
+              <button
+                onClick={() => setTab('orders')}
+                className={tab === 'orders' ? 'modern-tab-active' : 'modern-tab'}
+              >
+                Orders ({orders.length})
+              </button>
+              <button
+                onClick={() => setTab('menu')}
+                className={tab === 'menu' ? 'modern-tab-active' : 'modern-tab'}
+              >
+                Menu ({menu.length})
+              </button>
+            </div>
+            {tab === 'menu' && (
+              <Button size="sm" variant="gold" icon={Plus} onClick={() => setMenuModal(true)}>Add Dish</Button>
+            )}
+          </>
+        }
+      />
 
       {loading ? (
         <LoadingSpinner label="Loading restaurant console..." />
@@ -121,22 +115,22 @@ export default function RestaurantOpsPage() {
             const idx = ORDER_FLOW.indexOf(order.status);
             const next = idx >= 0 && idx < ORDER_FLOW.length - 1 ? ORDER_FLOW[idx + 1] : null;
             return (
-              <div key={order._id} className="luxury-card flex flex-col justify-between p-4">
+              <div key={order._id} className="luxury-card flex flex-col justify-between p-3.5">
                 <div>
                   <div className="flex items-center justify-between gap-2">
-                    <span className="text-xs font-bold tracking-wider text-gold-600 dark:text-gold-400">
-                      {order.orderNumber} • {order.orderType.replace('_', ' ').toUpperCase()}
+                    <span className="text-[11px] font-semibold uppercase tracking-wider text-[var(--accent-primary)]">
+                      {order.orderNumber} • {order.orderType.replace('_', ' ')}
                     </span>
                     <div className="flex gap-1.5">
                       <Badge status={order.status} />
                       <Badge status={order.paymentStatus} />
                     </div>
                   </div>
-                  <p className="mt-1 text-sm font-bold">
+                  <p className="mt-1 text-[13.5px] font-semibold text-[var(--text-primary)]">
                     {order.roomId ? `Room ${order.roomId.roomNumber}` : order.tableNumber ? `Table ${order.tableNumber}` : 'Walk-In Dining'}
                     {order.guestId ? ` — ${order.guestId.firstName} ${order.guestId.lastName}` : ''}
                   </p>
-                  <ul className="mt-3 space-y-1 border-y border-[var(--border-color)] py-2 text-xs">
+                  <ul className="mt-2.5 space-y-1 border-y border-[var(--border-color)] py-2 text-[12px] text-[var(--text-primary)]">
                     {order.items.map((it, i) => (
                       <li key={i} className="flex justify-between">
                         <span>{it.quantity}× {it.name}</span>
@@ -145,13 +139,13 @@ export default function RestaurantOpsPage() {
                     ))}
                   </ul>
                   {order.specialInstructions && (
-                    <p className="mt-2 text-xs italic text-slate-500">Note: {order.specialInstructions}</p>
+                    <p className="mt-1.5 text-[11.5px] italic text-[var(--text-secondary)]">Note: {order.specialInstructions}</p>
                   )}
                 </div>
 
-                <div className="mt-4 flex flex-wrap items-center justify-between gap-2">
-                  <span className="text-base font-bold tabular-nums">${order.totalAmount.toFixed(2)}</span>
-                  <div className="flex flex-wrap gap-2">
+                <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
+                  <span className="text-[14px] font-semibold tabular-nums text-[var(--text-primary)]">${order.totalAmount.toFixed(2)}</span>
+                  <div className="flex flex-wrap gap-1.5">
                     {order.reservationId && !order.billedToInvoice && (
                       <Button
                         size="sm"
@@ -159,7 +153,7 @@ export default function RestaurantOpsPage() {
                         icon={Receipt}
                         onClick={() => updateOrder(order._id, { postToRoomFolio: true })}
                       >
-                        Post to Room Bill
+                        Post Folio
                       </Button>
                     )}
                     {order.paymentStatus === 'unpaid' && (
@@ -174,7 +168,7 @@ export default function RestaurantOpsPage() {
                     )}
                     {next && (
                       <Button size="sm" variant="primary" onClick={() => updateOrder(order._id, { status: next })}>
-                        Advance to {next}
+                        Next: {next}
                       </Button>
                     )}
                   </div>
@@ -184,30 +178,30 @@ export default function RestaurantOpsPage() {
           })}
         </div>
       ) : (
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="grid gap-3.5 sm:grid-cols-2 lg:grid-cols-3">
           {menu.map((item) => (
-            <div key={item._id} className="luxury-card flex flex-col justify-between p-5">
+            <div key={item._id} className="luxury-card flex flex-col justify-between p-3.5">
               <div>
                 <div className="flex items-start justify-between gap-2">
                   <div>
-                    <span className="text-[11px] font-bold uppercase tracking-wider text-gold-600">
+                    <span className="text-[10.5px] font-semibold uppercase tracking-wider text-[var(--accent-primary)]">
                       {item.category.replace('_', ' ')}
                     </span>
-                    <h3 className="text-base font-bold">{item.name}</h3>
+                    <h3 className="text-[14px] font-semibold text-[var(--text-primary)]">{item.name}</h3>
                   </div>
-                  <span className="text-base font-bold tabular-nums">${item.price}</span>
+                  <span className="text-[14px] font-semibold tabular-nums text-[var(--text-primary)]">${item.price}</span>
                 </div>
-                <p className="mt-1.5 text-xs text-slate-600 dark:text-slate-300">{item.description}</p>
+                <p className="mt-1.5 line-clamp-2 text-[12px] text-[var(--text-secondary)]">{item.description}</p>
               </div>
-              <div className="mt-4 flex items-center justify-between border-t border-[var(--border-color)] pt-3">
+              <div className="mt-3 flex items-center justify-between border-t border-[var(--border-color)] pt-2.5">
                 <button
                   onClick={() => toggleMenuAvailability(item)}
-                  className={`text-xs font-semibold ${item.isAvailable ? 'text-emerald-600' : 'text-rose-600'}`}
+                  className={`text-[11.5px] font-semibold ${item.isAvailable ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}`}
                 >
-                  {item.isAvailable ? 'Available (Click to Pause)' : 'Unavailable (Click to Enable)'}
+                  {item.isAvailable ? 'Available' : 'Paused'}
                 </button>
-                <button onClick={() => deleteMenuItem(item._id)} className="text-slate-400 hover:text-rose-600">
-                  <Trash2 className="h-4 w-4" />
+                <button onClick={() => deleteMenuItem(item._id)} className="text-[var(--text-secondary)] transition hover:text-rose-600">
+                  <Trash2 className="h-3.5 w-3.5" />
                 </button>
               </div>
             </div>
