@@ -68,21 +68,21 @@ export default function OverviewDashboardPage() {
   const { metrics, revenueTrends, categoryPerformance, recentBookings, recentTransactions, staffActivity } = data;
 
   return (
-    <div className="space-y-4">
-      {/* Compact Header + Date Filters + Quick Actions */}
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border-color)] pb-3.5">
+    <div className="space-y-3.5">
+      {/* Compact Header + Date Filters */}
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border-color)] pb-3">
         <div>
           <p className="text-[11px] font-semibold uppercase tracking-wider text-[var(--accent-primary)]">
-            {ROLE_LABELS[user?.role]} Executive Console
+            {ROLE_LABELS[user?.role]}
           </p>
           <h2 className="type-dashboard-title text-[var(--text-primary)]">
-            Hotel Operations Overview
+            Operations Overview
           </h2>
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
           <div className="flex items-center gap-1.5">
-            <label htmlFor="dash-from" className="text-[12px] font-medium text-[var(--text-secondary)]">
+            <label htmlFor="dash-from" className="text-[11.5px] font-medium text-[var(--text-secondary)]">
               From
             </label>
             <input
@@ -90,11 +90,11 @@ export default function OverviewDashboardPage() {
               type="date"
               value={dates.startDate}
               onChange={(e) => setDates((d) => ({ ...d, startDate: e.target.value }))}
-              className="luxury-input h-8 w-auto px-2.5 py-1 text-[13px]"
+              className="luxury-input h-8 w-auto px-2.5 py-1 text-[12.5px]"
             />
           </div>
           <div className="flex items-center gap-1.5">
-            <label htmlFor="dash-to" className="text-[12px] font-medium text-[var(--text-secondary)]">
+            <label htmlFor="dash-to" className="text-[11.5px] font-medium text-[var(--text-secondary)]">
               To
             </label>
             <input
@@ -102,7 +102,7 @@ export default function OverviewDashboardPage() {
               type="date"
               value={dates.endDate}
               onChange={(e) => setDates((d) => ({ ...d, endDate: e.target.value }))}
-              className="luxury-input h-8 w-auto px-2.5 py-1 text-[13px]"
+              className="luxury-input h-8 w-auto px-2.5 py-1 text-[12.5px]"
             />
           </div>
           {(dates.startDate || dates.endDate) && (
@@ -116,82 +116,77 @@ export default function OverviewDashboardPage() {
       {/* Role Shortcut Strip */}
       <div className="flex flex-wrap items-center gap-2">
         {[ROLES.SUPER_ADMIN, ROLES.HOTEL_MANAGER, ROLES.RECEPTIONIST].includes(user?.role) && (
-          <Link to="/portal/reception"><Button size="sm" variant="primary">Open Front Desk</Button></Link>
+          <Link to="/portal/reception"><Button size="sm" variant="primary">Front Desk</Button></Link>
         )}
         {[ROLES.SUPER_ADMIN, ROLES.HOTEL_MANAGER, ROLES.HOUSEKEEPING].includes(user?.role) && (
           <Link to="/portal/housekeeping">
-            <Button size="sm" variant="secondary">Housekeeping Queue ({metrics.openHousekeeping})</Button>
+            <Button size="sm" variant="secondary">Housekeeping ({metrics.openHousekeeping})</Button>
           </Link>
         )}
         {[ROLES.SUPER_ADMIN, ROLES.HOTEL_MANAGER, ROLES.RESTAURANT_STAFF].includes(user?.role) && (
           <Link to="/portal/restaurant">
-            <Button size="sm" variant="secondary">Kitchen Orders ({metrics.pendingOrders})</Button>
+            <Button size="sm" variant="secondary">Kitchen ({metrics.pendingOrders})</Button>
           </Link>
         )}
         {[ROLES.SUPER_ADMIN, ROLES.HOTEL_MANAGER].includes(user?.role) && (
-          <Link to="/portal/reports"><Button size="sm" variant="gold">Export Reports</Button></Link>
+          <Link to="/portal/reports"><Button size="sm" variant="gold">Reports</Button></Link>
         )}
       </div>
 
-      {/* Primary KPI Grid (redistributes smoothly when sidebar collapses) */}
-      <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5">
+      {/* Primary KPI Grid */}
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5">
         <StatCard
           title="Total Rooms"
           value={metrics.totalRooms}
-          subtitle={`${metrics.availableRooms} available now`}
+          subtitle={`${metrics.availableRooms} free`}
           icon={BedDouble}
           accent="navy"
         />
         <StatCard
-          title="Occupied Rooms"
+          title="Occupied"
           value={metrics.occupiedRooms}
           subtitle={`${metrics.reservedRooms} reserved`}
           icon={DoorOpen}
           accent="gold"
         />
         <StatCard
-          title="Occupancy Rate"
+          title="Occupancy"
           value={`${metrics.occupancyRate}%`}
-          subtitle={`${metrics.maintenanceRooms} maintenance`}
+          subtitle={`${metrics.maintenanceRooms} maint.`}
           icon={TrendingUp}
           accent="emerald"
         />
         <StatCard
-          title="Total Revenue"
+          title="Revenue"
           value={`$${metrics.totalRevenue.toLocaleString()}`}
-          subtitle={`Period: $${metrics.periodRevenue.toLocaleString()}`}
+          subtitle={`Period $${metrics.periodRevenue.toLocaleString()}`}
           icon={DollarSign}
           accent="gold"
         />
         <StatCard
-          title="Active Reservations"
+          title="Reservations"
           value={metrics.activeReservations}
-          subtitle={`${metrics.todaysCheckIns} in / ${metrics.todaysCheckOuts} out today`}
+          subtitle={`${metrics.todaysCheckIns} in / ${metrics.todaysCheckOuts} out`}
           icon={CalendarCheck}
           accent="navy"
         />
       </div>
 
-      {/* Secondary Operations Strip (4 per row) */}
-      <div className="grid grid-cols-2 gap-3.5 lg:grid-cols-4">
-        <StatCard title="Today's Check-Ins" value={metrics.todaysCheckIns} subtitle="Scheduled arrivals" icon={LogIn} accent="emerald" />
-        <StatCard title="Today's Check-Outs" value={metrics.todaysCheckOuts} subtitle="Scheduled departures" icon={LogOut} accent="amber" />
-        <StatCard title="Available Rooms" value={metrics.availableRooms} subtitle="Ready to assign" icon={CheckCircle2} accent="emerald" />
-        <StatCard title="Under Maintenance" value={metrics.maintenanceRooms} subtitle={`${metrics.openMaintenance} open tickets`} icon={Wrench} accent="rose" />
+      {/* Secondary Operations Strip */}
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+        <StatCard title="Check-Ins" value={metrics.todaysCheckIns} subtitle="Today" icon={LogIn} accent="emerald" />
+        <StatCard title="Check-Outs" value={metrics.todaysCheckOuts} subtitle="Today" icon={LogOut} accent="amber" />
+        <StatCard title="Available" value={metrics.availableRooms} subtitle="Ready" icon={CheckCircle2} accent="emerald" />
+        <StatCard title="Maintenance" value={metrics.maintenanceRooms} subtitle={`${metrics.openMaintenance} tickets`} icon={Wrench} accent="rose" />
       </div>
 
       {/* Compact Responsive Charts */}
-      <div className="grid gap-4 lg:grid-cols-3">
-        <div className="luxury-card p-4 lg:col-span-2">
-          <div className="mb-3 flex items-center justify-between">
-            <div>
-              <h3 className="text-[15px] font-semibold text-[var(--text-primary)]">
-                Revenue &amp; Booking Trends
-              </h3>
-              <p className="text-[11px] text-[var(--text-secondary)]">
-                Monthly booking volume and gross revenue
-              </p>
-            </div>
+      <div className="grid gap-3.5 lg:grid-cols-3">
+        <div className="luxury-card p-3.5 lg:col-span-2">
+          <div className="mb-2.5 flex items-center justify-between">
+            <h3 className="text-[13.5px] font-semibold text-[var(--text-primary)]">
+              Revenue Trends
+            </h3>
           </div>
           <div className="h-56">
             <ResponsiveContainer width="100%" height="100%">
@@ -227,14 +222,11 @@ export default function OverviewDashboardPage() {
           </div>
         </div>
 
-        <div className="luxury-card p-4">
-          <div className="mb-3">
-            <h3 className="text-[15px] font-semibold text-[var(--text-primary)]">
-              Revenue by Suite Category
+        <div className="luxury-card p-3.5">
+          <div className="mb-2.5">
+            <h3 className="text-[13.5px] font-semibold text-[var(--text-primary)]">
+              Category Revenue
             </h3>
-            <p className="text-[11px] text-[var(--text-secondary)]">
-              Live breakdown across room tiers
-            </p>
           </div>
           <div className="h-56">
             <ResponsiveContainer width="100%" height="100%">
@@ -259,28 +251,28 @@ export default function OverviewDashboardPage() {
       </div>
 
       {/* Compact Bottom Operational Feeds */}
-      <div className="grid gap-4 lg:grid-cols-3">
-        <div className="luxury-card p-4">
-          <div className="mb-2.5 flex items-center justify-between border-b border-[var(--border-color)] pb-2">
-            <h3 className="text-[15px] font-semibold text-[var(--text-primary)]">Recent Bookings</h3>
+      <div className="grid gap-3.5 lg:grid-cols-3">
+        <div className="luxury-card p-3.5">
+          <div className="mb-2 flex items-center justify-between border-b border-[var(--border-color)] pb-1.5">
+            <h3 className="text-[13.5px] font-semibold text-[var(--text-primary)]">Recent Bookings</h3>
             <Link to="/portal/reservations" className="text-[11px] font-medium text-[var(--accent-primary)] hover:underline">
               View All
             </Link>
           </div>
-          <div className="space-y-2.5">
+          <div className="space-y-2">
             {recentBookings.map((b) => (
               <div key={b._id} className="flex items-center justify-between gap-2 text-[12px]">
                 <div className="min-w-0">
                   <p className="truncate font-medium text-[var(--text-primary)]">
                     {b.guestId?.firstName} {b.guestId?.lastName}
                   </p>
-                  <p className="truncate text-[var(--text-secondary)]">
+                  <p className="truncate text-[11px] text-[var(--text-secondary)]">
                     Room {b.roomId?.roomNumber} • {b.bookingRef}
                   </p>
                 </div>
                 <div className="shrink-0 text-right">
                   <Badge status={b.status} />
-                  <p className="mt-0.5 font-semibold text-[var(--text-primary)] tabular-nums">
+                  <p className="mt-0.5 text-[11.5px] font-semibold text-[var(--text-primary)] tabular-nums">
                     ${b.totalAmount?.toFixed(0)}
                   </p>
                 </div>
@@ -289,25 +281,25 @@ export default function OverviewDashboardPage() {
           </div>
         </div>
 
-        <div className="luxury-card p-4">
-          <div className="mb-2.5 flex items-center justify-between border-b border-[var(--border-color)] pb-2">
-            <h3 className="text-[15px] font-semibold text-[var(--text-primary)]">Recent Transactions</h3>
+        <div className="luxury-card p-3.5">
+          <div className="mb-2 flex items-center justify-between border-b border-[var(--border-color)] pb-1.5">
+            <h3 className="text-[13.5px] font-semibold text-[var(--text-primary)]">Transactions</h3>
             <Link to="/portal/billing" className="text-[11px] font-medium text-[var(--accent-primary)] hover:underline">
               View All
             </Link>
           </div>
-          <div className="space-y-2.5">
+          <div className="space-y-2">
             {recentTransactions.map((p) => (
               <div key={p._id} className="flex items-center justify-between gap-2 text-[12px]">
                 <div className="min-w-0">
                   <p className="truncate font-medium text-[var(--text-primary)]">
                     {p.guestId?.firstName} {p.guestId?.lastName}
                   </p>
-                  <p className="truncate text-[var(--text-secondary)]">
+                  <p className="truncate text-[11px] text-[var(--text-secondary)]">
                     {p.receiptNumber} • {p.method.replace('_', ' ')}
                   </p>
                 </div>
-                <span className="shrink-0 font-semibold text-emerald-600 tabular-nums dark:text-emerald-400">
+                <span className="shrink-0 text-[12px] font-semibold text-emerald-600 tabular-nums dark:text-emerald-400">
                   +${p.amount.toFixed(2)}
                 </span>
               </div>
@@ -315,17 +307,17 @@ export default function OverviewDashboardPage() {
           </div>
         </div>
 
-        <div className="luxury-card p-4">
-          <div className="mb-2.5 flex items-center justify-between border-b border-[var(--border-color)] pb-2">
-            <h3 className="flex items-center gap-1.5 text-[15px] font-semibold text-[var(--text-primary)]">
-              <Activity className="h-4 w-4 text-[var(--accent-primary)]" /> Staff Activity
+        <div className="luxury-card p-3.5">
+          <div className="mb-2 flex items-center justify-between border-b border-[var(--border-color)] pb-1.5">
+            <h3 className="flex items-center gap-1.5 text-[13.5px] font-semibold text-[var(--text-primary)]">
+              <Activity className="h-3.5 w-3.5 text-[var(--accent-primary)]" /> Staff Activity
             </h3>
           </div>
-          <div className="space-y-2.5">
+          <div className="space-y-2">
             {staffActivity.map((log) => (
               <div key={log._id} className="text-[12px]">
                 <p className="line-clamp-1 font-medium text-[var(--text-primary)]">{log.description}</p>
-                <p className="text-[var(--text-secondary)]">
+                <p className="text-[11px] text-[var(--text-secondary)]">
                   {log.actorName} • {new Date(log.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
                 </p>
               </div>
