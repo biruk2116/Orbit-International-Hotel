@@ -9,6 +9,7 @@ import LoadingSpinner from '../../components/common/LoadingSpinner';
 import EmptyState from '../../components/common/EmptyState';
 import Modal from '../../components/common/Modal';
 import Pagination from '../../components/common/Pagination';
+import PageHeader from '../../components/common/PageHeader';
 
 export default function MyBookingsPage() {
   const { addToast } = useSocket();
@@ -72,30 +73,30 @@ export default function MyBookingsPage() {
   };
 
   return (
-    <div className="space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border-color)] pb-3.5">
-        <div>
-          <h2 className="type-dashboard-title text-[var(--text-primary)]">My Bookings &amp; Folios</h2>
-          <p className="text-[12px] text-[var(--text-secondary)]">Review upcoming stays, download PDF invoices, or cancel eligible bookings.</p>
-        </div>
-        <div className="flex items-center gap-2">
-          <select
-            value={statusFilter}
-            onChange={(e) => { setStatusFilter(e.target.value); setPage(1); }}
-            className="luxury-input h-8 w-40"
-          >
-            <option value="">All Statuses</option>
-            <option value="confirmed">Confirmed</option>
-            <option value="pending">Pending</option>
-            <option value="checked_in">Checked In</option>
-            <option value="checked_out">Checked Out</option>
-            <option value="cancelled">Cancelled</option>
-          </select>
-          <Link to="/rooms">
-            <Button size="sm" variant="gold">Reserve New Room</Button>
-          </Link>
-        </div>
-      </div>
+    <div className="space-y-3.5">
+      <PageHeader
+        eyebrow="Reservations & Folios"
+        title="My Bookings"
+        actions={
+          <>
+            <select
+              value={statusFilter}
+              onChange={(e) => { setStatusFilter(e.target.value); setPage(1); }}
+              className="luxury-input h-8 w-36"
+            >
+              <option value="">All Statuses</option>
+              <option value="confirmed">Confirmed</option>
+              <option value="pending">Pending</option>
+              <option value="checked_in">Checked In</option>
+              <option value="checked_out">Checked Out</option>
+              <option value="cancelled">Cancelled</option>
+            </select>
+            <Link to="/rooms">
+              <Button size="sm" variant="gold">Reserve Room</Button>
+            </Link>
+          </>
+        }
+      />
 
       {loading ? (
         <LoadingSpinner label="Loading your reservations..." />
@@ -104,40 +105,40 @@ export default function MyBookingsPage() {
           icon={CalendarCheck}
           title="No bookings found"
           description="You do not have any reservations matching this filter yet."
-          action={<Link to="/rooms"><Button variant="primary">Explore Available Suites</Button></Link>}
+          action={<Link to="/rooms"><Button variant="primary">Explore Suites</Button></Link>}
         />
       ) : (
-        <div className="space-y-4">
+        <div className="space-y-3">
           {bookings.map((b) => (
-            <div key={b._id} className="luxury-card flex flex-col justify-between gap-4 p-5 sm:flex-row sm:items-center">
-              <div className="flex items-start gap-4">
+            <div key={b._id} className="luxury-card flex flex-col justify-between gap-3.5 p-3.5 sm:flex-row sm:items-center">
+              <div className="flex items-start gap-3.5">
                 <img
                   src={b.categoryId?.images?.[0] || '/images/room-deluxe.jpg'}
                   alt=""
-                  className="hidden h-20 w-28 rounded-xl object-cover sm:block"
+                  className="hidden h-16 w-24 rounded-lg object-cover sm:block"
                 />
                 <div>
-                  <div className="flex flex-wrap items-center gap-2">
-                    <span className="text-xs font-bold tracking-wider text-gold-600 dark:text-gold-400">
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    <span className="text-[11px] font-semibold uppercase tracking-wider text-[var(--accent-primary)]">
                       {b.bookingRef}
                     </span>
                     <Badge status={b.status} />
                     <Badge status={b.paymentStatus} />
                   </div>
-                  <h3 className="mt-1 text-base font-bold text-navy-900 dark:text-ivory-100">
-                    Room {b.roomId?.roomNumber} — {b.categoryId?.name}
+                  <h3 className="mt-0.5 text-[14.5px] font-semibold text-[var(--text-primary)]">
+                    Room {b.roomId?.roomNumber} • {b.categoryId?.name}
                   </h3>
-                  <p className="mt-0.5 text-xs text-slate-500">
-                    Check-in: {new Date(b.checkIn).toLocaleDateString()} • Check-out: {new Date(b.checkOut).toLocaleDateString()} ({b.nights} nights)
+                  <p className="mt-0.5 text-[11.5px] text-[var(--text-secondary)]">
+                    {new Date(b.checkIn).toLocaleDateString()} → {new Date(b.checkOut).toLocaleDateString()} ({b.nights} nt)
                   </p>
                 </div>
               </div>
 
-              <div className="flex flex-wrap items-center gap-3 sm:flex-col sm:items-end">
-                <p className="text-lg font-bold text-navy-900 tabular-nums dark:text-ivory-100">
+              <div className="flex flex-wrap items-center gap-2.5 sm:flex-col sm:items-end">
+                <p className="text-[16px] font-semibold tabular-nums text-[var(--text-primary)]">
                   ${b.totalAmount?.toFixed(2)}
                 </p>
-                <div className="flex gap-2">
+                <div className="flex gap-1.5">
                   {b.status !== 'cancelled' && (
                     <Button
                       size="sm"
@@ -145,7 +146,7 @@ export default function MyBookingsPage() {
                       icon={FileDown}
                       onClick={() => handleDownloadInvoice(b._id, b.bookingRef)}
                     >
-                      Invoice PDF
+                      PDF
                     </Button>
                   )}
                   {['pending', 'confirmed'].includes(b.status) && (
@@ -169,12 +170,12 @@ export default function MyBookingsPage() {
       <Modal
         isOpen={Boolean(cancelTarget)}
         onClose={() => setCancelTarget(null)}
-        title={`Cancel Reservation ${cancelTarget?.bookingRef || ''}`}
+        title={`Cancel ${cancelTarget?.bookingRef || ''}`}
         maxWidth="max-w-md"
       >
-        <div className="space-y-4">
-          <p className="text-sm text-slate-600 dark:text-slate-300">
-            Are you sure you want to cancel your reservation for Room {cancelTarget?.roomId?.roomNumber}?
+        <div className="space-y-3.5">
+          <p className="text-[13px] text-[var(--text-secondary)]">
+            Cancel your reservation for Room {cancelTarget?.roomId?.roomNumber}?
           </p>
           <div>
             <label className="luxury-label">Reason (Optional)</label>
