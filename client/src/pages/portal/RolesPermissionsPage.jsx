@@ -4,6 +4,7 @@ import api from '../../services/api';
 import { useSocket } from '../../context/SocketContext';
 import Button from '../../components/common/Button';
 import LoadingSpinner from '../../components/common/LoadingSpinner';
+import { RoleDirectoryStrip } from '../../components/common/RoleBriefBanner';
 
 export default function RolesPermissionsPage() {
   const { addToast } = useSocket();
@@ -102,6 +103,8 @@ export default function RolesPermissionsPage() {
           </div>
         ))}
       </div>
+
+      <RoleDirectoryStrip />
     </div>
   );
 }
