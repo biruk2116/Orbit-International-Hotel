@@ -124,10 +124,10 @@ export default function ReportsAnalyticsPage() {
                     ))}
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-ivory-200 dark:divide-navy-800">
+                <tbody className="divide-y divide-[var(--border-color)]">
                   {report.rows.length === 0 ? (
                     <tr>
-                      <td colSpan={report.columns.length} className="px-4 py-8 text-center text-xs text-slate-500">
+                      <td colSpan={report.columns.length} className="px-4 py-6 text-center text-[12px] text-[var(--text-secondary)]">
                         No records found for this date range.
                       </td>
                     </tr>
