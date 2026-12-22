@@ -16,6 +16,63 @@ export const ROLE_LABELS = {
   [ROLES.RESTAURANT_STAFF]: 'Restaurant Staff',
 };
 
+export const ROLE_WORKFLOWS = {
+  [ROLES.SUPER_ADMIN]: {
+    title: 'Super Admin',
+    summary: 'System-wide telemetry, staff governance, RBAC permissions & financial exports.',
+    workflows: [
+      { label: 'Overview KPIs', to: '/portal' },
+      { label: 'Staff & RBAC', to: '/portal/roles' },
+      { label: 'Financial Reports', to: '/portal/reports' },
+    ],
+  },
+  [ROLES.HOTEL_MANAGER]: {
+    title: 'Hotel Manager',
+    summary: 'Occupancy control, revenue analytics, team supervision & guest reputation.',
+    workflows: [
+      { label: 'Revenue & Occupancy', to: '/portal' },
+      { label: 'Team & Logs', to: '/portal/staff' },
+      { label: 'Guest Reviews', to: '/portal/reviews' },
+    ],
+  },
+  [ROLES.RECEPTIONIST]: {
+    title: 'Receptionist',
+    summary: 'Front-desk check-in/out, walk-ins, room assignment & folio payments.',
+    workflows: [
+      { label: 'Front Desk', to: '/portal/reception' },
+      { label: 'Reservations', to: '/portal/reservations' },
+      { label: 'Billing & Folios', to: '/portal/billing' },
+    ],
+  },
+  [ROLES.HOUSEKEEPING]: {
+    title: 'Housekeeping Staff',
+    summary: 'Room turnover queue, inspection readiness & maintenance issue tickets.',
+    workflows: [
+      { label: 'Cleaning Queue', to: '/portal/housekeeping' },
+      { label: 'Room Status', to: '/portal/rooms' },
+      { label: 'Maintenance', to: '/portal/maintenance' },
+    ],
+  },
+  [ROLES.RESTAURANT_STAFF]: {
+    title: 'Restaurant Staff',
+    summary: 'Kitchen order prep, digital menu control & room-folio dining charges.',
+    workflows: [
+      { label: 'Kitchen Queue & Menu', to: '/portal/restaurant' },
+      { label: 'Room Charges', to: '/portal/billing' },
+      { label: 'Ops Overview', to: '/portal' },
+    ],
+  },
+  [ROLES.GUEST]: {
+    title: 'Guest Account',
+    summary: 'Manage stays, order 24h room service, request concierge & download PDF invoices.',
+    workflows: [
+      { label: 'My Bookings', to: '/guest/bookings' },
+      { label: 'Room Service', to: '/guest/dining' },
+      { label: 'Concierge Desk', to: '/guest/requests' },
+    ],
+  },
+};
+
 export const STAFF_ROLES = [
   ROLES.SUPER_ADMIN,
   ROLES.HOTEL_MANAGER,
