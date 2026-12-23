@@ -1,7 +1,7 @@
 export default function StatCard({ title, value, subtitle, icon: Icon, accent = 'navy' }) {
   const iconColors = {
     navy: 'bg-[var(--bg-secondary)] text-[var(--text-primary)]',
-    gold: 'bg-[var(--accent-primary)]/15 text-[var(--accent-primary)]',
+    gold: 'bg-[#B8965A]/15 text-[var(--accent-primary)] dark:bg-[#D4AF72]/15',
     emerald: 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400',
     amber: 'bg-amber-500/10 text-amber-600 dark:text-amber-400',
     rose: 'bg-rose-500/10 text-rose-600 dark:text-rose-400',
