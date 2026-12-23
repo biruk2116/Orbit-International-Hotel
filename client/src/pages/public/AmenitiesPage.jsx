@@ -43,42 +43,42 @@ const AMENITIES = [
 
 export default function AmenitiesPage() {
   return (
-    <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
+    <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
       <div className="max-w-2xl">
         <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[var(--accent-primary)]">
           Curated Experiences
         </p>
-        <h1 className="type-section-heading mt-2 text-[var(--text-primary)]">
+        <h1 className="type-section-heading mt-1.5 text-[var(--text-primary)]">
           Hotel Amenities &amp; Wellness
         </h1>
-        <p className="mt-3 text-sm leading-relaxed text-[var(--text-secondary)]">
+        <p className="mt-2.5 text-sm leading-relaxed text-[var(--text-secondary)]">
           Every facility at Orbit International Hotel is orchestrated around tranquility, effortless productivity, and restorative wellbeing.
         </p>
       </div>
 
-      <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+      <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
         {AMENITIES.map((a) => (
-          <div key={a.title} className="luxury-card p-6">
+          <div key={a.title} className="luxury-card p-5 transition hover:border-[var(--accent-primary)]/50">
             <div className="flex items-center justify-between">
-              <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-navy-900 text-gold-400 dark:bg-navy-800">
+              <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-[var(--border-color)] bg-[var(--bg-secondary)] text-[var(--accent-primary)]">
                 <a.icon className="h-5 w-5" />
               </div>
               <span className="rounded-full border border-[var(--border-color)] bg-[var(--bg-secondary)] px-3 py-1 text-[11px] font-semibold text-[var(--accent-primary)]">
                 {a.hours}
               </span>
             </div>
-            <h3 className="mt-4 text-lg font-bold text-navy-900 dark:text-ivory-100">{a.title}</h3>
-            <p className="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-300">{a.desc}</p>
+            <h3 className="mt-3.5 text-[16px] font-semibold text-[var(--text-primary)]">{a.title}</h3>
+            <p className="mt-1.5 text-sm leading-relaxed text-[var(--text-secondary)]">{a.desc}</p>
           </div>
         ))}
       </div>
 
-      <div className="mt-12 flex flex-col items-center justify-between gap-6 rounded-2xl bg-navy-900 p-8 text-white sm:flex-row">
+      <div className="mt-8 flex flex-col items-center justify-between gap-5 rounded-2xl border border-[#30343D] bg-[#141720] p-6 text-white sm:flex-row sm:p-7">
         <div className="flex items-start gap-4">
-          <ShieldCheck className="mt-1 h-8 w-8 shrink-0 text-gold-400" />
+          <ShieldCheck className="mt-0.5 h-7 w-7 shrink-0 text-[#D4AF72]" />
           <div>
-            <h3 className="text-xl font-bold">Need Spa Booking or Airport Chauffeur?</h3>
-            <p className="mt-1 text-sm text-slate-300">
+            <h3 className="text-lg font-semibold text-[#F5F5F5]">Need Spa Booking or Airport Chauffeur?</h3>
+            <p className="mt-1 text-sm text-[#A8AFBC]">
               Signed-in guests can submit instant concierge service requests directly from their Guest Suite dashboard.
             </p>
           </div>
