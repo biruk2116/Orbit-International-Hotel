@@ -66,7 +66,7 @@ export default function OverviewDashboardPage() {
     );
   }
 
-  const { metrics, revenueTrends, categoryPerformance, recentBookings, recentTransactions, staffActivity } = data;
+  const { metrics, metricDefinitions, revenueTrends, categoryPerformance, recentBookings, recentTransactions, staffActivity } = data;
 
   return (
     <div className="space-y-3.5">
@@ -119,14 +119,17 @@ export default function OverviewDashboardPage() {
         {[ROLES.SUPER_ADMIN, ROLES.HOTEL_MANAGER, ROLES.RECEPTIONIST].includes(user?.role) && (
           <Link to="/portal/reception"><Button size="sm" variant="primary">Front Desk</Button></Link>
         )}
+        {[ROLES.SUPER_ADMIN, ROLES.HOTEL_MANAGER, ROLES.RECEPTIONIST].includes(user?.role) && (
+          <Link to="/portal/shifts"><Button size="sm" variant="secondary">Shift Reconciliation</Button></Link>
+        )}
         {[ROLES.SUPER_ADMIN, ROLES.HOTEL_MANAGER, ROLES.HOUSEKEEPING].includes(user?.role) && (
           <Link to="/portal/housekeeping">
             <Button size="sm" variant="secondary">Housekeeping ({metrics.openHousekeeping})</Button>
           </Link>
         )}
-        {[ROLES.SUPER_ADMIN, ROLES.HOTEL_MANAGER, ROLES.RESTAURANT_STAFF].includes(user?.role) && (
-          <Link to="/portal/restaurant">
-            <Button size="sm" variant="secondary">Kitchen ({metrics.pendingOrders})</Button>
+        {[ROLES.SUPER_ADMIN, ROLES.HOTEL_MANAGER].includes(user?.role) && (
+          <Link to="/portal/policies">
+            <Button size="sm" variant="secondary">Approvals ({metrics.pendingExceptions || 0})</Button>
           </Link>
         )}
         {[ROLES.SUPER_ADMIN, ROLES.HOTEL_MANAGER].includes(user?.role) && (
@@ -134,51 +137,52 @@ export default function OverviewDashboardPage() {
         )}
       </div>
 
-      {/* Primary KPI Grid */}
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5">
+      {/* Primary KPI Grid — Live Hospitality Metrics */}
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-5">
         <StatCard
-          title="Total Rooms"
-          value={metrics.totalRooms}
-          subtitle={`${metrics.availableRooms} free`}
-          icon={BedDouble}
+          title="In-House Guests"
+          value={metrics.inHouseGuests ?? metrics.occupiedRooms}
+          subtitle={`${metrics.activeReservations} active stays`}
+          icon={DoorOpen}
           accent="navy"
         />
         <StatCard
-          title="Occupied"
-          value={metrics.occupiedRooms}
-          subtitle={`${metrics.reservedRooms} reserved`}
-          icon={DoorOpen}
-          accent="gold"
-        />
-        <StatCard
-          title="Occupancy"
+          title="Occupancy Rate"
           value={`${metrics.occupancyRate}%`}
-          subtitle={`${metrics.maintenanceRooms} maint.`}
+          subtitle={`${metrics.occupiedRooms}/${metrics.salableRooms ?? metrics.totalRooms} salable`}
           icon={TrendingUp}
           accent="emerald"
         />
         <StatCard
-          title="Revenue"
-          value={`$${metrics.totalRevenue.toLocaleString()}`}
-          subtitle={`Period $${metrics.periodRevenue.toLocaleString()}`}
-          icon={DollarSign}
-          accent="gold"
+          title="Vacant Ready"
+          value={metrics.vacantReadyRooms ?? metrics.availableRooms}
+          subtitle="Clean & inspected"
+          icon={CheckCircle2}
+          accent="emerald"
         />
         <StatCard
-          title="Reservations"
-          value={metrics.activeReservations}
-          subtitle={`${metrics.todaysCheckIns} in / ${metrics.todaysCheckOuts} out`}
-          icon={CalendarCheck}
-          accent="navy"
+          title="Awaiting Clean"
+          value={metrics.vacantDirtyRooms ?? 0}
+          subtitle={`${metrics.openHousekeeping} HK tasks`}
+          icon={BedDouble}
+          accent="amber"
+        />
+        <StatCard
+          title="Out of Service"
+          value={metrics.outOfServiceRooms ?? metrics.maintenanceRooms}
+          subtitle={`${metrics.openMaintenance} open tickets`}
+          icon={Wrench}
+          accent="rose"
         />
       </div>
 
-      {/* Secondary Operations Strip */}
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <StatCard title="Check-Ins" value={metrics.todaysCheckIns} subtitle="Today" icon={LogIn} accent="emerald" />
-        <StatCard title="Check-Outs" value={metrics.todaysCheckOuts} subtitle="Today" icon={LogOut} accent="amber" />
-        <StatCard title="Available" value={metrics.availableRooms} subtitle="Ready" icon={CheckCircle2} accent="emerald" />
-        <StatCard title="Maintenance" value={metrics.maintenanceRooms} subtitle={`${metrics.openMaintenance} tickets`} icon={Wrench} accent="rose" />
+      {/* Secondary Operations & Financial Strip */}
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-5">
+        <StatCard title="Arrivals Today" value={metrics.todaysCheckIns} subtitle="Expected arrivals" icon={LogIn} accent="emerald" />
+        <StatCard title="Departures Today" value={metrics.todaysCheckOuts} subtitle="Expected check-outs" icon={LogOut} accent="amber" />
+        <StatCard title="Open Tasks" value={(metrics.openHousekeeping || 0) + (metrics.openMaintenance || 0) + (metrics.openServiceRequests || 0)} subtitle={`${metrics.pendingOrders || 0} kitchen • ${metrics.openServiceRequests || 0} req`} icon={CalendarCheck} accent="navy" />
+        <StatCard title="Unpaid Balances" value={`$${(metrics.unpaidBalances || 0).toLocaleString()}`} subtitle={`${metrics.unpaidInvoiceCount || 0} open folios`} icon={DollarSign} accent="rose" />
+        <StatCard title="Period Revenue" value={`$${metrics.periodRevenue.toLocaleString()}`} subtitle={`Total $${metrics.totalRevenue.toLocaleString()}`} icon={DollarSign} accent="gold" />
       </div>
 
       {/* Compact Responsive Charts */}
@@ -326,6 +330,13 @@ export default function OverviewDashboardPage() {
           </div>
         </div>
       </div>
+
+      {/* Metric Definitions Note */}
+      {metricDefinitions && (
+        <div className="rounded-lg border border-[var(--border-color)] bg-[var(--bg-secondary)] px-3.5 py-2 text-[11px] text-[var(--text-secondary)]">
+          <strong className="text-[var(--text-primary)]">Metric Definitions:</strong> {metricDefinitions.occupancyRate} • {metricDefinitions.vacantReadyRooms}
+        </div>
+      )}
 
       {/* All 6 Hotel Roles & Workflow Directory */}
       <RoleDirectoryStrip />
