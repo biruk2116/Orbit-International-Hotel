@@ -34,6 +34,7 @@ export default function RoomsManagementPage() {
     cleaningStatus: 'ready_for_guest',
     viewType: 'City Skyline View',
     maintenanceNotes: '',
+    statusReason: '',
   });
   const [roomImages, setRoomImages] = useState([]);
   const [saving, setSaving] = useState(false);
@@ -86,6 +87,7 @@ export default function RoomsManagementPage() {
       cleaningStatus: 'ready_for_guest',
       viewType: 'City Skyline View',
       maintenanceNotes: '',
+      statusReason: '',
     });
     setRoomImages([]);
     setRoomModalOpen(true);
@@ -102,6 +104,7 @@ export default function RoomsManagementPage() {
       cleaningStatus: room.cleaningStatus,
       viewType: room.viewType || '',
       maintenanceNotes: room.maintenanceNotes || '',
+      statusReason: '',
     });
     setRoomImages([]);
     setRoomModalOpen(true);
@@ -212,7 +215,7 @@ export default function RoomsManagementPage() {
       ) : tab === 'rooms' ? (
         <>
           <div className="flex flex-wrap gap-1.5">
-            {['', 'available', 'occupied', 'reserved', 'maintenance'].map((s) => (
+            {['', 'available', 'occupied', 'reserved', 'maintenance', 'out_of_service'].map((s) => (
               <button
                 key={s}
                 onClick={() => setStatusFilter(s)}
@@ -338,6 +341,7 @@ export default function RoomsManagementPage() {
                 <option value="occupied">Occupied</option>
                 <option value="reserved">Reserved</option>
                 <option value="maintenance">Maintenance</option>
+                <option value="out_of_service">Out of Service</option>
               </select>
             </div>
             <div>
@@ -351,6 +355,17 @@ export default function RoomsManagementPage() {
               </select>
             </div>
           </div>
+          {editingRoom && (
+            <div>
+              <label className="luxury-label">Reason for Status Change (required when changing status)</label>
+              <input
+                value={roomForm.statusReason}
+                onChange={(e) => setRoomForm((f) => ({ ...f, statusReason: e.target.value }))}
+                placeholder="e.g. Verified ready by supervisor or Out of service for plumbing repair"
+                className="luxury-input"
+              />
+            </div>
+          )}
           <div>
             <label className="luxury-label">View Type</label>
             <input value={roomForm.viewType} onChange={(e) => setRoomForm((f) => ({ ...f, viewType: e.target.value }))} className="luxury-input" />
