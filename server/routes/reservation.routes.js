@@ -1,5 +1,6 @@
 const express = require('express');
 const {
+  previewReservationCost,
   createReservation,
   getReservations,
   getReservationById,
@@ -14,6 +15,7 @@ const { PERMISSIONS } = require('../config/roles');
 
 const router = express.Router();
 
+router.get('/preview', previewReservationCost);
 router.get('/', protect, getReservations);
 router.post('/', protect, validate(reservationSchema), createReservation);
 router.get('/:id', protect, getReservationById);

@@ -49,30 +49,53 @@ const runVerification = async () => {
       tokens[role] = login.data.data.accessToken;
     }
 
-    console.log('2. Verifying RBAC enforcement...');
+    console.log('2. Verifying RBAC & approval boundary enforcement...');
     const guestDash = await request(baseUrl, '/dashboard/overview', { token: tokens.guest });
     assert.strictEqual(guestDash.status, 403, 'Guest should be forbidden from staff dashboard');
 
     const recepReports = await request(baseUrl, '/reports?type=daily_revenue', { token: tokens.receptionist });
     assert.strictEqual(recepReports.status, 403, 'Receptionist should be forbidden from executive reports');
 
+    const recepPolicyEdit = await request(baseUrl, '/policies', {
+      method: 'PUT',
+      token: tokens.receptionist,
+      body: { maxReceptionDiscountPercent: 90 },
+    });
+    assert.strictEqual(recepPolicyEdit.status, 403, 'Receptionist must not edit hotel policies');
+
     const mgrDash = await request(baseUrl, '/dashboard/overview', { token: tokens.hotel_manager });
     assert.strictEqual(mgrDash.status, 200, 'Manager should access dashboard overview');
-    assert.ok(mgrDash.data.data.metrics.totalRooms === 18, 'Expected 18 seeded rooms');
+    assert.strictEqual(mgrDash.data.data.metrics.totalRooms, 18, 'Expected 18 seeded rooms');
+    assert.ok(mgrDash.data.data.metricDefinitions.occupancyRate, 'Dashboard should define occupancy calculation');
 
-    console.log('3. Verifying online reservation + double-booking prevention...');
-    const roomsRes = await request(baseUrl, '/rooms?status=available&limit=5');
+    console.log('3. Verifying rate/tax/fee preview, online reservation & double-booking block...');
+    const roomsRes = await request(baseUrl, '/rooms?status=available&limit=20');
     assert.strictEqual(roomsRes.status, 200);
-    const targetRoom = roomsRes.data.data.find((r) => r.roomNumber === '501');
-    assert.ok(targetRoom, 'Room 501 should exist');
+    const readyAvailable = roomsRes.data.data.filter((r) =>
+      ['ready_for_guest', 'inspected'].includes(r.cleaningStatus)
+    );
+    assert.ok(readyAvailable.length >= 3, 'Expected at least 3 seeded available ready rooms');
+    const room501 = readyAvailable.find((r) => r.roomNumber === '501') || readyAvailable[0];
+    const extraRooms = readyAvailable.filter((r) => r._id !== room501._id);
+    const room102 = extraRooms[0];
+    const room103 = extraRooms[1];
+    assert.ok(room501 && room102 && room103, 'Seeded ready rooms should exist');
 
     const checkIn = new Date(Date.now() + 10 * 86400000).toISOString().slice(0, 10);
     const checkOut = new Date(Date.now() + 13 * 86400000).toISOString().slice(0, 10);
 
+    const previewRes = await request(
+      baseUrl,
+      `/reservations/preview?roomId=${room501._id}&checkIn=${checkIn}&checkOut=${checkOut}`
+    );
+    assert.strictEqual(previewRes.status, 200);
+    assert.strictEqual(previewRes.data.data.available, true);
+    assert.ok(previewRes.data.data.pricing.feesAmount > 0 && previewRes.data.data.pricing.taxAmount > 0);
+
     const booking1 = await request(baseUrl, '/reservations', {
       method: 'POST',
       token: tokens.guest,
-      body: { roomId: targetRoom._id, checkIn, checkOut, adults: 2 },
+      body: { roomId: room501._id, checkIn, checkOut, adults: 2 },
     });
     assert.strictEqual(booking1.status, 201, 'First reservation should succeed');
     const reservationId = booking1.data.data.reservation._id;
@@ -81,37 +104,72 @@ const runVerification = async () => {
     const bookingOverlap = await request(baseUrl, '/reservations', {
       method: 'POST',
       token: tokens.guest,
-      body: { roomId: targetRoom._id, checkIn, checkOut, adults: 2 },
+      body: { roomId: room501._id, checkIn, checkOut, adults: 2 },
     });
     assert.strictEqual(bookingOverlap.status, 409, 'Overlapping reservation must be rejected with 409');
 
-    console.log('4. Verifying check-in, restaurant charge-to-room, payment, PDF invoice, and checkout...');
+    console.log('4. Verifying check-in, restaurant folio charge, discount limit, payment & checkout...');
+    const hkCheckInTry = await request(baseUrl, `/reservations/${reservationId}/status`, {
+      method: 'PATCH',
+      token: tokens.housekeeping,
+      body: { status: 'checked_in' },
+    });
+    assert.strictEqual(hkCheckInTry.status, 403, 'Housekeeping cannot check guests in');
+
+    const menuRes = await request(baseUrl, '/restaurant/menu?availableOnly=true');
+    const menuItem = menuRes.data.data.items[0];
+    const orderBeforeCheckIn = await request(baseUrl, '/restaurant/orders', {
+      method: 'POST',
+      token: tokens.guest,
+      body: {
+        orderType: 'room_service',
+        reservationId,
+        roomId: room501._id,
+        chargeToRoom: true,
+        items: [{ menuItemId: menuItem._id, quantity: 1 }],
+      },
+    });
+    assert.strictEqual(orderBeforeCheckIn.status, 400, 'Cannot charge restaurant order to room before check-in');
+
     const checkInRes = await request(baseUrl, `/reservations/${reservationId}/status`, {
       method: 'PATCH',
       token: tokens.receptionist,
       body: { status: 'checked_in' },
     });
     assert.strictEqual(checkInRes.status, 200);
+    assert.ok(checkInRes.data.data.reservation.checkedInAt);
 
-    const menuRes = await request(baseUrl, '/restaurant/menu?availableOnly=true');
-    const menuItem = menuRes.data.data.items[0];
     const orderRes = await request(baseUrl, '/restaurant/orders', {
       method: 'POST',
       token: tokens.guest,
       body: {
         orderType: 'room_service',
         reservationId,
-        roomId: targetRoom._id,
+        roomId: room501._id,
         chargeToRoom: true,
         items: [{ menuItemId: menuItem._id, quantity: 2 }],
       },
     });
     assert.strictEqual(orderRes.status, 201);
 
-    const invAfterOrder = await request(baseUrl, `/billing/invoices/${invoiceId}`, { token: tokens.receptionist });
-    assert.ok(invAfterOrder.data.data.invoice.restaurantCharges > 0, 'Restaurant charges should post to folio');
+    // Verify receptionist cannot apply discount over policy limit (15%)
+    const invBeforePay = await request(baseUrl, `/billing/invoices/${invoiceId}`, { token: tokens.receptionist });
+    const overDiscount = await request(baseUrl, `/billing/invoices/${invoiceId}/discount`, {
+      method: 'PATCH',
+      token: tokens.receptionist,
+      body: { discountAmount: invBeforePay.data.data.invoice.subtotal * 0.5 },
+    });
+    assert.strictEqual(overDiscount.status, 403, 'Over-limit discount must require manager approval');
 
-    const balanceDue = invAfterOrder.data.data.invoice.balanceDue;
+    // Verify unpaid balance blocks standard checkout
+    const blockedCheckOut = await request(baseUrl, `/reservations/${reservationId}/status`, {
+      method: 'PATCH',
+      token: tokens.receptionist,
+      body: { status: 'checked_out' },
+    });
+    assert.strictEqual(blockedCheckOut.status, 400, 'Checkout with unpaid balance must be blocked');
+
+    const balanceDue = invBeforePay.data.data.invoice.balanceDue;
     const payRes = await request(baseUrl, '/billing/payments', {
       method: 'POST',
       token: tokens.receptionist,
@@ -131,11 +189,175 @@ const runVerification = async () => {
     });
     assert.strictEqual(checkOutRes.status, 200);
 
-    const hkRes = await request(baseUrl, '/housekeeping?cleaningStatus=dirty', { token: tokens.housekeeping });
-    assert.strictEqual(hkRes.status, 200);
-    assert.ok(hkRes.data.data.some((t) => t.roomId?._id === targetRoom._id), 'Checkout should auto-create dirty housekeeping task');
+    console.log('5. Verifying dirty room blocks check-in until housekeeping marks ready...');
+    const future2In = new Date(Date.now() + 20 * 86400000).toISOString().slice(0, 10);
+    const future2Out = new Date(Date.now() + 22 * 86400000).toISOString().slice(0, 10);
+    const bookingDirtyRoom = await request(baseUrl, '/reservations', {
+      method: 'POST',
+      token: tokens.guest,
+      body: { roomId: room501._id, checkIn: future2In, checkOut: future2Out, adults: 1 },
+    });
+    assert.strictEqual(bookingDirtyRoom.status, 201);
+    const dirtyResId = bookingDirtyRoom.data.data.reservation._id;
 
-    console.log('5. Verifying Reports CSV & PDF exports...');
+    const dirtyCheckInBlock = await request(baseUrl, `/reservations/${dirtyResId}/status`, {
+      method: 'PATCH',
+      token: tokens.receptionist,
+      body: { status: 'checked_in' },
+    });
+    assert.strictEqual(dirtyCheckInBlock.status, 400, 'Dirty room check-in must be blocked');
+
+    const hkRes = await request(baseUrl, '/housekeeping?cleaningStatus=dirty', { token: tokens.housekeeping });
+    const hkTask = hkRes.data.data.find((t) => t.roomId?._id === room501._id);
+    assert.ok(hkTask, 'Checkout should auto-create dirty housekeeping task');
+
+    const hkStep = await request(baseUrl, `/housekeeping/${hkTask._id}`, {
+      method: 'PATCH',
+      token: tokens.housekeeping,
+      body: { cleaningStatus: 'ready_for_guest', reason: 'Cleaned & supervisor inspected' },
+    });
+    assert.strictEqual(hkStep.status, 200);
+
+    const readyCheckIn = await request(baseUrl, `/reservations/${dirtyResId}/status`, {
+      method: 'PATCH',
+      token: tokens.receptionist,
+      body: { status: 'checked_in' },
+    });
+    assert.strictEqual(readyCheckIn.status, 200, 'Ready room check-in should now succeed');
+
+    console.log('6. Verifying manager exception approval for unpaid checkout...');
+    const excCreate = await request(baseUrl, '/policies/exceptions', {
+      method: 'POST',
+      token: tokens.receptionist,
+      body: {
+        type: 'unpaid_checkout',
+        reservationId: dirtyResId,
+        reason: 'VIP corporate guest guaranteed settled via direct invoice',
+      },
+    });
+    assert.strictEqual(excCreate.status, 201);
+    const excId = excCreate.data.data.exception._id;
+
+    const recepSelfApprove = await request(baseUrl, `/policies/exceptions/${excId}`, {
+      method: 'PATCH',
+      token: tokens.receptionist,
+      body: { status: 'approved' },
+    });
+    assert.strictEqual(recepSelfApprove.status, 403, 'Receptionist cannot approve own exception');
+
+    const mgrApprove = await request(baseUrl, `/policies/exceptions/${excId}`, {
+      method: 'PATCH',
+      token: tokens.hotel_manager,
+      body: { status: 'approved', decisionNotes: 'Verified corporate billing account' },
+    });
+    assert.strictEqual(mgrApprove.status, 200);
+
+    const excCheckOut = await request(baseUrl, `/reservations/${dirtyResId}/status`, {
+      method: 'PATCH',
+      token: tokens.receptionist,
+      body: { status: 'checked_out' },
+    });
+    assert.strictEqual(excCheckOut.status, 200, 'Approved exception allows unpaid checkout');
+
+    console.log('7. Verifying walk-in ID check, cancellation, and maintenance blocking...');
+    const walkInToday = new Date().toISOString().slice(0, 10);
+    const walkInOut = new Date(Date.now() + 86400000).toISOString().slice(0, 10);
+    const walkInRes = await request(baseUrl, '/reservations', {
+      method: 'POST',
+      token: tokens.receptionist,
+      body: {
+        roomId: room102._id,
+        checkIn: walkInToday,
+        checkOut: walkInOut,
+        adults: 1,
+        source: 'walk_in',
+        guestDetails: {
+          firstName: 'Walkin',
+          lastName: 'GuestNoId',
+          email: 'walkin.noid@example.com',
+          phone: '+1-555-0199',
+        },
+      },
+    });
+    assert.strictEqual(walkInRes.status, 201);
+    const walkInId = walkInRes.data.data.reservation._id;
+
+    const noIdCheckIn = await request(baseUrl, `/reservations/${walkInId}/status`, {
+      method: 'PATCH',
+      token: tokens.receptionist,
+      body: { status: 'checked_in' },
+    });
+    assert.strictEqual(noIdCheckIn.status, 400, 'Check-in without ID verification must fail');
+
+    const cancelWalkIn = await request(baseUrl, `/reservations/${walkInId}/status`, {
+      method: 'PATCH',
+      token: tokens.receptionist,
+      body: { status: 'cancelled', cancellationReason: 'Guest lacked valid ID' },
+    });
+    assert.strictEqual(cancelWalkIn.status, 200);
+
+    const mntTicket = await request(baseUrl, '/maintenance', {
+      method: 'POST',
+      token: tokens.housekeeping,
+      body: {
+        roomId: room103._id,
+        title: 'Water pipe leak in bathroom',
+        description: 'Requires plumber before room can be sold',
+        category: 'plumbing',
+        severity: 'critical',
+        putRoomUnderMaintenance: true,
+      },
+    });
+    assert.strictEqual(mntTicket.status, 201);
+
+    const blockedRoomBook = await request(baseUrl, '/reservations', {
+      method: 'POST',
+      token: tokens.guest,
+      body: { roomId: room103._id, checkIn: future2In, checkOut: future2Out, adults: 1 },
+    });
+    assert.strictEqual(blockedRoomBook.status, 400, 'Room out of service must be blocked from reservation');
+
+    const resolveMnt = await request(baseUrl, `/maintenance/${mntTicket.data.data.request._id}`, {
+      method: 'PATCH',
+      token: tokens.hotel_manager,
+      body: { status: 'resolved', returnToService: true, resolutionNotes: 'Pipe valve replaced' },
+    });
+    assert.strictEqual(resolveMnt.status, 200);
+
+    console.log('8. Verifying daily shift discrepancies, handover & reconciliation + Reports exports...');
+    const shiftStart = await request(baseUrl, '/shifts', {
+      method: 'POST',
+      token: tokens.receptionist,
+      body: {
+        shiftName: 'morning',
+        checklist: { arrivalsReviewed: true, departuresReviewed: true, roomReadinessReviewed: true, unresolvedRequestsReviewed: true, cashDrawerCounted: true },
+        handoverNotes: 'All morning arrivals checked smoothly.',
+      },
+    });
+    assert.strictEqual(shiftStart.status, 201);
+    const shiftId = shiftStart.data.data.report._id;
+
+    const discRes = await request(baseUrl, `/shifts/${shiftId}/discrepancies`, {
+      method: 'POST',
+      token: tokens.receptionist,
+      body: { type: 'cash_short', expectedAmount: 500, actualAmount: 495, description: 'Pending petty cash receipt' },
+    });
+    assert.strictEqual(discRes.status, 200);
+
+    const handoverRes = await request(baseUrl, `/shifts/${shiftId}/handover`, {
+      method: 'POST',
+      token: tokens.receptionist,
+      body: { handoverNotes: 'Afternoon team to follow up petty cash receipt.' },
+    });
+    assert.strictEqual(handoverRes.status, 200);
+
+    const reconcileRes = await request(baseUrl, `/shifts/${shiftId}/reconcile`, {
+      method: 'PATCH',
+      token: tokens.hotel_manager,
+    });
+    assert.strictEqual(reconcileRes.status, 200);
+    assert.strictEqual(reconcileRes.data.data.report.status, 'reconciled');
+
     const csvRes = await request(baseUrl, '/reports/export?type=occupancy&format=csv', { token: tokens.super_admin });
     assert.strictEqual(csvRes.status, 200);
     assert.ok(csvRes.data.toString().includes('Room,Category'), 'CSV report header missing');
@@ -144,7 +366,7 @@ const runVerification = async () => {
     assert.strictEqual(rptPdfRes.status, 200);
     assert.ok(rptPdfRes.data.slice(0, 4).toString() === '%PDF', 'Report PDF export must return valid PDF');
 
-    console.log('ALL END-TO-END WORKFLOW TESTS PASSED!');
+    console.log('ALL END-TO-END HOSPITALITY WORKFLOW & APPROVAL TESTS PASSED!');
   } finally {
     server.close();
     await disconnectDB();

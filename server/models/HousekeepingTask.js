@@ -39,6 +39,17 @@ const housekeepingTaskSchema = new mongoose.Schema(
     completedAt: { type: Date },
     inspectedAt: { type: Date },
     notes: { type: String, default: '' },
+    history: {
+      type: [
+        {
+          status: String,
+          changedBy: { type: mongoose.Schema.Types.ObjectId, ref: 'User' },
+          reason: { type: String, default: '' },
+          changedAt: { type: Date, default: Date.now },
+        },
+      ],
+      default: [],
+    },
     damagedItemsReported: {
       type: [
         {

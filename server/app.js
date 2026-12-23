@@ -24,6 +24,8 @@ const reportRoutes = require('./routes/report.routes');
 const notificationRoutes = require('./routes/notification.routes');
 const reviewRoutes = require('./routes/review.routes');
 const contactRoutes = require('./routes/contact.routes');
+const policyRoutes = require('./routes/policy.routes');
+const shiftRoutes = require('./routes/shift.routes');
 
 const errorHandler = require('./middleware/errorHandler');
 
@@ -73,6 +75,8 @@ app.use('/api/reports', reportRoutes);
 app.use('/api/notifications', notificationRoutes);
 app.use('/api/reviews', reviewRoutes);
 app.use('/api/contact', contactRoutes);
+app.use('/api/policies', policyRoutes);
+app.use('/api/shifts', shiftRoutes);
 
 app.get('/api/health', (req, res) => {
   res.json({

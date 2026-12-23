@@ -17,6 +17,9 @@ const RestaurantOrder = require('../models/RestaurantOrder');
 const ServiceRequest = require('../models/ServiceRequest');
 const Review = require('../models/Review');
 const Notification = require('../models/Notification');
+const HotelPolicy = require('../models/HotelPolicy');
+const ExceptionApproval = require('../models/ExceptionApproval');
+const ShiftReport = require('../models/ShiftReport');
 const ActivityLog = require('../models/ActivityLog');
 
 const seedDatabase = async () => {
@@ -40,7 +43,12 @@ const seedDatabase = async () => {
     Review.deleteMany({}),
     Notification.deleteMany({}),
     ActivityLog.deleteMany({}),
+    HotelPolicy.deleteMany({}),
+    ExceptionApproval.deleteMany({}),
+    ShiftReport.deleteMany({}),
   ]);
+
+  await HotelPolicy.create({ key: 'default' });
 
   // 1. Roles
   const roleDescriptions = {

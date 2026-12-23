@@ -7,12 +7,20 @@ const { addChargeToReservationInvoice, generateUniqueNumber } = require('../serv
 const { createNotification } = require('../services/notification.service');
 const { logActivity } = require('../services/activity.service');
 
+const resolveDepartmentForType = (type) => {
+  if (['housekeeping', 'extra_amenities', 'laundry'].includes(type)) return 'housekeeping';
+  if (type === 'maintenance') return 'maintenance';
+  if (['airport_transfer', 'wake_up_call', 'concierge'].includes(type)) return 'concierge';
+  return 'front_desk';
+};
+
 const getServiceRequests = async (req, res, next) => {
   try {
-    const { status, type, page = 1, limit = 20 } = req.query;
+    const { status, type, department, page = 1, limit = 20 } = req.query;
     const filter = {};
     if (status) filter.status = status;
     if (type) filter.type = type;
+    if (department) filter.department = department;
 
     if (req.user.role === ROLES.GUEST) {
       const guest = await Guest.findOne({ userId: req.user._id });
@@ -26,8 +34,9 @@ const getServiceRequests = async (req, res, next) => {
     const requests = await ServiceRequest.find(filter)
       .populate('guestId', 'firstName lastName email phone')
       .populate('roomId', 'roomNumber')
-      .populate('reservationId', 'bookingRef')
+      .populate('reservationId', 'bookingRef status')
       .populate('assignedTo', 'name role')
+      .populate('assignedBy', 'name role')
       .sort({ createdAt: -1 })
       .skip((pageNum - 1) * perPage)
       .limit(perPage);
@@ -40,9 +49,9 @@ const getServiceRequests = async (req, res, next) => {
 
 const createServiceRequest = async (req, res, next) => {
   try {
-    const { reservationId, roomId, type, title, description, priority, chargeAmount } = req.body;
+    const { reservationId, roomId, type, department, title, description, priority, chargeAmount } = req.body;
     let guest = await Guest.findOne({ userId: req.user._id });
-    let reservation = reservationId ? await Reservation.findById(reservationId) : null;
+    const reservation = reservationId ? await Reservation.findById(reservationId) : null;
 
     if (!guest && reservation) {
       guest = await Guest.findById(reservation.guestId);
@@ -58,6 +67,8 @@ const createServiceRequest = async (req, res, next) => {
       });
     }
 
+    const routedDepartment = department || resolveDepartmentForType(type);
+
     const request = await ServiceRequest.create({
       requestNumber: generateUniqueNumber('SRV'),
       guestId: guest._id,
@@ -65,6 +76,8 @@ const createServiceRequest = async (req, res, next) => {
       reservationId: reservation?._id || null,
       roomId: roomId || reservation?.roomId || null,
       type,
+      department: routedDepartment,
+      status: 'new',
       title,
       description,
       priority,
@@ -73,10 +86,15 @@ const createServiceRequest = async (req, res, next) => {
 
     await request.populate('guestId roomId reservationId');
 
+    const targetRoles =
+      routedDepartment === 'housekeeping'
+        ? [ROLES.HOUSEKEEPING, ROLES.HOTEL_MANAGER]
+        : [ROLES.RECEPTIONIST, ROLES.HOTEL_MANAGER];
+
     await createNotification({
-      recipientRoles: [ROLES.RECEPTIONIST, ROLES.HOTEL_MANAGER, ROLES.HOUSEKEEPING],
+      recipientRoles: targetRoles,
       type: 'service_request',
-      title: `Guest Service Request: ${title}`,
+      title: `[${routedDepartment.replace('_', ' ').toUpperCase()}] ${title}`,
       message: `${guest.firstName} ${guest.lastName} requested ${type.replace('_', ' ')} (${priority} priority).`,
       link: '/portal/service-requests',
     });
@@ -87,10 +105,10 @@ const createServiceRequest = async (req, res, next) => {
       module: 'services',
       entityType: 'ServiceRequest',
       entityId: request._id,
-      description: `Submitted service request ${request.requestNumber}: ${title}`,
+      description: `Submitted service request ${request.requestNumber} -> ${routedDepartment}: ${title}`,
     });
 
-    ApiResponse.created(res, { request }, `Service request ${request.requestNumber} received.`);
+    ApiResponse.created(res, { request }, `Service request ${request.requestNumber} routed to ${routedDepartment.replace('_', ' ')}.`);
   } catch (error) {
     next(error);
   }
@@ -98,31 +116,45 @@ const createServiceRequest = async (req, res, next) => {
 
 const updateServiceRequest = async (req, res, next) => {
   try {
-    const { status, assignedTo, staffNotes, chargeAmount, postToFolio } = req.body;
+    const { status, assignedTo, department, staffNotes, cancelledReason, chargeAmount, postToFolio } = req.body;
     const request = await ServiceRequest.findById(req.params.id);
     if (!request) return ApiResponse.notFound(res, 'Service request not found.');
 
+    if (department) request.department = department;
+    if (assignedTo !== undefined) {
+      request.assignedTo = assignedTo || null;
+      request.assignedBy = req.user._id;
+      if (!status && assignedTo && ['new', 'open'].includes(request.status)) {
+        request.status = 'assigned';
+      }
+    }
     if (status) {
       request.status = status;
       if (status === 'completed') request.completedAt = new Date();
+      if (status === 'cancelled' && cancelledReason) request.cancelledReason = cancelledReason;
     }
-    if (assignedTo !== undefined) request.assignedTo = assignedTo || null;
     if (staffNotes !== undefined) request.staffNotes = staffNotes;
     if (chargeAmount !== undefined) request.chargeAmount = Number(chargeAmount);
 
     if (postToFolio && request.reservationId && request.chargeAmount > 0 && !request.billedToInvoice) {
+      const resDoc = await Reservation.findById(request.reservationId);
+      if (!resDoc || !['confirmed', 'checked_in'].includes(resDoc.status)) {
+        return ApiResponse.error(res, 'Service charges can only be posted to an active confirmed or checked-in reservation.');
+      }
       await addChargeToReservationInvoice(request.reservationId, {
         type: 'service',
-        description: `Concierge/Service: ${request.title} (${request.requestNumber})`,
+        sourceModule: 'service_request',
+        description: `Guest Service: ${request.title} (${request.requestNumber})`,
         quantity: 1,
         unitPrice: request.chargeAmount,
         referenceId: request._id,
+        addedBy: req.user._id,
       });
       request.billedToInvoice = true;
     }
 
     await request.save();
-    await request.populate('guestId roomId reservationId assignedTo');
+    await request.populate('guestId roomId reservationId assignedTo assignedBy');
 
     if (request.userId) {
       await createNotification({

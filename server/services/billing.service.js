@@ -1,8 +1,9 @@
 const Invoice = require('../models/Invoice');
 const Payment = require('../models/Payment');
 const Reservation = require('../models/Reservation');
+const { getHotelPolicy, calculateServiceFee } = require('./policy.service');
 
-const DEFAULT_TAX_RATE = 0.12; // 12% hospitality VAT/tax
+const DEFAULT_TAX_RATE = 0.12;
 
 const generateUniqueNumber = (prefix) => {
   const datePart = new Date().toISOString().slice(2, 10).replace(/-/g, '');
@@ -10,18 +11,17 @@ const generateUniqueNumber = (prefix) => {
   return `${prefix}-${datePart}-${rand}`;
 };
 
-/**
- * Ensures an invoice exists for a reservation and recalculates all charges, taxes, discounts, and balances.
- */
 const syncInvoiceForReservation = async (reservationId) => {
   const reservation = await Reservation.findById(reservationId).populate('roomId categoryId');
   if (!reservation) return null;
 
+  const policy = await getHotelPolicy();
   let invoice = await Invoice.findOne({ reservationId: reservation._id });
 
   const roomLabel = `Room ${reservation.roomId?.roomNumber || ''} (${reservation.categoryId?.name || 'Room'}) × ${reservation.nights} night(s)`;
   const roomLine = {
     type: 'room',
+    sourceModule: 'reservation',
     description: roomLabel,
     quantity: reservation.nights,
     unitPrice: reservation.ratePerNight,
@@ -29,12 +29,36 @@ const syncInvoiceForReservation = async (reservationId) => {
     referenceId: reservation._id,
   };
 
+  const feesAmount =
+    reservation.feesAmount !== undefined && reservation.feesAmount !== null
+      ? reservation.feesAmount
+      : calculateServiceFee(reservation.roomCharges, reservation.nights, policy);
+
+  const feeLine =
+    feesAmount > 0
+      ? {
+          type: 'fee',
+          sourceModule: 'reservation',
+          description:
+            policy.serviceFeeType === 'percentage'
+              ? `Hospitality Service Fee (${Math.round((policy.serviceFeeValue || 0) * 100)}%)`
+              : policy.serviceFeeType === 'flat_per_night'
+              ? `Resort & Service Fee (${reservation.nights} night(s))`
+              : 'Hospitality Service Fee',
+          quantity: 1,
+          unitPrice: feesAmount,
+          amount: feesAmount,
+          referenceId: reservation._id,
+        }
+      : null;
+
   if (!invoice) {
-    const subtotal = reservation.roomCharges;
+    const subtotal = Number((reservation.roomCharges + feesAmount).toFixed(2));
     const discountAmount = reservation.discountAmount || 0;
-    const taxableBase = Math.max(0, subtotal - discountAmount);
-    const taxAmount = Number((taxableBase * DEFAULT_TAX_RATE).toFixed(2));
-    const totalAmount = Number((taxableBase + taxAmount).toFixed(2));
+    const taxRate = policy.taxRate ?? DEFAULT_TAX_RATE;
+    const taxableRoomBase = Math.max(0, reservation.roomCharges - Math.min(reservation.roomCharges, discountAmount));
+    const taxAmount = Number((taxableRoomBase * taxRate).toFixed(2));
+    const totalAmount = Number((subtotal - discountAmount + taxAmount).toFixed(2));
 
     invoice = await Invoice.create({
       invoiceNumber: generateUniqueNumber('INV'),
@@ -43,21 +67,24 @@ const syncInvoiceForReservation = async (reservationId) => {
       roomCharges: reservation.roomCharges,
       restaurantCharges: 0,
       serviceCharges: 0,
+      feesAmount,
       subtotal,
       discountAmount,
-      taxRate: DEFAULT_TAX_RATE,
+      taxRate,
       taxAmount,
       totalAmount,
       paidAmount: 0,
       balanceDue: totalAmount,
       status: 'unpaid',
-      lineItems: [roomLine],
+      lineItems: feeLine ? [roomLine, feeLine] : [roomLine],
       dueDate: reservation.checkOut,
     });
   } else {
-    // Update room line item in case dates/room/rate changed
-    const nonRoomItems = invoice.lineItems.filter((item) => item.type !== 'room');
-    invoice.lineItems = [roomLine, ...nonRoomItems];
+    const otherItems = invoice.lineItems.filter((item) => !['room', 'fee'].includes(item.type));
+    invoice.lineItems = feeLine ? [roomLine, feeLine, ...otherItems] : [roomLine, ...otherItems];
+    if (invoice.taxRate === undefined || invoice.taxRate === null) {
+      invoice.taxRate = policy.taxRate ?? DEFAULT_TAX_RATE;
+    }
     await recalculateInvoiceTotals(invoice);
   }
 
@@ -74,56 +101,73 @@ const recalculateInvoiceTotals = async (invoice) => {
   const serviceCharges = invoice.lineItems
     .filter((i) => ['service', 'other'].includes(i.type))
     .reduce((sum, i) => sum + i.amount, 0);
+  const feesAmount = invoice.lineItems
+    .filter((i) => i.type === 'fee')
+    .reduce((sum, i) => sum + i.amount, 0);
 
-  const subtotal = Number((roomCharges + restaurantCharges + serviceCharges).toFixed(2));
+  const subtotal = Number((roomCharges + restaurantCharges + serviceCharges + feesAmount).toFixed(2));
   const discountAmount = Math.min(subtotal, invoice.discountAmount || 0);
-  const taxableBase = Math.max(0, subtotal - discountAmount);
+  const taxableBase = Math.max(0, roomCharges + restaurantCharges + serviceCharges - discountAmount);
   const taxAmount = Number((taxableBase * (invoice.taxRate ?? DEFAULT_TAX_RATE)).toFixed(2));
-  const totalAmount = Number((taxableBase + taxAmount).toFixed(2));
+  const totalAmount = Number((subtotal - discountAmount + taxAmount).toFixed(2));
 
   const payments = await Payment.find({ invoiceId: invoice._id, status: 'completed' });
-  const paidAmount = Number(payments.reduce((sum, p) => sum + p.amount, 0).toFixed(2));
-  const balanceDue = Number(Math.max(0, totalAmount - paidAmount).toFixed(2));
+  const collected = payments
+    .filter((p) => p.transactionType !== 'refund')
+    .reduce((sum, p) => sum + p.amount, 0);
+  const refunded = payments
+    .filter((p) => p.transactionType === 'refund')
+    .reduce((sum, p) => sum + p.amount, 0);
+  const netPaid = Number(Math.max(0, collected - refunded).toFixed(2));
+  const balanceDue = Number(Math.max(0, totalAmount - netPaid).toFixed(2));
 
   let status = 'unpaid';
-  if (paidAmount >= totalAmount && totalAmount > 0) status = 'paid';
-  else if (paidAmount > 0) status = 'partial';
+  if (refunded > 0 && refunded >= collected && collected > 0) status = 'refunded';
+  else if (netPaid >= totalAmount && totalAmount > 0) status = 'paid';
+  else if (netPaid > 0) status = 'partial';
 
-  invoice.roomCharges = roomCharges;
-  invoice.restaurantCharges = restaurantCharges;
-  invoice.serviceCharges = serviceCharges;
+  invoice.roomCharges = Number(roomCharges.toFixed(2));
+  invoice.restaurantCharges = Number(restaurantCharges.toFixed(2));
+  invoice.serviceCharges = Number(serviceCharges.toFixed(2));
+  invoice.feesAmount = Number(feesAmount.toFixed(2));
   invoice.subtotal = subtotal;
+  invoice.discountAmount = Number(discountAmount.toFixed(2));
   invoice.taxAmount = taxAmount;
   invoice.totalAmount = totalAmount;
-  invoice.paidAmount = paidAmount;
+  invoice.paidAmount = netPaid;
   invoice.balanceDue = balanceDue;
   invoice.status = status;
 
   await invoice.save();
 
-  // Sync reservation paymentStatus and totalAmount
   await Reservation.findByIdAndUpdate(invoice.reservationId, {
     paymentStatus: status,
+    feesAmount: invoice.feesAmount,
     totalAmount,
     taxAmount,
-    discountAmount,
+    discountAmount: invoice.discountAmount,
   });
 
   return invoice;
 };
 
-const addChargeToReservationInvoice = async (reservationId, { type, description, quantity = 1, unitPrice, referenceId = null }) => {
+const addChargeToReservationInvoice = async (
+  reservationId,
+  { type, sourceModule = 'manual_folio', description, quantity = 1, unitPrice, referenceId = null, addedBy = null }
+) => {
   const invoice = await syncInvoiceForReservation(reservationId);
   if (!invoice) return null;
 
   const amount = Number((quantity * unitPrice).toFixed(2));
   invoice.lineItems.push({
     type,
+    sourceModule,
     description,
     quantity,
     unitPrice,
     amount,
     referenceId,
+    addedBy,
   });
 
   return recalculateInvoiceTotals(invoice);

@@ -1,5 +1,5 @@
 const mongoose = require('mongoose');
-const { SERVICE_REQUEST_TYPES, SERVICE_REQUEST_STATUSES } = require('../utils/constants');
+const { SERVICE_REQUEST_TYPES, SERVICE_REQUEST_STATUSES, DEPARTMENTS } = require('../utils/constants');
 
 const serviceRequestSchema = new mongoose.Schema(
   {
@@ -56,12 +56,22 @@ const serviceRequestSchema = new mongoose.Schema(
     status: {
       type: String,
       enum: SERVICE_REQUEST_STATUSES,
-      default: 'open',
+      default: 'new',
+    },
+    department: {
+      type: String,
+      enum: DEPARTMENTS,
+      default: 'concierge',
     },
     assignedTo: {
       type: mongoose.Schema.Types.ObjectId,
       ref: 'User',
     },
+    assignedBy: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'User',
+    },
+    cancelledReason: { type: String, default: '' },
     staffNotes: { type: String, default: '' },
     completedAt: { type: Date },
   },

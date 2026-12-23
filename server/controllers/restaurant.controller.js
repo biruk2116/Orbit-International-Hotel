@@ -133,6 +133,13 @@ const createOrder = async (req, res, next) => {
     const totalAmount = Number((subtotal + taxAmount).toFixed(2));
 
     let resolvedReservation = reservationId ? await Reservation.findById(reservationId) : null;
+    if (chargeToRoom && resolvedReservation && resolvedReservation.status !== 'checked_in') {
+      return ApiResponse.error(
+        res,
+        `Room-folio billing is restricted to checked-in guests (reservation ${resolvedReservation.bookingRef} is ${resolvedReservation.status.replace(/_/g, ' ')}).`
+      );
+    }
+
     let guest = await Guest.findOne({ userId: req.user._id });
     if (!guest && resolvedReservation) {
       guest = await Guest.findById(resolvedReservation.guestId);
@@ -159,10 +166,12 @@ const createOrder = async (req, res, next) => {
     if (chargeToRoom && resolvedReservation) {
       await addChargeToReservationInvoice(resolvedReservation._id, {
         type: 'restaurant',
+        sourceModule: 'restaurant',
         description: `Restaurant Order ${order.orderNumber} (${resolvedItems.map((i) => `${i.quantity}x ${i.name}`).join(', ')})`,
         quantity: 1,
         unitPrice: subtotal,
         referenceId: order._id,
+        addedBy: req.user._id,
       });
       order.billedToInvoice = true;
       await order.save();
@@ -207,12 +216,21 @@ const updateOrderStatus = async (req, res, next) => {
     order.handledBy = req.user._id;
 
     if (postToRoomFolio && order.reservationId && !order.billedToInvoice) {
+      const resDoc = await Reservation.findById(order.reservationId);
+      if (!resDoc || resDoc.status !== 'checked_in') {
+        return ApiResponse.error(
+          res,
+          'Charges can only be posted to the guest room bill while the reservation is checked in.'
+        );
+      }
       await addChargeToReservationInvoice(order.reservationId, {
         type: 'restaurant',
+        sourceModule: 'restaurant',
         description: `Restaurant Order ${order.orderNumber}`,
         quantity: 1,
         unitPrice: order.subtotal,
         referenceId: order._id,
+        addedBy: req.user._id,
       });
       order.billedToInvoice = true;
       order.chargeToRoom = true;

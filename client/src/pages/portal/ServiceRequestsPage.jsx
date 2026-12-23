@@ -12,16 +12,20 @@ export default function ServiceRequestsPage() {
   const [requests, setRequests] = useState([]);
   const [loading, setLoading] = useState(true);
   const [statusFilter, setStatusFilter] = useState('');
+  const [departmentFilter, setDepartmentFilter] = useState('');
 
   const loadData = useCallback(async () => {
     setLoading(true);
     try {
-      const res = await api.get(`/service-requests?limit=40${statusFilter ? `&status=${statusFilter}` : ''}`);
+      const params = new URLSearchParams({ limit: 40 });
+      if (statusFilter) params.set('status', statusFilter);
+      if (departmentFilter) params.set('department', departmentFilter);
+      const res = await api.get(`/service-requests?${params.toString()}`);
       setRequests(res.data?.data || []);
     } finally {
       setLoading(false);
     }
-  }, [statusFilter]);
+  }, [statusFilter, departmentFilter]);
 
   useEffect(() => {
     loadData();
@@ -43,12 +47,23 @@ export default function ServiceRequestsPage() {
         eyebrow="Concierge Desk"
         title="Service Requests"
         actions={
-          <select value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)} className="luxury-input h-8 w-40">
-            <option value="">All Statuses</option>
-            <option value="open">Open</option>
-            <option value="in_progress">In Progress</option>
-            <option value="completed">Completed</option>
-          </select>
+          <div className="flex flex-wrap gap-2">
+            <select value={departmentFilter} onChange={(e) => setDepartmentFilter(e.target.value)} className="luxury-input h-8 w-36">
+              <option value="">All Depts</option>
+              <option value="concierge">Concierge</option>
+              <option value="housekeeping">Housekeeping</option>
+              <option value="maintenance">Maintenance</option>
+              <option value="front_desk">Front Desk</option>
+            </select>
+            <select value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)} className="luxury-input h-8 w-36">
+              <option value="">All Statuses</option>
+              <option value="new">New</option>
+              <option value="assigned">Assigned</option>
+              <option value="in_progress">In Progress</option>
+              <option value="completed">Completed</option>
+              <option value="cancelled">Cancelled</option>
+            </select>
+          </div>
         }
       />
 
@@ -61,7 +76,7 @@ export default function ServiceRequestsPage() {
               <div>
                 <div className="flex items-center justify-between gap-2">
                   <span className="text-[11px] font-semibold uppercase tracking-wider text-[var(--accent-primary)]">
-                    {r.requestNumber} • {r.type.replace('_', ' ')}
+                    {r.requestNumber} • {(r.department || r.type).replace('_', ' ')}
                   </span>
                   <div className="flex gap-1.5">
                     <Badge status={r.priority} />
@@ -78,21 +93,31 @@ export default function ServiceRequestsPage() {
                 <span className="text-[11.5px] font-medium text-[var(--text-primary)]">
                   {r.chargeAmount > 0 ? `Fee: $${r.chargeAmount} (${r.billedToInvoice ? 'Billed' : 'Unbilled'})` : 'Complimentary'}
                 </span>
-                <div className="flex gap-1.5">
-                  {r.status === 'open' && (
+                <div className="flex flex-wrap gap-1.5">
+                  {['new', 'open'].includes(r.status) && (
+                    <Button size="sm" variant="secondary" onClick={() => updateStatus(r._id, 'assigned')}>
+                      Assign
+                    </Button>
+                  )}
+                  {['new', 'open', 'assigned'].includes(r.status) && (
                     <Button size="sm" variant="secondary" icon={BellRing} onClick={() => updateStatus(r._id, 'in_progress')}>
                       Start
                     </Button>
                   )}
-                  {['open', 'in_progress'].includes(r.status) && (
-                    <Button
-                      size="sm"
-                      variant="primary"
-                      icon={CheckCircle2}
-                      onClick={() => updateStatus(r._id, 'completed', r.chargeAmount > 0 && !r.billedToInvoice)}
-                    >
-                      Complete {r.chargeAmount > 0 && !r.billedToInvoice ? '& Bill' : ''}
-                    </Button>
+                  {['new', 'open', 'assigned', 'in_progress'].includes(r.status) && (
+                    <>
+                      <Button
+                        size="sm"
+                        variant="primary"
+                        icon={CheckCircle2}
+                        onClick={() => updateStatus(r._id, 'completed', r.chargeAmount > 0 && !r.billedToInvoice)}
+                      >
+                        Complete {r.chargeAmount > 0 && !r.billedToInvoice ? '& Bill' : ''}
+                      </Button>
+                      <Button size="sm" variant="danger" onClick={() => updateStatus(r._id, 'cancelled')}>
+                        Cancel
+                      </Button>
+                    </>
                   )}
                 </div>
               </div>

@@ -39,6 +39,11 @@ const paymentSchema = new mongoose.Schema(
       default: '',
       trim: true,
     },
+    transactionType: {
+      type: String,
+      enum: ['payment', 'refund'],
+      default: 'payment',
+    },
     status: {
       type: String,
       enum: ['completed', 'pending', 'refunded', 'failed'],
@@ -47,6 +52,18 @@ const paymentSchema = new mongoose.Schema(
     notes: {
       type: String,
       default: '',
+    },
+    refundReason: {
+      type: String,
+      default: '',
+    },
+    parentPaymentId: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'Payment',
+    },
+    approvedBy: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'User',
     },
     recordedBy: {
       type: mongoose.Schema.Types.ObjectId,

@@ -42,18 +42,34 @@ const createTask = async (req, res, next) => {
     const room = await Room.findById(roomId);
     if (!room) return ApiResponse.notFound(res, 'Room not found.');
 
+    const initialStatus = cleaningStatus || room.cleaningStatus;
     const task = await HousekeepingTask.create({
       roomId,
       assignedTo: assignedTo || null,
       assignedBy: req.user._id,
       taskType,
       priority,
-      cleaningStatus: cleaningStatus || room.cleaningStatus,
+      cleaningStatus: initialStatus,
       scheduledFor,
       notes,
+      history: [
+        {
+          status: initialStatus,
+          changedBy: req.user._id,
+          reason: notes || `Task created (${taskType})`,
+        },
+      ],
     });
 
-    if (cleaningStatus) {
+    if (cleaningStatus && cleaningStatus !== room.cleaningStatus) {
+      room.statusHistory.push({
+        previousStatus: room.status,
+        newStatus: room.status,
+        previousCleaningStatus: room.cleaningStatus,
+        newCleaningStatus: cleaningStatus,
+        reason: `Housekeeping task queued (${taskType})`,
+        changedBy: req.user._id,
+      });
       room.cleaningStatus = cleaningStatus;
       await room.save();
     }
@@ -98,11 +114,39 @@ const createTask = async (req, res, next) => {
 
 const updateTaskStatus = async (req, res, next) => {
   try {
-    const { cleaningStatus, assignedTo, notes, damagedItem } = req.body;
+    const { cleaningStatus, assignedTo, notes, reason, damagedItem } = req.body;
     const task = await HousekeepingTask.findById(req.params.id).populate('roomId');
     if (!task) return ApiResponse.notFound(res, 'Housekeeping task not found.');
 
+    const room = await Room.findById(task.roomId._id);
+
     if (cleaningStatus) {
+      if (
+        ['inspected', 'ready_for_guest'].includes(cleaningStatus) &&
+        room &&
+        ['maintenance', 'out_of_service'].includes(room.status)
+      ) {
+        return ApiResponse.error(
+          res,
+          `Room ${room.roomNumber} is currently ${room.status.replace(/_/g, ' ')}. Resolve maintenance and return it to service before marking ready for guests.`
+        );
+      }
+
+      if (cleaningStatus === 'ready_for_guest') {
+        const openCritical = await MaintenanceRequest.countDocuments({
+          roomId: task.roomId._id,
+          status: { $in: ['open', 'assigned', 'in_progress'] },
+          severity: 'critical',
+        });
+        if (openCritical > 0) {
+          return ApiResponse.error(
+            res,
+            `Room ${task.roomId.roomNumber} has an open critical maintenance ticket and cannot be marked ready.`
+          );
+        }
+      }
+
+      const prevCleaning = task.cleaningStatus;
       task.cleaningStatus = cleaningStatus;
       if (cleaningStatus === 'cleaning_in_progress' && !task.startedAt) {
         task.startedAt = new Date();
@@ -110,15 +154,30 @@ const updateTaskStatus = async (req, res, next) => {
       if (['clean', 'inspected', 'ready_for_guest'].includes(cleaningStatus)) {
         task.completedAt = task.completedAt || new Date();
       }
-      if (cleaningStatus === 'inspected') {
+      if (['inspected', 'ready_for_guest'].includes(cleaningStatus)) {
         task.inspectedAt = new Date();
       }
 
-      await Room.findByIdAndUpdate(task.roomId._id, {
-        cleaningStatus,
-        ...(cleaningStatus === 'ready_for_guest' ? { lastCleanedAt: new Date() } : {}),
-        ...(cleaningStatus === 'inspected' ? { lastInspectedBy: req.user._id } : {}),
+      task.history.push({
+        status: cleaningStatus,
+        changedBy: req.user._id,
+        reason: reason || `Moved from ${prevCleaning} to ${cleaningStatus}`,
       });
+
+      if (room) {
+        room.statusHistory.push({
+          previousStatus: room.status,
+          newStatus: room.status,
+          previousCleaningStatus: room.cleaningStatus,
+          newCleaningStatus: cleaningStatus,
+          reason: reason || `Housekeeping step: ${cleaningStatus.replace(/_/g, ' ')}`,
+          changedBy: req.user._id,
+        });
+        room.cleaningStatus = cleaningStatus;
+        if (cleaningStatus === 'ready_for_guest') room.lastCleanedAt = new Date();
+        if (['inspected', 'ready_for_guest'].includes(cleaningStatus)) room.lastInspectedBy = req.user._id;
+        await room.save();
+      }
     }
 
     if (assignedTo !== undefined) task.assignedTo = assignedTo || null;
@@ -131,7 +190,6 @@ const updateTaskStatus = async (req, res, next) => {
         estimatedCost: Number(damagedItem.estimatedCost) || 0,
       });
 
-      // Auto-create a maintenance request for damaged item
       await MaintenanceRequest.create({
         ticketNumber: generateUniqueNumber('MNT'),
         roomId: task.roomId._id,
@@ -167,7 +225,7 @@ const updateTaskStatus = async (req, res, next) => {
       description: `Room ${task.roomId?.roomNumber} cleaning status set to ${task.cleaningStatus}`,
     });
 
-    ApiResponse.success(res, { task }, 'Housekeeping task updated.');
+    ApiResponse.success(res, { task }, `Room ${task.roomId?.roomNumber} marked as ${task.cleaningStatus.replace(/_/g, ' ')}.`);
   } catch (error) {
     next(error);
   }

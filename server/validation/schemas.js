@@ -4,6 +4,7 @@ const {
   CLEANING_STATUSES,
   RESERVATION_STATUSES,
   PAYMENT_METHODS,
+  PAYMENT_ARRANGEMENTS,
   ORDER_STATUSES,
   SERVICE_REQUEST_TYPES,
   SERVICE_REQUEST_STATUSES,
@@ -65,6 +66,7 @@ const reservationSchema = Joi.object({
   adults: Joi.number().integer().min(1).max(12).default(1),
   children: Joi.number().integer().min(0).max(10).default(0),
   discountAmount: Joi.number().min(0).default(0),
+  paymentArrangement: Joi.string().valid(...PAYMENT_ARRANGEMENTS).default('pay_at_checkin'),
   source: Joi.string().valid('online', 'walk_in', 'phone', 'corporate').default('online'),
   specialRequests: Joi.string().max(500).allow(''),
   guestDetails: Joi.object({
@@ -85,6 +87,8 @@ const reservationUpdateSchema = Joi.object({
   adults: Joi.number().integer().min(1).max(12).optional(),
   children: Joi.number().integer().min(0).max(10).optional(),
   discountAmount: Joi.number().min(0).optional(),
+  paymentArrangement: Joi.string().valid(...PAYMENT_ARRANGEMENTS).optional(),
+  modificationReason: Joi.string().max(300).allow('').optional(),
   specialRequests: Joi.string().max(500).allow('').optional(),
   status: Joi.string().valid(...RESERVATION_STATUSES).optional(),
 });

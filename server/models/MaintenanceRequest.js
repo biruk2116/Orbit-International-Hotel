@@ -47,8 +47,11 @@ const maintenanceRequestSchema = new mongoose.Schema(
       ref: 'User',
     },
     estimatedCost: { type: Number, default: 0 },
+    putRoomOutOfService: { type: Boolean, default: false },
     resolutionNotes: { type: String, default: '' },
     resolvedAt: { type: Date },
+    returnedToServiceAt: { type: Date },
+    returnedToServiceBy: { type: mongoose.Schema.Types.ObjectId, ref: 'User' },
   },
   { timestamps: true }
 );

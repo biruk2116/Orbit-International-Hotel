@@ -47,6 +47,9 @@ const PERMISSIONS = {
   REVIEWS_MODERATE: 'reviews:moderate',
   ROLES_MANAGE: 'roles:manage',
   ACTIVITY_LOGS_VIEW: 'activity_logs:view',
+  POLICY_MANAGE: 'policy:manage',
+  EXCEPTIONS_APPROVE: 'exceptions:approve',
+  SHIFT_MANAGE: 'shifts:manage',
 };
 
 const ALL_PERMISSIONS = Object.values(PERMISSIONS);
@@ -70,6 +73,7 @@ const ROLE_PERMISSIONS = {
     PERMISSIONS.BILLING_VIEW,
     PERMISSIONS.BILLING_MANAGE,
     PERMISSIONS.PAYMENTS_RECORD,
+    PERMISSIONS.SHIFT_MANAGE,
   ],
   [ROLES.HOUSEKEEPING]: [
     PERMISSIONS.DASHBOARD_VIEW,

@@ -53,7 +53,7 @@ const getRooms = async (req, res, next) => {
           checkOut: { $gt: start },
         }).distinct('roomId');
         filter._id = { $nin: overlapping };
-        filter.status = { $ne: 'maintenance' };
+        filter.status = { $nin: ['maintenance', 'out_of_service'] };
       }
     }
 
@@ -89,7 +89,10 @@ const getRooms = async (req, res, next) => {
 
 const getRoomById = async (req, res, next) => {
   try {
-    const room = await Room.findById(req.params.id).populate('categoryId').lean();
+    const room = await Room.findById(req.params.id)
+      .populate('categoryId')
+      .populate('statusHistory.changedBy', 'name role')
+      .lean();
     if (!room) return ApiResponse.notFound(res, 'Room not found.');
 
     const upcomingReservations = await Reservation.find({
@@ -146,16 +149,62 @@ const createRoom = async (req, res, next) => {
 
 const updateRoom = async (req, res, next) => {
   try {
+    const existing = await Room.findById(req.params.id);
+    if (!existing) return ApiResponse.notFound(res, 'Room not found.');
+
     const updates = { ...req.body };
     if (updates.priceOverride === '') updates.priceOverride = null;
 
+    const statusChanged = updates.status && updates.status !== existing.status;
+    const cleaningChanged = updates.cleaningStatus && updates.cleaningStatus !== existing.cleaningStatus;
+
+    if (statusChanged || cleaningChanged) {
+      const reason = (req.body.statusReason || '').trim();
+      if (!reason) {
+        return ApiResponse.error(
+          res,
+          'A reason is required when manually changing room occupancy or housekeeping status.'
+        );
+      }
+
+      if (statusChanged && updates.status === 'available') {
+        const activeRes = await Reservation.findOne({ roomId: existing._id, status: 'checked_in' });
+        if (activeRes) {
+          return ApiResponse.error(
+            res,
+            `Room ${existing.roomNumber} has checked-in reservation ${activeRes.bookingRef}. Check out the guest before marking it available.`
+          );
+        }
+      }
+
+      existing.statusHistory.push({
+        previousStatus: existing.status,
+        newStatus: updates.status || existing.status,
+        previousCleaningStatus: existing.cleaningStatus,
+        newCleaningStatus: updates.cleaningStatus || existing.cleaningStatus,
+        reason,
+        changedBy: req.user._id,
+      });
+      updates.statusHistory = existing.statusHistory;
+
+      if (['maintenance', 'out_of_service'].includes(updates.status)) {
+        updates.outOfServiceReason = reason;
+        updates.maintenanceNotes = reason;
+      } else if (updates.status === 'available') {
+        updates.outOfServiceReason = '';
+      }
+    }
+
     if (req.files?.length) {
       const uploadedUrls = await resolveMultipleImages(req.files, 'rooms');
-      const existing = await Room.findById(req.params.id);
       updates.images = [...(existing?.images || []), ...uploadedUrls];
     }
 
-    const room = await Room.findByIdAndUpdate(req.params.id, updates, { new: true }).populate('categoryId');
+    delete updates.statusReason;
+
+    const room = await Room.findByIdAndUpdate(req.params.id, updates, { new: true })
+      .populate('categoryId')
+      .populate('statusHistory.changedBy', 'name role');
     if (!room) return ApiResponse.notFound(res, 'Room not found.');
 
     await logActivity({
@@ -164,7 +213,7 @@ const updateRoom = async (req, res, next) => {
       module: 'rooms',
       entityType: 'Room',
       entityId: room._id,
-      description: `Updated Room ${room.roomNumber} (status: ${room.status}, cleaning: ${room.cleaningStatus})`,
+      description: `Updated Room ${room.roomNumber} (status: ${room.status}, cleaning: ${room.cleaningStatus})${req.body.statusReason ? ` — ${req.body.statusReason}` : ''}`,
     });
 
     ApiResponse.success(res, { room }, `Room ${room.roomNumber} updated.`);

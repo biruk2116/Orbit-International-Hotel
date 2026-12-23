@@ -18,6 +18,7 @@ export default function RoomDetailPage() {
 
   const [room, setRoom] = useState(null);
   const [upcoming, setUpcoming] = useState([]);
+  const [livePreview, setLivePreview] = useState(null);
   const [activeImage, setActiveImage] = useState(0);
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
@@ -47,16 +48,37 @@ export default function RoomDetailPage() {
       .finally(() => setLoading(false));
   }, [id]);
 
+  useEffect(() => {
+    if (!id || !form.checkIn || !form.checkOut) return;
+    api
+      .get(`/reservations/preview?roomId=${id}&checkIn=${form.checkIn}&checkOut=${form.checkOut}`)
+      .then((res) => setLivePreview(res.data?.data || null))
+      .catch(() => setLivePreview(null));
+  }, [id, form.checkIn, form.checkOut]);
+
   const pricing = useMemo(() => {
-    if (!room) return { nights: 1, roomCharges: 0, tax: 0, total: 0 };
+    if (livePreview?.pricing) {
+      const p = livePreview.pricing;
+      return {
+        nights: p.nights,
+        roomCharges: p.roomCharges,
+        fees: p.feesAmount || 0,
+        tax: p.taxAmount || 0,
+        taxRate: p.taxRate ?? 0.12,
+        total: p.totalAmount,
+        validDates: new Date(form.checkOut) > new Date(form.checkIn),
+      };
+    }
+    if (!room) return { nights: 1, roomCharges: 0, fees: 0, tax: 0, taxRate: 0.12, total: 0 };
     const start = new Date(form.checkIn);
     const end = new Date(form.checkOut);
     const nights = Math.max(1, Math.ceil((end - start) / (1000 * 60 * 60 * 24)) || 1);
     const roomCharges = nights * room.effectivePrice;
+    const fees = Number((roomCharges * 0.05).toFixed(2));
     const tax = Number((roomCharges * 0.12).toFixed(2));
-    const total = Number((roomCharges + tax).toFixed(2));
-    return { nights, roomCharges, tax, total, validDates: end > start };
-  }, [room, form.checkIn, form.checkOut]);
+    const total = Number((roomCharges + fees + tax).toFixed(2));
+    return { nights, roomCharges, fees, tax, taxRate: 0.12, total, validDates: end > start };
+  }, [room, livePreview, form.checkIn, form.checkOut]);
 
   const hasConflict = useMemo(() => {
     if (!form.checkIn || !form.checkOut) return false;
@@ -273,9 +295,9 @@ export default function RoomDetailPage() {
                 </div>
               )}
 
-              {room.status === 'maintenance' && (
+              {['maintenance', 'out_of_service'].includes(room.status) && (
                 <div className="rounded-lg border border-amber-300 bg-amber-50 p-3 text-xs font-medium text-amber-700">
-                  This room is currently undergoing maintenance and cannot be booked.
+                  This room is currently out of service and cannot be booked.
                 </div>
               )}
 
@@ -285,11 +307,15 @@ export default function RoomDetailPage() {
                   <span className="tabular-nums">${pricing.roomCharges.toFixed(2)}</span>
                 </div>
                 <div className="flex justify-between text-slate-600 dark:text-slate-300">
-                  <span>Hospitality Tax (12%)</span>
+                  <span>Hospitality Service Fees</span>
+                  <span className="tabular-nums">${pricing.fees.toFixed(2)}</span>
+                </div>
+                <div className="flex justify-between text-slate-600 dark:text-slate-300">
+                  <span>Taxes ({Math.round((pricing.taxRate ?? 0.12) * 100)}%)</span>
                   <span className="tabular-nums">${pricing.tax.toFixed(2)}</span>
                 </div>
                 <div className="flex justify-between border-t border-[var(--border-color)] pt-2 font-bold text-[var(--text-primary)]">
-                  <span>Estimated Total</span>
+                  <span>Total Before Confirmation</span>
                   <span className="tabular-nums">${pricing.total.toFixed(2)}</span>
                 </div>
               </div>
@@ -299,7 +325,7 @@ export default function RoomDetailPage() {
                 variant="gold"
                 size="lg"
                 loading={submitting}
-                disabled={hasConflict || room.status === 'maintenance' || !pricing.validDates}
+                disabled={hasConflict || ['maintenance', 'out_of_service'].includes(room.status) || !pricing.validDates}
                 className="w-full"
               >
                 {isAuthenticated ? 'Confirm Reservation' : 'Sign In to Reserve'}

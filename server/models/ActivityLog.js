@@ -25,6 +25,8 @@ const activityLogSchema = new mongoose.Schema(
         'services',
         'reviews',
         'reports',
+        'policies',
+        'shifts',
       ],
       required: true,
     },

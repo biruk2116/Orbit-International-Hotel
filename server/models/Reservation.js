@@ -1,5 +1,5 @@
 const mongoose = require('mongoose');
-const { RESERVATION_STATUSES, PAYMENT_STATUSES } = require('../utils/constants');
+const { RESERVATION_STATUSES, PAYMENT_STATUSES, PAYMENT_ARRANGEMENTS } = require('../utils/constants');
 
 const historyEntrySchema = new mongoose.Schema(
   {
@@ -72,6 +72,11 @@ const reservationSchema = new mongoose.Schema(
       required: true,
       min: 0,
     },
+    feesAmount: {
+      type: Number,
+      default: 0,
+      min: 0,
+    },
     taxAmount: {
       type: Number,
       default: 0,
@@ -95,6 +100,19 @@ const reservationSchema = new mongoose.Schema(
       enum: PAYMENT_STATUSES,
       default: 'unpaid',
     },
+    paymentArrangement: {
+      type: String,
+      enum: PAYMENT_ARRANGEMENTS,
+      default: 'pay_at_checkin',
+    },
+    idVerification: {
+      verified: { type: Boolean, default: false },
+      idType: { type: String, default: 'passport' },
+      idNumber: { type: String, default: '' },
+      verifiedBy: { type: mongoose.Schema.Types.ObjectId, ref: 'User' },
+      verifiedAt: { type: Date },
+      notes: { type: String, default: '' },
+    },
     source: {
       type: String,
       enum: ['online', 'walk_in', 'phone', 'corporate'],
@@ -108,6 +126,9 @@ const reservationSchema = new mongoose.Schema(
     checkedOutAt: { type: Date },
     cancelledAt: { type: Date },
     cancellationReason: { type: String, default: '' },
+    modificationReason: { type: String, default: '' },
+    lastModifiedBy: { type: mongoose.Schema.Types.ObjectId, ref: 'User' },
+    approvedExceptionId: { type: mongoose.Schema.Types.ObjectId, ref: 'ExceptionApproval' },
     createdBy: { type: mongoose.Schema.Types.ObjectId, ref: 'User' },
     history: {
       type: [historyEntrySchema],

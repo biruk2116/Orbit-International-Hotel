@@ -64,6 +64,24 @@ const roomSchema = new mongoose.Schema(
       type: String,
       default: '',
     },
+    outOfServiceReason: {
+      type: String,
+      default: '',
+    },
+    statusHistory: {
+      type: [
+        {
+          previousStatus: String,
+          newStatus: String,
+          previousCleaningStatus: String,
+          newCleaningStatus: String,
+          reason: { type: String, default: '' },
+          changedBy: { type: mongoose.Schema.Types.ObjectId, ref: 'User' },
+          changedAt: { type: Date, default: Date.now },
+        },
+      ],
+      default: [],
+    },
   },
   { timestamps: true }
 );

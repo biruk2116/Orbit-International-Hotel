@@ -6,6 +6,7 @@ const HousekeepingTask = require('../models/HousekeepingTask');
 const MaintenanceRequest = require('../models/MaintenanceRequest');
 const RestaurantOrder = require('../models/RestaurantOrder');
 const ServiceRequest = require('../models/ServiceRequest');
+const ExceptionApproval = require('../models/ExceptionApproval');
 const ActivityLog = require('../models/ActivityLog');
 const ApiResponse = require('../utils/ApiResponse');
 
@@ -20,13 +21,15 @@ const getDashboardOverview = async (req, res, next) => {
     const rangeEnd = endDate ? new Date(endDate) : endOfToday;
 
     const [
-      roomStats,
-      cleaningStats,
+      allRooms,
       activeReservations,
+      inHouseGuests,
       todaysCheckIns,
       todaysCheckOuts,
       revenueAgg,
       periodRevenueAgg,
+      unpaidAgg,
+      pendingExceptions,
       recentBookings,
       recentTransactions,
       staffActivity,
@@ -37,9 +40,9 @@ const getDashboardOverview = async (req, res, next) => {
       monthlyTrendsRaw,
       categoryPerformance,
     ] = await Promise.all([
-      Room.aggregate([{ $group: { _id: '$status', count: { $sum: 1 } } }]),
-      Room.aggregate([{ $group: { _id: '$cleaningStatus', count: { $sum: 1 } } }]),
+      Room.find().select('status cleaningStatus').lean(),
       Reservation.countDocuments({ status: { $in: ['pending', 'confirmed', 'checked_in'] } }),
+      Reservation.countDocuments({ status: 'checked_in' }),
       Reservation.countDocuments({
         status: { $in: ['pending', 'confirmed', 'checked_in'] },
         checkIn: { $gte: startOfToday, $lte: endOfToday },
@@ -49,13 +52,18 @@ const getDashboardOverview = async (req, res, next) => {
         checkOut: { $gte: startOfToday, $lte: endOfToday },
       }),
       Payment.aggregate([
-        { $match: { status: 'completed' } },
+        { $match: { status: 'completed', transactionType: { $ne: 'refund' } } },
         { $group: { _id: null, total: { $sum: '$amount' } } },
       ]),
       Payment.aggregate([
-        { $match: { status: 'completed', paidAt: { $gte: rangeStart, $lte: rangeEnd } } },
+        { $match: { status: 'completed', transactionType: { $ne: 'refund' }, paidAt: { $gte: rangeStart, $lte: rangeEnd } } },
         { $group: { _id: null, total: { $sum: '$amount' } } },
       ]),
+      Invoice.aggregate([
+        { $match: { balanceDue: { $gt: 0 } } },
+        { $group: { _id: null, total: { $sum: '$balanceDue' }, count: { $sum: 1 } } },
+      ]),
+      ExceptionApproval.countDocuments({ status: 'pending' }),
       Reservation.find()
         .populate('guestId', 'firstName lastName email')
         .populate('roomId', 'roomNumber')
@@ -68,10 +76,10 @@ const getDashboardOverview = async (req, res, next) => {
         .sort({ paidAt: -1 })
         .limit(6),
       ActivityLog.find().sort({ createdAt: -1 }).limit(8),
-      HousekeepingTask.countDocuments({ cleaningStatus: { $in: ['dirty', 'cleaning_in_progress'] } }),
-      MaintenanceRequest.countDocuments({ status: { $in: ['open', 'in_progress'] } }),
+      HousekeepingTask.countDocuments({ cleaningStatus: { $in: ['dirty', 'cleaning_in_progress', 'clean'] } }),
+      MaintenanceRequest.countDocuments({ status: { $in: ['open', 'assigned', 'in_progress'] } }),
       RestaurantOrder.countDocuments({ status: { $in: ['pending', 'preparing', 'ready'] } }),
-      ServiceRequest.countDocuments({ status: { $in: ['open', 'in_progress'] } }),
+      ServiceRequest.countDocuments({ status: { $in: ['new', 'open', 'assigned', 'in_progress'] } }),
       Reservation.aggregate([
         {
           $match: {
@@ -111,17 +119,37 @@ const getDashboardOverview = async (req, res, next) => {
       ]),
     ]);
 
-    const roomMap = roomStats.reduce(
-      (acc, r) => {
-        acc[r._id] = r.count;
-        acc.total += r.count;
-        return acc;
-      },
-      { total: 0, available: 0, occupied: 0, reserved: 0, maintenance: 0 }
-    );
+    const roomMap = {
+      total: allRooms.length,
+      available: 0,
+      occupied: 0,
+      reserved: 0,
+      maintenance: 0,
+      out_of_service: 0,
+      vacantReadyRooms: 0,
+      vacantDirtyRooms: 0,
+      outOfServiceRooms: 0,
+    };
 
-    const occupancyRate =
-      roomMap.total > 0 ? Number((((roomMap.occupied + roomMap.reserved) / roomMap.total) * 100).toFixed(1)) : 0;
+    const cleaningBreakdown = {};
+
+    allRooms.forEach((r) => {
+      roomMap[r.status] = (roomMap[r.status] || 0) + 1;
+      cleaningBreakdown[r.cleaningStatus] = (cleaningBreakdown[r.cleaningStatus] || 0) + 1;
+
+      if (['maintenance', 'out_of_service'].includes(r.status)) {
+        roomMap.outOfServiceRooms += 1;
+      } else if (['available', 'reserved'].includes(r.status)) {
+        if (['ready_for_guest', 'inspected'].includes(r.cleaningStatus)) {
+          roomMap.vacantReadyRooms += 1;
+        } else {
+          roomMap.vacantDirtyRooms += 1;
+        }
+      }
+    });
+
+    const salableRooms = Math.max(0, roomMap.total - roomMap.outOfServiceRooms);
+    const occupancyRate = salableRooms > 0 ? Number(((roomMap.occupied / salableRooms) * 100).toFixed(1)) : 0;
 
     const monthNames = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
     const revenueTrends = monthlyTrendsRaw.map((item) => ({
@@ -134,25 +162,35 @@ const getDashboardOverview = async (req, res, next) => {
     ApiResponse.success(res, {
       metrics: {
         totalRooms: roomMap.total,
+        salableRooms,
         availableRooms: roomMap.available,
         occupiedRooms: roomMap.occupied,
         reservedRooms: roomMap.reserved,
-        maintenanceRooms: roomMap.maintenance,
+        maintenanceRooms: roomMap.maintenance + roomMap.out_of_service,
+        outOfServiceRooms: roomMap.outOfServiceRooms,
+        vacantReadyRooms: roomMap.vacantReadyRooms,
+        vacantDirtyRooms: roomMap.vacantDirtyRooms,
         occupancyRate,
         totalRevenue: Number((revenueAgg[0]?.total || 0).toFixed(2)),
         periodRevenue: Number((periodRevenueAgg[0]?.total || 0).toFixed(2)),
+        unpaidBalances: Number((unpaidAgg[0]?.total || 0).toFixed(2)),
+        unpaidInvoiceCount: unpaidAgg[0]?.count || 0,
         todaysCheckIns,
         todaysCheckOuts,
+        inHouseGuests,
         activeReservations,
         openHousekeeping,
         openMaintenance,
         pendingOrders,
         openServiceRequests,
+        pendingExceptions,
       },
-      cleaningBreakdown: cleaningStats.reduce((acc, c) => {
-        acc[c._id] = c.count;
-        return acc;
-      }, {}),
+      metricDefinitions: {
+        occupancyRate: 'Occupied rooms ÷ rooms available for sale (Total minus Out-of-Service/Maintenance rooms).',
+        vacantReadyRooms: 'Vacant or reserved rooms inspected and ready for immediate guest check-in.',
+        vacantDirtyRooms: 'Vacant rooms awaiting housekeeping cleaning or final ready sign-off.',
+      },
+      cleaningBreakdown,
       revenueTrends,
       categoryPerformance,
       recentBookings,

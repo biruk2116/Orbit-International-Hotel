@@ -22,6 +22,7 @@ const getMaintenanceRequests = async (req, res, next) => {
       .populate({ path: 'roomId', populate: { path: 'categoryId', select: 'name' } })
       .populate('reportedBy', 'name role')
       .populate('assignedTo', 'name role')
+      .populate('returnedToServiceBy', 'name role')
       .sort({ createdAt: -1 })
       .skip((pageNum - 1) * perPage)
       .limit(perPage);
@@ -34,9 +35,11 @@ const getMaintenanceRequests = async (req, res, next) => {
 
 const createMaintenanceRequest = async (req, res, next) => {
   try {
-    const { roomId, title, description, category, severity, assignedTo, estimatedCost, putRoomUnderMaintenance } = req.body;
+    const { roomId, title, description, category, severity, assignedTo, estimatedCost, putRoomUnderMaintenance, putRoomOutOfService } = req.body;
     const room = await Room.findById(roomId);
     if (!room) return ApiResponse.notFound(res, 'Room not found.');
+
+    const blockRoom = Boolean(putRoomUnderMaintenance || putRoomOutOfService || severity === 'critical');
 
     const ticket = await MaintenanceRequest.create({
       ticketNumber: generateUniqueNumber('MNT'),
@@ -45,14 +48,27 @@ const createMaintenanceRequest = async (req, res, next) => {
       description,
       category,
       severity,
+      status: assignedTo ? 'assigned' : 'open',
       reportedBy: req.user._id,
       assignedTo: assignedTo || null,
       estimatedCost: estimatedCost || 0,
+      putRoomOutOfService: blockRoom,
     });
 
-    if (putRoomUnderMaintenance || severity === 'critical') {
-      room.status = 'maintenance';
+    if (blockRoom) {
+      const prevStatus = room.status;
+      const targetStatus = putRoomOutOfService ? 'out_of_service' : 'maintenance';
+      room.status = targetStatus;
       room.maintenanceNotes = title;
+      room.outOfServiceReason = `${ticket.ticketNumber}: ${title}`;
+      room.statusHistory.push({
+        previousStatus: prevStatus,
+        newStatus: targetStatus,
+        previousCleaningStatus: room.cleaningStatus,
+        newCleaningStatus: room.cleaningStatus,
+        reason: `Maintenance ticket ${ticket.ticketNumber}: ${title}`,
+        changedBy: req.user._id,
+      });
       await room.save();
     }
 
@@ -72,7 +88,7 @@ const createMaintenanceRequest = async (req, res, next) => {
       module: 'maintenance',
       entityType: 'MaintenanceRequest',
       entityId: ticket._id,
-      description: `Reported maintenance issue ${ticket.ticketNumber} for Room ${room.roomNumber}: ${title}`,
+      description: `Reported maintenance ${ticket.ticketNumber} for Room ${room.roomNumber}: ${title}`,
     });
 
     ApiResponse.created(res, { request: ticket }, `Maintenance ticket ${ticket.ticketNumber} created.`);
@@ -83,32 +99,61 @@ const createMaintenanceRequest = async (req, res, next) => {
 
 const updateMaintenanceRequest = async (req, res, next) => {
   try {
-    const { status, assignedTo, resolutionNotes, estimatedCost } = req.body;
+    const { status, assignedTo, resolutionNotes, estimatedCost, returnToService } = req.body;
     const ticket = await MaintenanceRequest.findById(req.params.id).populate('roomId');
     if (!ticket) return ApiResponse.notFound(res, 'Maintenance request not found.');
+
+    if (assignedTo !== undefined) {
+      ticket.assignedTo = assignedTo || null;
+      if (!status && assignedTo && ticket.status === 'open') {
+        ticket.status = 'assigned';
+      }
+    }
 
     if (status) {
       ticket.status = status;
       if (['resolved', 'closed'].includes(status)) {
-        ticket.resolvedAt = new Date();
-        // Restore room to available if no other open critical tickets keep it in maintenance
-        const otherOpen = await MaintenanceRequest.countDocuments({
-          roomId: ticket.roomId._id,
-          _id: { $ne: ticket._id },
-          status: { $in: ['open', 'in_progress'] },
-          severity: 'critical',
-        });
-        if (otherOpen === 0 && ticket.roomId.status === 'maintenance') {
-          await Room.findByIdAndUpdate(ticket.roomId._id, { status: 'available', maintenanceNotes: '' });
-        }
+        ticket.resolvedAt = ticket.resolvedAt || new Date();
       }
     }
-    if (assignedTo !== undefined) ticket.assignedTo = assignedTo || null;
+
+    const room = await Room.findById(ticket.roomId._id);
+    if (
+      room &&
+      ['maintenance', 'out_of_service'].includes(room.status) &&
+      (returnToService || ['resolved', 'closed'].includes(status))
+    ) {
+      const otherBlocking = await MaintenanceRequest.countDocuments({
+        roomId: room._id,
+        _id: { $ne: ticket._id },
+        status: { $in: ['open', 'assigned', 'in_progress'] },
+        $or: [{ severity: 'critical' }, { putRoomOutOfService: true }],
+      });
+
+      if (otherBlocking === 0) {
+        const prevStatus = room.status;
+        room.status = 'available';
+        room.maintenanceNotes = '';
+        room.outOfServiceReason = '';
+        room.statusHistory.push({
+          previousStatus: prevStatus,
+          newStatus: 'available',
+          previousCleaningStatus: room.cleaningStatus,
+          newCleaningStatus: room.cleaningStatus,
+          reason: `Returned to service after ${ticket.ticketNumber}`,
+          changedBy: req.user._id,
+        });
+        await room.save();
+        ticket.returnedToServiceAt = new Date();
+        ticket.returnedToServiceBy = req.user._id;
+      }
+    }
+
     if (resolutionNotes !== undefined) ticket.resolutionNotes = resolutionNotes;
     if (estimatedCost !== undefined) ticket.estimatedCost = estimatedCost;
 
     await ticket.save();
-    await ticket.populate('roomId reportedBy assignedTo');
+    await ticket.populate('roomId reportedBy assignedTo returnedToServiceBy');
 
     await logActivity({
       actor: req.user,

@@ -87,7 +87,7 @@ export default function MaintenancePage() {
       />
 
       <div className="flex flex-wrap gap-1.5">
-        {['', 'open', 'in_progress', 'resolved', 'closed'].map((s) => (
+        {['', 'open', 'assigned', 'in_progress', 'resolved', 'closed'].map((s) => (
           <button
             key={s}
             onClick={() => setStatusFilter(s)}
@@ -123,15 +123,20 @@ export default function MaintenancePage() {
               <p className="mt-1.5 text-[12.5px] text-[var(--text-secondary)]">{t.description}</p>
               <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-[var(--border-color)] pt-2.5 text-[11.5px] text-[var(--text-secondary)]">
                 <span>By {t.reportedBy?.name} • Est. ${t.estimatedCost || 0}</span>
-                {canResolve && ['open', 'in_progress'].includes(t.status) && (
+                {canResolve && ['open', 'assigned', 'in_progress'].includes(t.status) && (
                   <div className="flex gap-1.5">
                     {t.status === 'open' && (
-                      <Button size="sm" variant="secondary" icon={Wrench} onClick={() => updateTicketStatus(t._id, 'in_progress')}>
-                        Start
+                      <Button size="sm" variant="secondary" onClick={() => updateTicketStatus(t._id, 'assigned')}>
+                        Assign
                       </Button>
                     )}
-                    <Button size="sm" variant="primary" icon={CheckCircle2} onClick={() => updateTicketStatus(t._id, 'resolved')}>
-                      Resolve
+                    {['open', 'assigned'].includes(t.status) && (
+                      <Button size="sm" variant="secondary" icon={Wrench} onClick={() => updateTicketStatus(t._id, 'in_progress')}>
+                        Start Work
+                      </Button>
+                    )}
+                    <Button size="sm" variant="gold" icon={CheckCircle2} onClick={() => updateTicketStatus(t._id, 'resolved')}>
+                      Resolve &amp; Return to Service
                     </Button>
                   </div>
                 )}
