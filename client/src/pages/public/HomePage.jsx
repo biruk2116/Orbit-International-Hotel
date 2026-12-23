@@ -212,24 +212,24 @@ export default function HomePage() {
       {/* 2. Our Story (#story) */}
       <section
         id="story"
-        className="section-anchor border-b border-[var(--border-color)] bg-[var(--bg-main)] py-20 lg:py-24 transition-colors duration-300"
+        className="section-anchor border-b border-[var(--border-color)] bg-[var(--bg-main)] py-14 lg:py-16 transition-colors duration-300"
       >
-        <div className="mx-auto grid max-w-7xl items-center gap-12 px-4 sm:px-6 lg:grid-cols-2 lg:px-8">
+        <div className="mx-auto grid max-w-7xl items-center gap-10 px-4 sm:px-6 lg:grid-cols-2 lg:px-8">
           <div className="order-2 lg:order-1">
             <p className="type-section-label text-[var(--accent-primary)]">
               Our Story
             </p>
-            <h2 className="type-section-heading mt-2.5 text-[var(--text-primary)]">
+            <h2 className="type-section-heading mt-2 text-[var(--text-primary)]">
               A Sanctuary Crafted Around Thoughtful Hospitality
             </h2>
-            <p className="mt-4 text-[15px] sm:text-[16px] leading-relaxed text-[var(--text-secondary)]">
+            <p className="mt-3.5 text-[15px] leading-relaxed text-[var(--text-secondary)]">
               Founded with a singular dedication to warm, attentive service, {BRAND_CONFIG.name} blends timeless architectural grace with contemporary international comfort. Every balcony, dining table, and suite is curated to feel effortlessly restorative.
             </p>
-            <p className="mt-3.5 text-[15px] sm:text-[16px] leading-relaxed text-[var(--text-secondary)]">
+            <p className="mt-3 text-[15px] leading-relaxed text-[var(--text-secondary)]">
               From seamless arrival and personalized pillow menus to around-the-clock culinary and concierge care, our philosophy remains simple: true luxury lies in calm precision and genuine human warmth.
             </p>
 
-            <div className="mt-8 grid grid-cols-3 gap-4 border-t border-[var(--border-color)] pt-6">
+            <div className="mt-6 grid grid-cols-3 gap-4 border-t border-[var(--border-color)] pt-5">
               <div>
                 <p className="font-serif text-2xl font-semibold text-[var(--accent-primary)] sm:text-3xl">
                   {categories.length || 6}
@@ -251,12 +251,12 @@ export default function HomePage() {
             </div>
           </div>
 
-          <div className="order-1 overflow-hidden rounded-xl border border-[var(--border-color)] bg-[var(--bg-card)] shadow-luxury lg:order-2">
+          <div className="order-1 overflow-hidden rounded-xl border border-[var(--border-color)] bg-[var(--bg-card)] shadow-sm lg:order-2">
             <img
               src={HOTEL_GALLERY_IMAGES.twilight}
               alt={`${BRAND_CONFIG.name} architectural entrance`}
               loading="lazy"
-              className="h-80 w-full object-cover sm:h-[440px]"
+              className="h-72 w-full object-cover sm:h-[380px]"
             />
           </div>
         </div>
@@ -265,7 +265,7 @@ export default function HomePage() {
       {/* 3. Rooms Showcase (#rooms) */}
       <section
         id="rooms"
-        className="section-anchor bg-[var(--bg-secondary)] py-20 lg:py-24 transition-colors duration-300"
+        className="section-anchor bg-[var(--bg-secondary)] py-14 lg:py-16 transition-colors duration-300"
       >
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <SectionHeading
@@ -275,14 +275,14 @@ export default function HomePage() {
             action={
               <Link
                 to="/rooms"
-                className="inline-flex items-center gap-1.5 text-[15px] font-semibold text-[var(--accent-primary)] transition hover:underline"
+                className="inline-flex items-center gap-1.5 text-[14px] font-semibold text-[var(--accent-primary)] transition hover:underline"
               >
                 Explore All Rooms <ArrowRight className="h-4 w-4" />
               </Link>
             }
           />
 
-          <div className="mt-10 grid gap-7 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
             {categories.map((cat) => (
               <RoomCard
                 key={cat._id}
@@ -297,16 +297,16 @@ export default function HomePage() {
       {/* 4. Dining Section (#menu) */}
       <section
         id="menu"
-        className="section-anchor border-y border-[var(--border-color)] bg-[var(--bg-main)] py-20 lg:py-24 transition-colors duration-300"
+        className="section-anchor border-y border-[var(--border-color)] bg-[var(--bg-main)] py-14 lg:py-16 transition-colors duration-300"
       >
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="grid items-center gap-12 lg:grid-cols-2">
-            <div className="overflow-hidden rounded-xl border border-[var(--border-color)] bg-[var(--bg-card)] shadow-luxury">
+          <div className="grid items-center gap-10 lg:grid-cols-2">
+            <div className="overflow-hidden rounded-xl border border-[var(--border-color)] bg-[var(--bg-card)] shadow-sm">
               <img
                 src={HOTEL_GALLERY_IMAGES.diningHall}
                 alt={`${BRAND_CONFIG.name} dining hall`}
                 loading="lazy"
-                className="h-80 w-full object-cover sm:h-[420px]"
+                className="h-72 w-full object-cover sm:h-[380px]"
               />
             </div>
 
@@ -378,7 +378,7 @@ export default function HomePage() {
       {/* 5. Interactive Gallery (#gallery) */}
       <section
         id="gallery"
-        className="section-anchor bg-[var(--bg-secondary)] py-20 lg:py-24 transition-colors duration-300"
+        className="section-anchor bg-[var(--bg-secondary)] py-14 lg:py-16 transition-colors duration-300"
       >
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <SectionHeading
@@ -387,7 +387,7 @@ export default function HomePage() {
             subtitle="Explore our architecture, dining rooms, and tranquil guest suites. Select any photograph for a fullscreen view."
           />
 
-          <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {GALLERY_ITEMS.map((item, idx) => (
               <GalleryCard
                 key={item.id}
@@ -400,7 +400,7 @@ export default function HomePage() {
       </section>
 
       {/* Verified Guest Voices */}
-      <section className="border-t border-[var(--border-color)] bg-[var(--bg-main)] py-20 transition-colors duration-300">
+      <section className="border-t border-[var(--border-color)] bg-[var(--bg-main)] py-14 lg:py-16 transition-colors duration-300">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <SectionHeading
             eyebrow="Verified Guest Voices"
@@ -408,25 +408,27 @@ export default function HomePage() {
             action={
               <Link
                 to="/reviews"
-                className="text-[15px] font-semibold text-[var(--accent-primary)] hover:underline"
+                className="text-[14px] font-semibold text-[var(--accent-primary)] hover:underline"
               >
                 Read All Reviews →
               </Link>
             }
           />
 
-          <div className="mt-10 grid gap-6 md:grid-cols-3">
+          <div className="mt-8 grid gap-5 md:grid-cols-3">
             {reviews.map((rev) => (
-              <div key={rev._id} className="luxury-card p-6">
-                <div className="flex items-center gap-1 text-[var(--accent-primary)]">
-                  {Array.from({ length: rev.rating }).map((_, idx) => (
-                    <Star key={idx} className="h-4 w-4 fill-current" />
-                  ))}
+              <div key={rev._id} className="luxury-card flex flex-col justify-between p-5">
+                <div>
+                  <div className="flex items-center gap-1 text-[var(--accent-primary)]">
+                    {Array.from({ length: rev.rating }).map((_, idx) => (
+                      <Star key={idx} className="h-3.5 w-3.5 fill-current" />
+                    ))}
+                  </div>
+                  <h3 className="type-card-heading mt-2.5 text-[var(--text-primary)]">{rev.title}</h3>
+                  <p className="mt-2 text-sm leading-relaxed text-[var(--text-secondary)]">
+                    "{rev.comment}"
+                  </p>
                 </div>
-                <h3 className="type-card-heading mt-3 text-[var(--text-primary)]">{rev.title}</h3>
-                <p className="mt-2 text-sm leading-relaxed text-[var(--text-secondary)]">
-                  "{rev.comment}"
-                </p>
                 <div className="mt-4 border-t border-[var(--border-color)] pt-3 text-xs text-[var(--text-secondary)]">
                   <span className="font-semibold text-[var(--text-primary)]">
                     {rev.guestId?.firstName} {rev.guestId?.lastName}
@@ -442,7 +444,7 @@ export default function HomePage() {
       {/* 6. Contact & Concierge (#contact) */}
       <section
         id="contact"
-        className="section-anchor border-t border-[var(--border-color)] bg-[var(--bg-main)] py-20 lg:py-24 transition-colors duration-300"
+        className="section-anchor border-t border-[var(--border-color)] bg-[var(--bg-secondary)] py-14 lg:py-16 transition-colors duration-300"
       >
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <SectionHeading
@@ -451,7 +453,7 @@ export default function HomePage() {
             subtitle="Reach our front desk and private concierge team for group bookings, airport transfers, or tailored stay inquiries."
           />
 
-          <div className="mt-10 grid gap-10 lg:grid-cols-5">
+          <div className="mt-8 grid gap-8 lg:grid-cols-5">
             {/* Contact Details Card */}
             <div className="luxury-card space-y-6 p-7 lg:col-span-2">
               <div>
