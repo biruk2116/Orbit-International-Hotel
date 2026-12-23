@@ -41,6 +41,8 @@ import ServiceRequestsPage from './pages/portal/ServiceRequestsPage';
 import ReportsAnalyticsPage from './pages/portal/ReportsAnalyticsPage';
 import ReviewsModerationPage from './pages/portal/ReviewsModerationPage';
 import RolesPermissionsPage from './pages/portal/RolesPermissionsPage';
+import HotelPolicySettingsPage from './pages/portal/HotelPolicySettingsPage';
+import ShiftOperationsPage from './pages/portal/ShiftOperationsPage';
 
 function ProtectedRoute({ allowedRoles, children }) {
   const { user, loading, isAuthenticated } = useAuth();
@@ -198,6 +200,22 @@ export default function App() {
                   element={
                     <ProtectedRoute allowedRoles={[ROLES.SUPER_ADMIN]}>
                       <RolesPermissionsPage />
+                    </ProtectedRoute>
+                  }
+                />
+                <Route
+                  path="policies"
+                  element={
+                    <ProtectedRoute allowedRoles={[ROLES.SUPER_ADMIN, ROLES.HOTEL_MANAGER]}>
+                      <HotelPolicySettingsPage />
+                    </ProtectedRoute>
+                  }
+                />
+                <Route
+                  path="shifts"
+                  element={
+                    <ProtectedRoute allowedRoles={[ROLES.SUPER_ADMIN, ROLES.HOTEL_MANAGER, ROLES.RECEPTIONIST]}>
+                      <ShiftOperationsPage />
                     </ProtectedRoute>
                   }
                 />
