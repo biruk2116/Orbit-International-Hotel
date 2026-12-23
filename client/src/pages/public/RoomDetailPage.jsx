@@ -124,12 +124,12 @@ export default function RoomDetailPage() {
   const images = room.effectiveImages?.length ? room.effectiveImages : ['/images/room-deluxe.jpg'];
 
   return (
-    <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
+    <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
       <Link
         to="/rooms"
-        className="inline-flex items-center gap-1.5 text-sm font-medium text-slate-600 hover:text-navy-900 dark:text-slate-300 dark:hover:text-white"
+        className="inline-flex items-center gap-1.5 text-sm font-medium text-[var(--text-secondary)] transition hover:text-[var(--text-primary)]"
       >
-        <ArrowLeft className="h-4 w-4" /> Back to Rooms & Suites
+        <ArrowLeft className="h-4 w-4" /> Back to Rooms &amp; Suites
       </Link>
 
       <div className="mt-6 grid gap-8 lg:grid-cols-3">
