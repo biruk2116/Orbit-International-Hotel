@@ -19,29 +19,29 @@ export const ROLE_LABELS = {
 export const ROLE_WORKFLOWS = {
   [ROLES.SUPER_ADMIN]: {
     title: 'Super Admin',
-    summary: 'System-wide telemetry, staff governance, RBAC permissions & financial exports.',
+    summary: 'System-wide telemetry, policies, exception approvals, staff governance & reports.',
     workflows: [
       { label: 'Overview KPIs', to: '/portal' },
-      { label: 'Staff & RBAC', to: '/portal/roles' },
-      { label: 'Financial Reports', to: '/portal/reports' },
+      { label: 'Policies & Approvals', to: '/portal/policies' },
+      { label: 'Shift Reconciliation', to: '/portal/shifts' },
     ],
   },
   [ROLES.HOTEL_MANAGER]: {
     title: 'Hotel Manager',
-    summary: 'Occupancy control, revenue analytics, team supervision & guest reputation.',
+    summary: 'Daily occupancy, exception approvals, shift reconciliation & team oversight.',
     workflows: [
       { label: 'Revenue & Occupancy', to: '/portal' },
-      { label: 'Team & Logs', to: '/portal/staff' },
-      { label: 'Guest Reviews', to: '/portal/reviews' },
+      { label: 'Approvals & Policy', to: '/portal/policies' },
+      { label: 'Shift Handover', to: '/portal/shifts' },
     ],
   },
   [ROLES.RECEPTIONIST]: {
     title: 'Receptionist',
-    summary: 'Front-desk check-in/out, walk-ins, room assignment & folio payments.',
+    summary: 'Front-desk check-in/out, walk-ins, room assignment, folio payments & shift logs.',
     workflows: [
       { label: 'Front Desk', to: '/portal/reception' },
       { label: 'Reservations', to: '/portal/reservations' },
-      { label: 'Billing & Folios', to: '/portal/billing' },
+      { label: 'Shift Handover', to: '/portal/shifts' },
     ],
   },
   [ROLES.HOUSEKEEPING]: {
@@ -270,6 +270,11 @@ export const PORTAL_NAV_GROUPS = [
             to: '/portal/reports',
             roles: [ROLES.SUPER_ADMIN, ROLES.HOTEL_MANAGER],
           },
+          {
+            label: 'Shift Reconciliation',
+            to: '/portal/shifts',
+            roles: [ROLES.SUPER_ADMIN, ROLES.HOTEL_MANAGER, ROLES.RECEPTIONIST],
+          },
         ],
       },
     ],
@@ -290,6 +295,11 @@ export const PORTAL_NAV_GROUPS = [
         icon: 'Settings',
         roles: [ROLES.SUPER_ADMIN, ROLES.HOTEL_MANAGER],
         children: [
+          {
+            label: 'Policies & Approvals',
+            to: '/portal/policies',
+            roles: [ROLES.SUPER_ADMIN, ROLES.HOTEL_MANAGER],
+          },
           {
             label: 'Staff & Activity',
             to: '/portal/staff',
