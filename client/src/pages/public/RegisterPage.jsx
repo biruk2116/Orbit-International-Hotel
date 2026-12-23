@@ -60,14 +60,14 @@ export default function RegisterPage() {
           <div>
             <label className="luxury-label">Full Name</label>
             <div className="relative">
-              <User className="pointer-events-none absolute left-3.5 top-3.5 h-4 w-4 text-[var(--text-secondary)]" />
+              <User className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--text-secondary)]" />
               <input
                 required
                 minLength={2}
                 value={form.name}
                 onChange={(e) => setForm((f) => ({ ...f, name: e.target.value }))}
                 placeholder="Sophia Laurent"
-                className="luxury-input pl-10"
+                className="luxury-input h-10 pl-9"
               />
             </div>
           </div>
@@ -75,14 +75,14 @@ export default function RegisterPage() {
           <div>
             <label className="luxury-label">Email Address</label>
             <div className="relative">
-              <Mail className="pointer-events-none absolute left-3.5 top-3.5 h-4 w-4 text-[var(--text-secondary)]" />
+              <Mail className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--text-secondary)]" />
               <input
                 type="email"
                 required
                 value={form.email}
                 onChange={(e) => setForm((f) => ({ ...f, email: e.target.value }))}
                 placeholder="sophia@example.com"
-                className="luxury-input pl-10"
+                className="luxury-input h-10 pl-9"
               />
             </div>
           </div>
@@ -91,26 +91,26 @@ export default function RegisterPage() {
             <div>
               <label className="luxury-label">Phone Number</label>
               <div className="relative">
-                <Phone className="pointer-events-none absolute left-3.5 top-3.5 h-4 w-4 text-[var(--text-secondary)]" />
+                <Phone className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--text-secondary)]" />
                 <input
                   required
                   minLength={6}
                   value={form.phone}
                   onChange={(e) => setForm((f) => ({ ...f, phone: e.target.value }))}
                   placeholder="+1 415 555 0192"
-                  className="luxury-input pl-10"
+                  className="luxury-input h-10 pl-9"
                 />
               </div>
             </div>
             <div>
               <label className="luxury-label">Nationality</label>
               <div className="relative">
-                <Globe className="pointer-events-none absolute left-3.5 top-3.5 h-4 w-4 text-[var(--text-secondary)]" />
+                <Globe className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--text-secondary)]" />
                 <input
                   value={form.nationality}
                   onChange={(e) => setForm((f) => ({ ...f, nationality: e.target.value }))}
                   placeholder="France"
-                  className="luxury-input pl-10"
+                  className="luxury-input h-10 pl-9"
                 />
               </div>
             </div>
@@ -119,7 +119,7 @@ export default function RegisterPage() {
           <div>
             <label className="luxury-label">Password</label>
             <div className="relative">
-              <Lock className="pointer-events-none absolute left-3.5 top-3.5 h-4 w-4 text-[var(--text-secondary)]" />
+              <Lock className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--text-secondary)]" />
               <input
                 type="password"
                 required
@@ -127,7 +127,7 @@ export default function RegisterPage() {
                 value={form.password}
                 onChange={(e) => setForm((f) => ({ ...f, password: e.target.value }))}
                 placeholder="Minimum 6 characters"
-                className="luxury-input pl-10"
+                className="luxury-input h-10 pl-9"
               />
             </div>
           </div>
