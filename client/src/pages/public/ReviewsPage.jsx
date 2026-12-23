@@ -54,8 +54,8 @@ export default function ReviewsPage() {
   };
 
   return (
-    <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
-      <div className="flex flex-wrap items-end justify-between gap-4 border-b border-[var(--border-color)] pb-6">
+    <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
+      <div className="flex flex-wrap items-end justify-between gap-4 border-b border-[var(--border-color)] pb-5">
         <div>
           <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[var(--accent-primary)]">
             Guest Impressions
@@ -64,46 +64,46 @@ export default function ReviewsPage() {
             Ratings &amp; Verified Reviews
           </h1>
         </div>
-        <div className="luxury-card flex items-center gap-3 px-5 py-3">
-          <Star className="h-6 w-6 fill-gold-500 text-gold-500" />
+        <div className="luxury-card flex items-center gap-3 px-4 py-2.5">
+          <Star className="h-5 w-5 fill-current text-[var(--accent-primary)]" />
           <div>
-            <p className="text-xl font-bold text-navy-900 tabular-nums dark:text-ivory-100">
+            <p className="text-lg font-bold tabular-nums text-[var(--text-primary)]">
               {stats.averageRating} / 5.0
             </p>
-            <p className="text-xs text-slate-500">{stats.totalReviews} verified guest reviews</p>
+            <p className="text-xs text-[var(--text-secondary)]">{stats.totalReviews} verified guest reviews</p>
           </div>
         </div>
       </div>
 
-      <div className="mt-8 grid gap-8 lg:grid-cols-3">
+      <div className="mt-6 grid gap-6 lg:grid-cols-3">
         <div className="space-y-4 lg:col-span-2">
           {loading ? (
             <LoadingSpinner label="Loading guest reviews..." />
           ) : (
             reviews.map((rev) => (
-              <div key={rev._id} className="luxury-card p-6">
+              <div key={rev._id} className="luxury-card p-5">
                 <div className="flex items-center justify-between gap-2">
-                  <div className="flex items-center gap-1 text-gold-500">
+                  <div className="flex items-center gap-1 text-[var(--accent-primary)]">
                     {Array.from({ length: rev.rating }).map((_, i) => (
-                      <Star key={i} className="h-4 w-4 fill-gold-500" />
+                      <Star key={i} className="h-4 w-4 fill-current" />
                     ))}
                   </div>
-                  <span className="text-xs text-slate-400">
+                  <span className="text-xs text-[var(--text-secondary)]">
                     {new Date(rev.createdAt).toLocaleDateString()}
                   </span>
                 </div>
-                <h3 className="mt-3 text-base font-bold text-navy-900 dark:text-ivory-100">{rev.title}</h3>
-                <p className="mt-1.5 text-sm leading-relaxed text-slate-600 dark:text-slate-300">
+                <h3 className="mt-2.5 text-[15px] font-semibold text-[var(--text-primary)]">{rev.title}</h3>
+                <p className="mt-1.5 text-sm leading-relaxed text-[var(--text-secondary)]">
                   {rev.comment}
                 </p>
-                <p className="mt-3 text-xs font-semibold text-navy-800 dark:text-gold-300">
+                <p className="mt-3 text-xs font-semibold text-[var(--text-primary)]">
                   — {rev.guestId?.firstName} {rev.guestId?.lastName}
                   {rev.categoryId?.name ? ` • ${rev.categoryId.name}` : ''}
                 </p>
                 {rev.staffResponse && (
-                  <div className="mt-4 rounded-xl border border-[var(--border-color)] bg-[var(--bg-secondary)] p-3.5 text-xs">
-                    <span className="font-bold text-gold-700 dark:text-gold-400">Hotel Management Response: </span>
-                    <span className="text-slate-600 dark:text-slate-300">{rev.staffResponse}</span>
+                  <div className="mt-3.5 rounded-xl border border-[var(--border-color)] bg-[var(--bg-secondary)] p-3 text-xs">
+                    <span className="font-semibold text-[var(--accent-primary)]">Hotel Management Response: </span>
+                    <span className="text-[var(--text-secondary)]">{rev.staffResponse}</span>
                   </div>
                 )}
               </div>
@@ -112,13 +112,13 @@ export default function ReviewsPage() {
         </div>
 
         <div>
-          <div className="luxury-card sticky top-24 p-6">
+          <div className="luxury-card sticky top-24 p-5">
             <div className="flex items-center gap-2">
-              <MessageSquarePlus className="h-5 w-5 text-gold-500" />
-              <h3 className="text-base font-bold text-navy-900 dark:text-ivory-100">Share Your Experience</h3>
+              <MessageSquarePlus className="h-4 w-4 text-[var(--accent-primary)]" />
+              <h3 className="text-[15px] font-semibold text-[var(--text-primary)]">Share Your Experience</h3>
             </div>
             {!isAuthenticated ? (
-              <p className="mt-3 text-sm text-slate-500">
+              <p className="mt-3 text-sm text-[var(--text-secondary)]">
                 Please sign in to submit a verified guest rating and review.
               </p>
             ) : (
