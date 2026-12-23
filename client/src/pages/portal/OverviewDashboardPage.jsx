@@ -193,7 +193,7 @@ export default function OverviewDashboardPage() {
               Revenue Trends
             </h3>
           </div>
-          <div className="h-56">
+          <div className="h-52">
             <ResponsiveContainer width="100%" height="100%">
               <AreaChart data={revenueTrends} margin={{ top: 6, right: 12, left: -8, bottom: 0 }}>
                 <defs>
@@ -233,7 +233,7 @@ export default function OverviewDashboardPage() {
               Category Revenue
             </h3>
           </div>
-          <div className="h-56">
+          <div className="h-52">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={categoryPerformance} layout="vertical" margin={{ top: 4, right: 12, left: 4, bottom: 0 }}>
                 <CartesianGrid strokeDasharray="3 3" stroke={isDark ? '#30343D' : '#E5E7EB'} />
