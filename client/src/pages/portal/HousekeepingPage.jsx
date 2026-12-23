@@ -163,7 +163,10 @@ export default function HousekeepingPage() {
                         Room {task.roomId?.roomNumber} • {task.roomId?.categoryId?.name}
                       </h3>
                     </div>
-                    <Badge status={task.cleaningStatus} />
+                      {task.roomId?.status && ['maintenance', 'out_of_service'].includes(task.roomId.status) && (
+                        <Badge variant="danger">Out of Service</Badge>
+                      )}
+                      <Badge status={task.cleaningStatus} />
                   </div>
                   <p className="mt-1.5 text-[11.5px] text-[var(--text-secondary)]">
                     Assigned: <span className="font-medium text-[var(--text-primary)]">{task.assignedTo?.name || 'Unassigned'}</span>
@@ -192,8 +195,8 @@ export default function HousekeepingPage() {
                       Damage
                     </Button>
                     {nextStatus && (
-                      <Button size="sm" variant="primary" onClick={() => updateStatus(task._id, nextStatus)}>
-                        {nextStatus.replace(/_/g, ' ')}
+                      <Button size="sm" variant={nextStatus === 'ready_for_guest' ? 'gold' : 'primary'} onClick={() => updateStatus(task._id, nextStatus)}>
+                        {nextStatus === 'ready_for_guest' ? 'Mark Room Ready' : `Mark ${nextStatus.replace(/_/g, ' ')}`}
                       </Button>
                     )}
                   </div>
