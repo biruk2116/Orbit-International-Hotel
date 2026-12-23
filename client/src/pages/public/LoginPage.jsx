@@ -149,7 +149,7 @@ export default function LoginPage() {
                 Email Address
               </label>
               <div className="relative">
-                <Mail className="pointer-events-none absolute left-3.5 top-3.5 h-4 w-4 text-[var(--text-secondary)]" />
+                <Mail className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--text-secondary)]" />
                 <input
                   id="login-email"
                   type="email"
@@ -157,7 +157,7 @@ export default function LoginPage() {
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="you@orbithotel.com"
-                  className="luxury-input pl-10"
+                  className="luxury-input h-10 pl-9"
                 />
               </div>
             </div>
@@ -166,7 +166,7 @@ export default function LoginPage() {
                 Password
               </label>
               <div className="relative">
-                <Lock className="pointer-events-none absolute left-3.5 top-3.5 h-4 w-4 text-[var(--text-secondary)]" />
+                <Lock className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--text-secondary)]" />
                 <input
                   id="login-password"
                   type="password"
@@ -174,7 +174,7 @@ export default function LoginPage() {
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="••••••••"
-                  className="luxury-input pl-10"
+                  className="luxury-input h-10 pl-9"
                 />
               </div>
             </div>
@@ -212,9 +212,9 @@ export default function LoginPage() {
                       type="button"
                       disabled={loading}
                       onClick={() => handleDemoCardClick(acc)}
-                      className={`group flex flex-col justify-between rounded-xl border p-3.5 text-left transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-[var(--accent-primary)]/40 disabled:cursor-not-allowed disabled:opacity-60 ${
+                      className={`group flex flex-col justify-between rounded-xl border p-3.5 text-left transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-[#B8965A]/40 disabled:cursor-not-allowed disabled:opacity-60 ${
                         isSigningInThis
-                          ? 'border-[var(--accent-primary)] bg-[var(--accent-primary)]/10 ring-1 ring-[var(--accent-primary)]'
+                          ? 'border-[var(--accent-primary)] bg-[#B8965A]/10 ring-1 ring-[var(--accent-primary)] dark:bg-[#D4AF72]/15'
                           : 'border-[var(--border-color)] bg-[var(--bg-secondary)] hover:-translate-y-0.5 hover:border-[var(--accent-primary)] hover:bg-[var(--bg-card)]'
                       }`}
                     >
