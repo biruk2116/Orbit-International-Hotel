@@ -199,7 +199,7 @@
   }
 
   .modern-tabs {
-    @apply inline-flex items-center gap-1 rounded-lg border border-[var(--border-color)] bg-[var(--bg-secondary)]/70 p-0.5;
+    @apply inline-flex items-center gap-1 rounded-lg border border-[var(--border-color)] bg-[var(--bg-secondary)] p-0.5;
   }
 
   .modern-tab {
