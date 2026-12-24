@@ -366,7 +366,140 @@ const runVerification = async () => {
     assert.strictEqual(rptPdfRes.status, 200);
     assert.ok(rptPdfRes.data.slice(0, 4).toString() === '%PDF', 'Report PDF export must return valid PDF');
 
-    console.log('ALL END-TO-END HOSPITALITY WORKFLOW & APPROVAL TESTS PASSED!');
+    console.log('9. Verifying Super Admin Governance Console APIs & Strict RBAC Separation...');
+    // Hotel Manager & Receptionist must NOT access Super Admin Console endpoints
+    const mgrAdminOverview = await request(baseUrl, '/admin/overview', { token: tokens.hotel_manager });
+    assert.strictEqual(mgrAdminOverview.status, 403, 'Hotel Manager must be forbidden from Super Admin overview');
+
+    const recepAdminOverview = await request(baseUrl, '/admin/overview', { token: tokens.receptionist });
+    assert.strictEqual(recepAdminOverview.status, 403, 'Receptionist must be forbidden from Super Admin overview');
+
+    const mgrAdminSettings = await request(baseUrl, '/admin/settings', {
+      method: 'PUT',
+      token: tokens.hotel_manager,
+      body: { currency: 'USD' },
+    });
+    assert.strictEqual(mgrAdminSettings.status, 403, 'Hotel Manager must be forbidden from editing Super Admin system settings');
+
+    // Super Admin Overview & Health
+    const saOverview = await request(baseUrl, '/admin/overview', { token: tokens.super_admin });
+    assert.strictEqual(saOverview.status, 200, 'Super Admin overview should succeed');
+    assert.ok(saOverview.data.data.stats.totalStaffAccounts >= 1, 'Expected live staff count');
+    assert.strictEqual(saOverview.data.data.stats.totalRooms, 18, 'Expected 18 hotel rooms');
+    assert.ok(Array.isArray(saOverview.data.data.staffByRole), 'Expected staffByRole chart array');
+
+    const saHealth = await request(baseUrl, '/admin/health', { token: tokens.super_admin });
+    assert.strictEqual(saHealth.status, 200, 'Super Admin health check should succeed');
+    assert.strictEqual(saHealth.data.data.health.apiStatus, 'Operational');
+    assert.strictEqual(saHealth.data.data.health.databaseStatus, 'Operational');
+
+    // Hotel Information & System Settings (ETB currency & policy sync)
+    const publicCfgBefore = await request(baseUrl, '/admin/public-config');
+    assert.strictEqual(publicCfgBefore.status, 200);
+    assert.strictEqual(publicCfgBefore.data.data.config.currency, 'ETB');
+
+    const hotelInfoUpd = await request(baseUrl, '/admin/hotel-info', {
+      method: 'PUT',
+      token: tokens.super_admin,
+      body: {
+        hotelName: 'Orbit International Hotel',
+        city: 'Addis Ababa',
+        currency: 'ETB',
+        checkInTime: '14:00',
+        checkOutTime: '12:00',
+      },
+    });
+    assert.strictEqual(hotelInfoUpd.status, 200);
+    assert.strictEqual(hotelInfoUpd.data.data.config.currency, 'ETB');
+
+    const sysSettingsUpd = await request(baseUrl, '/admin/settings', {
+      method: 'PUT',
+      token: tokens.super_admin,
+      body: {
+        currency: 'ETB',
+        invoicePrefix: 'ORB-INV',
+        policyUpdates: { taxRate: 0.15 },
+      },
+    });
+    assert.strictEqual(sysSettingsUpd.status, 200);
+    assert.strictEqual(sysSettingsUpd.data.data.config.invoicePrefix, 'ORB-INV');
+
+    // Departments & Service Catalog
+    const deptList = await request(baseUrl, '/admin/departments', { token: tokens.super_admin });
+    assert.strictEqual(deptList.status, 200);
+    assert.ok(deptList.data.data.departments.length >= 6, 'Expected 6 seeded departments');
+
+    const newDept = await request(baseUrl, '/admin/departments', {
+      method: 'POST',
+      token: tokens.super_admin,
+      body: { name: 'Executive Concierge Desk', description: 'VIP airport & city transfers' },
+    });
+    assert.strictEqual(newDept.status, 201);
+
+    const newService = await request(baseUrl, '/admin/services', {
+      method: 'POST',
+      token: tokens.super_admin,
+      body: {
+        code: 'SRV-VIP-TRANSFER',
+        name: 'VIP Bole Airport Chauffeur',
+        department: 'front_desk',
+        feeType: 'flat',
+        defaultPrice: 1800,
+        description: 'Private sedan pickup with meet & greet',
+      },
+    });
+    assert.strictEqual(newService.status, 201);
+
+    // Staff Guards: Last Active Super Admin cannot be deactivated; Reset Password works; Role guard retains roles:manage
+    const staffListRes = await request(baseUrl, '/staff?limit=50', { token: tokens.super_admin });
+    assert.strictEqual(staffListRes.status, 200);
+    const superAdminStaff = staffListRes.data.data.find((s) => s.userId?.role === 'super_admin');
+    const receptionStaff = staffListRes.data.data.find((s) => s.userId?.role === 'receptionist');
+    assert.ok(superAdminStaff && receptionStaff, 'Seeded super_admin and receptionist staff must exist');
+
+    const deactivateLastSa = await request(baseUrl, `/staff/${superAdminStaff._id}/toggle-active`, {
+      method: 'PATCH',
+      token: tokens.super_admin,
+      body: { reason: 'Attempt test' },
+    });
+    assert.strictEqual(deactivateLastSa.status, 400, 'Last active Super Admin cannot be deactivated');
+
+    const resetPwdRes = await request(baseUrl, `/staff/${receptionStaff._id}/reset-password`, {
+      method: 'POST',
+      token: tokens.super_admin,
+      body: { newPassword: 'Orbit@2026', reason: 'Verification reset' },
+    });
+    assert.strictEqual(resetPwdRes.status, 200);
+
+    const stripRolesManage = await request(baseUrl, '/staff/roles/super_admin', {
+      method: 'PUT',
+      token: tokens.super_admin,
+      body: { permissions: ['staff:view'], reason: 'Privilege strip test' },
+    });
+    assert.strictEqual(stripRolesManage.status, 400, 'Super Admin role must retain roles:manage');
+
+    // Audit Logs, CSV Export & Super Admin Reports
+    const auditLogsRes = await request(baseUrl, '/admin/audit-logs?limit=20', { token: tokens.super_admin });
+    assert.strictEqual(auditLogsRes.status, 200);
+    assert.ok(auditLogsRes.data.data.length >= 1, 'Expected recorded administrative audit logs');
+
+    const auditCsv = await request(baseUrl, '/admin/audit-logs/export', { token: tokens.super_admin });
+    assert.strictEqual(auditCsv.status, 200);
+    assert.ok(auditCsv.data.toString().includes('Timestamp,Staff Member'), 'Audit CSV header missing');
+
+    const saStaffReport = await request(baseUrl, '/reports?type=staff_accounts', { token: tokens.super_admin });
+    assert.strictEqual(saStaffReport.status, 200);
+    assert.ok(Array.isArray(saStaffReport.data.data.report.rows), 'Staff Accounts report must return rows');
+
+    const saAuditReport = await request(baseUrl, '/reports?type=audit_report', { token: tokens.super_admin });
+    assert.strictEqual(saAuditReport.status, 200);
+    assert.ok(Array.isArray(saAuditReport.data.data.report.rows), 'Audit report must return rows');
+
+    const saAuditPdf = await request(baseUrl, '/reports/export?type=audit_report&format=pdf', { token: tokens.super_admin });
+    assert.strictEqual(saAuditPdf.status, 200);
+    assert.ok(saAuditPdf.data.slice(0, 4).toString() === '%PDF', 'Audit PDF export must return valid PDF');
+
+    console.log('ALL END-TO-END HOSPITALITY & SUPER ADMIN GOVERNANCE TESTS PASSED!');
   } finally {
     server.close();
     await disconnectDB();
