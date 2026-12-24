@@ -26,6 +26,7 @@ const reviewRoutes = require('./routes/review.routes');
 const contactRoutes = require('./routes/contact.routes');
 const policyRoutes = require('./routes/policy.routes');
 const shiftRoutes = require('./routes/shift.routes');
+const superAdminRoutes = require('./routes/superAdmin.routes');
 
 const errorHandler = require('./middleware/errorHandler');
 
@@ -77,6 +78,7 @@ app.use('/api/reviews', reviewRoutes);
 app.use('/api/contact', contactRoutes);
 app.use('/api/policies', policyRoutes);
 app.use('/api/shifts', shiftRoutes);
+app.use('/api/admin', superAdminRoutes);
 
 app.get('/api/health', (req, res) => {
   res.json({
