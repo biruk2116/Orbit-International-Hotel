@@ -6,6 +6,7 @@ const Staff = require('../models/Staff');
 const env = require('../config/env');
 const { ROLES, ROLE_PERMISSIONS } = require('../config/roles');
 const ApiResponse = require('../utils/ApiResponse');
+const { resolveUploadedImage } = require('../services/storage.service');
 const { logActivity } = require('../services/activity.service');
 
 const signAccessToken = (user) =>
@@ -207,4 +208,35 @@ const changePassword = async (req, res, next) => {
   }
 };
 
-module.exports = { register, login, logout, refreshToken, getMe, changePassword };
+const updateProfile = async (req, res, next) => {
+  try {
+    const { name, phone, avatar } = req.body;
+    const user = await User.findById(req.user._id);
+    if (!user) return ApiResponse.notFound(res, 'User not found.');
+
+    if (name && name.trim().length >= 2) user.name = name.trim();
+    if (phone !== undefined) user.phone = phone;
+    if (req.file) {
+      user.avatar = await resolveUploadedImage(req.file, 'avatars');
+    } else if (avatar !== undefined) {
+      user.avatar = avatar;
+    }
+
+    await user.save({ validateBeforeSave: false });
+
+    await logActivity({
+      actor: user,
+      action: 'UPDATE_PROFILE',
+      module: 'profile',
+      entityType: 'User',
+      entityId: user._id,
+      description: `Updated account profile (${user.name})`,
+    });
+
+    ApiResponse.success(res, { user }, 'Profile updated successfully.');
+  } catch (error) {
+    next(error);
+  }
+};
+
+module.exports = { register, login, logout, refreshToken, getMe, changePassword, updateProfile };
