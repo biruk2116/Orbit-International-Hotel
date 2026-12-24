@@ -20,6 +20,10 @@ const Notification = require('../models/Notification');
 const HotelPolicy = require('../models/HotelPolicy');
 const ExceptionApproval = require('../models/ExceptionApproval');
 const ShiftReport = require('../models/ShiftReport');
+const Department = require('../models/Department');
+const SystemConfig = require('../models/SystemConfig');
+const ServiceCatalogItem = require('../models/ServiceCatalogItem');
+const SystemErrorLog = require('../models/SystemErrorLog');
 const ActivityLog = require('../models/ActivityLog');
 
 const seedDatabase = async () => {
@@ -46,9 +50,23 @@ const seedDatabase = async () => {
     HotelPolicy.deleteMany({}),
     ExceptionApproval.deleteMany({}),
     ShiftReport.deleteMany({}),
+    Department.deleteMany({}),
+    SystemConfig.deleteMany({}),
+    ServiceCatalogItem.deleteMany({}),
+    SystemErrorLog.deleteMany({}),
   ]);
 
-  await HotelPolicy.create({ key: 'default' });
+  await Promise.all([
+    HotelPolicy.create({ key: 'default' }),
+    SystemConfig.create({ key: 'default' }),
+    ServiceCatalogItem.insertMany([
+      { code: 'SRV-SPA', name: 'Meridian Thermal Spa Ritual', department: 'housekeeping', feeType: 'flat', defaultPrice: 95, description: 'Private 60-minute thermal spa and aromatherapy session.' },
+      { code: 'SRV-AIR', name: 'VIP Airport Chauffeur Transfer', department: 'front_desk', feeType: 'flat', defaultPrice: 65, description: 'Private luxury sedan airport pickup or drop-off.' },
+      { code: 'SRV-LND', name: 'Express Same-Day Laundry & Pressing', department: 'housekeeping', feeType: 'flat', defaultPrice: 35, description: '4-hour express garment cleaning and steaming.' },
+      { code: 'SRV-LCO', name: 'Extended Late Check-Out (Until 16:00)', department: 'front_desk', feeType: 'flat', defaultPrice: 55, description: 'Guaranteed late departure extension subject to occupancy.' },
+      { code: 'SRV-WUP', name: 'Morning Wake-Up & Coffee Concierge', department: 'front_desk', feeType: 'complimentary', defaultPrice: 0, description: 'Scheduled concierge call with freshly brewed coffee.' },
+    ]),
+  ]);
 
   // 1. Roles
   const roleDescriptions = {
@@ -103,7 +121,7 @@ const seedDatabase = async () => {
   }, {});
 
   // 3. Staff profiles
-  await Staff.insertMany([
+  const createdStaff = await Staff.insertMany([
     {
       userId: userByEmail['superadmin@orbithotel.com']._id,
       employeeCode: 'ORB-EMP-001',
@@ -144,6 +162,20 @@ const seedDatabase = async () => {
       shift: 'afternoon',
       salary: 5900,
     },
+  ]);
+
+  const staffByCode = createdStaff.reduce((acc, s) => {
+    acc[s.employeeCode] = s;
+    return acc;
+  }, {});
+
+  await Department.insertMany([
+    { code: 'executive', name: 'Administration', description: 'System governance, policy compliance, and executive leadership.', headStaffId: staffByCode['ORB-EMP-001']?._id, status: 'active' },
+    { code: 'front_desk', name: 'Front Office', description: 'Reservations, guest arrivals/departures, concierge, and folios.', headStaffId: staffByCode['ORB-EMP-003']?._id, status: 'active' },
+    { code: 'housekeeping', name: 'Housekeeping', description: 'Room turnover, suite inspections, laundry, and hygiene standards.', headStaffId: staffByCode['ORB-EMP-004']?._id, status: 'active' },
+    { code: 'food_beverage', name: 'Restaurant & Dining', description: 'Culinary kitchen operations, signature hall, and 24h room service.', headStaffId: staffByCode['ORB-EMP-005']?._id, status: 'active' },
+    { code: 'maintenance', name: 'Maintenance', description: 'Property engineering, electrical, HVAC, and facilities safety.', headStaffId: staffByCode['ORB-EMP-002']?._id, status: 'active' },
+    { code: 'finance', name: 'Finance', description: 'Revenue reconciliation, billing audits, tax compliance, and refunds.', headStaffId: staffByCode['ORB-EMP-002']?._id, status: 'active' },
   ]);
 
   // 4. Guest profiles
