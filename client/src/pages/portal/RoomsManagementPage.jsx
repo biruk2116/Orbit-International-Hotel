@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Plus, Edit3, Trash2, Upload, BedDouble } from 'lucide-react';
+import { Plus, Edit3, Trash2, Upload, BedDouble, History } from 'lucide-react';
 import api from '../../services/api';
 import { useAuth } from '../../context/AuthContext';
 import { useSocket } from '../../context/SocketContext';
@@ -52,7 +52,15 @@ export default function RoomsManagementPage() {
     maxChildren: 1,
     sizeSqm: 40,
     bedType: 'King Bed',
+    amenitiesText: '',
+    isActive: true,
   });
+
+  // Room History Modal
+  const [historyModalOpen, setHistoryModalOpen] = useState(false);
+  const [historyLoading, setHistoryLoading] = useState(false);
+  const [historyRoom, setHistoryRoom] = useState(null);
+  const [historyLogs, setHistoryLogs] = useState([]);
 
   const loadData = useCallback(async () => {
     setLoading(true);
@@ -148,15 +156,46 @@ export default function RoomsManagementPage() {
     }
   };
 
+  const openRoomHistory = async (room) => {
+    setHistoryRoom(room);
+    setHistoryLogs([]);
+    setHistoryLoading(true);
+    setHistoryModalOpen(true);
+    try {
+      const { data } = await api.get(`/rooms/${room._id}`);
+      const detail = data.data?.room || room;
+      setHistoryLogs([...(detail.statusHistory || [])].reverse());
+    } catch (err) {
+      addToast({ title: 'History Unavailable', message: err.message, type: 'error' });
+    } finally {
+      setHistoryLoading(false);
+    }
+  };
+
   const saveCategory = async (e) => {
     e.preventDefault();
     setSaving(true);
     try {
+      const payload = {
+        name: catForm.name,
+        tagline: catForm.tagline,
+        description: catForm.description,
+        basePricePerNight: Number(catForm.basePricePerNight),
+        maxAdults: Number(catForm.maxAdults),
+        maxChildren: Number(catForm.maxChildren),
+        sizeSqm: Number(catForm.sizeSqm),
+        bedType: catForm.bedType,
+        amenities: (catForm.amenitiesText || '')
+          .split(',')
+          .map((item) => item.trim())
+          .filter(Boolean),
+        isActive: Boolean(catForm.isActive),
+      };
       if (editingCat) {
-        await api.put(`/room-categories/${editingCat._id}`, catForm);
+        await api.put(`/room-categories/${editingCat._id}`, payload);
         addToast({ title: 'Category Updated', message: `${catForm.name} updated.`, type: 'success' });
       } else {
-        await api.post('/room-categories', catForm);
+        await api.post('/room-categories', payload);
         addToast({ title: 'Category Created', message: `${catForm.name} created.`, type: 'success' });
       }
       setCatModalOpen(false);
@@ -199,7 +238,18 @@ export default function RoomsManagementPage() {
                 icon={Plus}
                 onClick={() => {
                   setEditingCat(null);
-                  setCatForm({ name: '', tagline: '', description: '', basePricePerNight: 250, maxAdults: 2, maxChildren: 1, sizeSqm: 40, bedType: 'King Bed' });
+                  setCatForm({
+                    name: '',
+                    tagline: '',
+                    description: '',
+                    basePricePerNight: 250,
+                    maxAdults: 2,
+                    maxChildren: 1,
+                    sizeSqm: 40,
+                    bedType: 'King Bed',
+                    amenitiesText: '',
+                    isActive: true,
+                  });
                   setCatModalOpen(true);
                 }}
               >
@@ -253,12 +303,15 @@ export default function RoomsManagementPage() {
                     <p className="text-[14px] font-semibold tabular-nums text-[var(--text-primary)]">${room.effectivePrice}/nt</p>
                   </div>
                   <p className="mt-1 text-[11.5px] text-[var(--text-secondary)]">Floor {room.floor} • {room.viewType}</p>
-                  {canManage && (
-                    <div className="mt-3 flex justify-end gap-2 border-t border-[var(--border-color)] pt-2.5">
-                      <Button size="sm" variant="secondary" icon={Edit3} onClick={() => openEditRoom(room)}>Edit</Button>
-                      <Button size="sm" variant="danger" icon={Trash2} onClick={() => setDeleteTarget(room)}>Delete</Button>
-                    </div>
-                  )}
+                  <div className="mt-3 flex flex-wrap justify-end gap-2 border-t border-[var(--border-color)] pt-2.5">
+                    <Button size="sm" variant="secondary" icon={History} onClick={() => openRoomHistory(room)}>History</Button>
+                    {canManage && (
+                      <>
+                        <Button size="sm" variant="secondary" icon={Edit3} onClick={() => openEditRoom(room)}>Edit</Button>
+                        <Button size="sm" variant="danger" icon={Trash2} onClick={() => setDeleteTarget(room)}>Delete</Button>
+                      </>
+                    )}
+                  </div>
                 </div>
               </div>
             ))}
@@ -270,12 +323,37 @@ export default function RoomsManagementPage() {
             <div key={cat._id} className="luxury-card p-3.5">
               <div className="flex items-start justify-between gap-2">
                 <div>
-                  <h3 className="text-[15px] font-semibold text-[var(--text-primary)]">{cat.name}</h3>
+                  <div className="flex items-center gap-1.5">
+                    <h3 className="text-[15px] font-semibold text-[var(--text-primary)]">{cat.name}</h3>
+                    <span
+                      className={`rounded-full px-2 py-0.5 text-[10px] font-semibold ${
+                        cat.isActive !== false
+                          ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400'
+                          : 'bg-slate-500/10 text-slate-500'
+                      }`}
+                    >
+                      {cat.isActive !== false ? 'Active' : 'Inactive'}
+                    </span>
+                  </div>
                   <p className="text-[11.5px] text-[var(--text-secondary)]">{cat.bedType} • {cat.sizeSqm} m² • {cat.maxAdults}A/{cat.maxChildren}C</p>
                 </div>
                 <span className="text-[15px] font-semibold text-[var(--accent-primary)] tabular-nums">${cat.basePricePerNight}</span>
               </div>
               <p className="mt-2 line-clamp-2 text-[12px] text-[var(--text-secondary)]">{cat.description}</p>
+              {cat.amenities?.length > 0 && (
+                <div className="mt-2 flex flex-wrap gap-1">
+                  {cat.amenities.slice(0, 4).map((am) => (
+                    <span key={am} className="rounded bg-[var(--bg-secondary)] px-1.5 py-0.5 text-[10.5px] text-[var(--text-secondary)]">
+                      {am}
+                    </span>
+                  ))}
+                  {cat.amenities.length > 4 && (
+                    <span className="rounded bg-[var(--bg-secondary)] px-1.5 py-0.5 text-[10.5px] text-[var(--text-secondary)]">
+                      +{cat.amenities.length - 4}
+                    </span>
+                  )}
+                </div>
+              )}
               <div className="mt-3 flex items-center justify-between border-t border-[var(--border-color)] pt-2.5 text-[11.5px] text-[var(--text-secondary)]">
                 <span><BedDouble className="mr-1 inline h-3.5 w-3.5" />{cat.totalRooms} rooms ({cat.availableRooms} free)</span>
                 {canManage && (
@@ -293,11 +371,13 @@ export default function RoomsManagementPage() {
                         maxChildren: cat.maxChildren,
                         sizeSqm: cat.sizeSqm,
                         bedType: cat.bedType,
+                        amenitiesText: (cat.amenities || []).join(', '),
+                        isActive: cat.isActive !== false,
                       });
                       setCatModalOpen(true);
                     }}
                   >
-                    Edit Rate
+                    Configure
                   </Button>
                 )}
               </div>
@@ -405,16 +485,87 @@ export default function RoomsManagementPage() {
               <label className="luxury-label">Size (m²)</label>
               <input type="number" value={catForm.sizeSqm} onChange={(e) => setCatForm((f) => ({ ...f, sizeSqm: Number(e.target.value) }))} className="luxury-input" />
             </div>
+            <div>
+              <label className="luxury-label">Max Adults</label>
+              <input type="number" min={1} max={10} value={catForm.maxAdults} onChange={(e) => setCatForm((f) => ({ ...f, maxAdults: Number(e.target.value) }))} className="luxury-input" />
+            </div>
+            <div>
+              <label className="luxury-label">Max Children</label>
+              <input type="number" min={0} max={8} value={catForm.maxChildren} onChange={(e) => setCatForm((f) => ({ ...f, maxChildren: Number(e.target.value) }))} className="luxury-input" />
+            </div>
+          </div>
+          <div>
+            <label className="luxury-label">Amenities (comma-separated)</label>
+            <input
+              value={catForm.amenitiesText}
+              onChange={(e) => setCatForm((f) => ({ ...f, amenitiesText: e.target.value }))}
+              placeholder="High-Speed WiFi, Rain Shower, Minibar, Smart TV, Private Balcony"
+              className="luxury-input"
+            />
           </div>
           <div>
             <label className="luxury-label">Description</label>
             <textarea required rows={3} value={catForm.description} onChange={(e) => setCatForm((f) => ({ ...f, description: e.target.value }))} className="luxury-input" />
           </div>
+          <label className="flex items-center gap-2 text-[13px] text-[var(--text-primary)]">
+            <input
+              type="checkbox"
+              checked={catForm.isActive}
+              onChange={(e) => setCatForm((f) => ({ ...f, isActive: e.target.checked }))}
+              className="h-4 w-4 rounded border-[var(--border-color)] accent-[var(--accent-primary)]"
+            />
+            <span>Category active and visible for reservations</span>
+          </label>
           <div className="flex justify-end gap-3">
             <Button variant="secondary" onClick={() => setCatModalOpen(false)}>Cancel</Button>
             <Button type="submit" variant="gold" loading={saving}>Save Category</Button>
           </div>
         </form>
+      </Modal>
+
+      {/* Room Status History Modal */}
+      <Modal
+        isOpen={historyModalOpen}
+        onClose={() => setHistoryModalOpen(false)}
+        title={historyRoom ? `Room ${historyRoom.roomNumber} History` : 'Room History'}
+      >
+        {historyLoading ? (
+          <LoadingSpinner label="Loading room history..." />
+        ) : historyLogs.length === 0 ? (
+          <p className="py-6 text-center text-[13px] text-[var(--text-secondary)]">
+            No status or housekeeping change records found for this room yet.
+          </p>
+        ) : (
+          <div className="max-h-96 space-y-2.5 overflow-y-auto pr-1">
+            {historyLogs.map((entry, idx) => (
+              <div key={idx} className="rounded-lg border border-[var(--border-color)] bg-[var(--bg-secondary)] p-3 text-[12px]">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div className="flex flex-wrap items-center gap-1.5 font-semibold text-[var(--text-primary)]">
+                    {entry.newStatus && (
+                      <span>
+                        Occupancy: {entry.previousStatus || '—'} → {entry.newStatus}
+                      </span>
+                    )}
+                    {entry.newCleaningStatus && (
+                      <span>
+                        Cleanliness: {entry.previousCleaningStatus || '—'} → {entry.newCleaningStatus}
+                      </span>
+                    )}
+                  </div>
+                  <span className="text-[11px] text-[var(--text-secondary)]">
+                    {entry.changedAt ? new Date(entry.changedAt).toLocaleString() : ''}
+                  </span>
+                </div>
+                {entry.reason && (
+                  <p className="mt-1 text-[var(--text-secondary)]">Reason: {entry.reason}</p>
+                )}
+                <p className="mt-1 text-[11px] text-[var(--text-secondary)]">
+                  Updated by: {entry.changedBy?.name || 'System'}
+                </p>
+              </div>
+            ))}
+          </div>
+        )}
       </Modal>
 
       <ConfirmDialog
