@@ -15,6 +15,7 @@ import {
 } from 'lucide-react';
 import api from '../../services/api';
 import { useAuth } from '../../context/AuthContext';
+import { useHotelConfig } from '../../context/HotelConfigContext';
 import { useSocket } from '../../context/SocketContext';
 import {
   BRAND_CONFIG,
@@ -43,6 +44,7 @@ const MENU_CATEGORY_LABELS = {
 export default function HomePage() {
   const location = useLocation();
   const { isAuthenticated } = useAuth();
+  const hotelConfig = useHotelConfig();
   const { addToast } = useSocket();
 
   const [categories, setCategories] = useState([]);
@@ -449,7 +451,7 @@ export default function HomePage() {
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <SectionHeading
             eyebrow="Concierge & Reservations"
-            title="Contact Orbit International Hotel"
+            title={`Contact ${hotelConfig.hotelName}`}
             subtitle="Reach our front desk and private concierge team for group bookings, airport transfers, or tailored stay inquiries."
           />
 
@@ -457,7 +459,7 @@ export default function HomePage() {
             {/* Contact Details Card */}
             <div className="luxury-card space-y-6 p-7 lg:col-span-2">
               <div>
-                <h3 className="type-card-heading text-[var(--text-primary)]">{BRAND_CONFIG.name}</h3>
+                <h3 className="type-card-heading text-[var(--text-primary)]">{hotelConfig.hotelName}</h3>
                 <p className="mt-1 font-serif italic text-sm text-[var(--accent-primary)]">
                   {BRAND_CONFIG.tagline}
                 </p>
@@ -466,23 +468,25 @@ export default function HomePage() {
               <ul className="space-y-4 text-sm text-[var(--text-secondary)]">
                 <li className="flex items-start gap-3">
                   <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-[var(--accent-primary)]" />
-                  <span>{BRAND_CONFIG.address}</span>
+                  <span>{hotelConfig.address}</span>
                 </li>
                 <li className="flex items-center gap-3">
                   <Phone className="h-4 w-4 shrink-0 text-[var(--accent-primary)]" />
-                  <a href={`tel:${BRAND_CONFIG.phone}`} className="hover:text-[var(--text-primary)]">
-                    {BRAND_CONFIG.phone}
+                  <a href={`tel:${hotelConfig.phone}`} className="hover:text-[var(--text-primary)]">
+                    {hotelConfig.phone}
                   </a>
                 </li>
                 <li className="flex items-center gap-3">
                   <Mail className="h-4 w-4 shrink-0 text-[var(--accent-primary)]" />
-                  <a href={`mailto:${BRAND_CONFIG.email}`} className="hover:text-[var(--text-primary)]">
-                    {BRAND_CONFIG.email}
+                  <a href={`mailto:${hotelConfig.contactEmail}`} className="hover:text-[var(--text-primary)]">
+                    {hotelConfig.contactEmail}
                   </a>
                 </li>
                 <li className="flex items-start gap-3">
                   <Clock className="mt-0.5 h-4 w-4 shrink-0 text-[var(--accent-primary)]" />
-                  <span>{BRAND_CONFIG.receptionHours}</span>
+                  <span>
+                    {BRAND_CONFIG.receptionHours} · Check-in {hotelConfig.checkInTime} / Check-out {hotelConfig.checkOutTime}
+                  </span>
                 </li>
               </ul>
 
