@@ -1,6 +1,6 @@
-import { useState } from 'react';
-import { Outlet, useNavigate } from 'react-router-dom';
-import { Bell, CheckCheck, LogOut, Menu } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { Link, Outlet, useNavigate } from 'react-router-dom';
+import { Bell, CheckCheck, ChevronDown, Clock, LogOut, Menu, Plus, User } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useSocket } from '../context/SocketContext';
 import { getNavGroupsForRole, ROLE_LABELS, ROLES } from '../config/roles';
@@ -21,9 +21,17 @@ export default function DashboardLayout({ mode = 'portal' }) {
   });
   const [mobileOpen, setMobileOpen] = useState(false);
   const [notifOpen, setNotifOpen] = useState(false);
+  const [quickOpen, setQuickOpen] = useState(false);
+  const [clock, setClock] = useState(() => new Date());
   const navigate = useNavigate();
 
+  const isAdminMode = mode === 'admin' || (user?.role === ROLES.SUPER_ADMIN && mode === 'admin');
   const navGroups = getNavGroupsForRole(mode, user?.role);
+
+  useEffect(() => {
+    const t = setInterval(() => setClock(new Date()), 30000);
+    return () => clearInterval(t);
+  }, []);
 
   const handleToggleDesktopSidebar = () => {
     setCollapsed((prev) => {
@@ -52,7 +60,6 @@ export default function DashboardLayout({ mode = 'portal' }) {
         onLogout={handleLogout}
       />
 
-      {/* Main Content Expands Automatically When Sidebar Collapses */}
       <div className="flex min-w-0 flex-1 flex-col">
         <header className="sticky top-0 z-30 flex h-14 items-center justify-between border-b border-[var(--border-color)] bg-[var(--bg-card)]/95 px-4 backdrop-blur-md transition-colors duration-300 sm:px-5">
           <div className="flex min-w-0 items-center gap-2.5">
@@ -66,17 +73,93 @@ export default function DashboardLayout({ mode = 'portal' }) {
               <Menu className="h-4 w-4" />
             </button>
 
-            <div className="flex min-w-0 items-center gap-2">
-              <span className="hidden rounded-md border border-[var(--border-color)] bg-[var(--bg-secondary)] px-2 py-0.5 text-[11px] font-semibold text-[var(--accent-primary)] sm:inline-block">
-                {ROLE_LABELS[user?.role] || 'Portal'}
-              </span>
-              <h1 className="truncate text-[14px] font-semibold text-[var(--text-primary)]">
-                {BRAND_CONFIG.name}
-              </h1>
-            </div>
+            {/* Admin Header Hamburger Toggle */}
+            {isAdminMode && (
+              <button
+                type="button"
+                onClick={handleToggleDesktopSidebar}
+                className="hidden h-8 w-8 items-center justify-center rounded-md border border-[var(--border-color)] bg-[var(--bg-card)] text-[var(--text-primary)] transition hover:border-[var(--accent-primary)] lg:inline-flex"
+                aria-label="Toggle sidebar"
+              >
+                <Menu className="h-4 w-4" />
+              </button>
+            )}
+
+            {isAdminMode ? (
+              <div className="min-w-0">
+                <h1 className="truncate text-[14.5px] font-semibold leading-tight text-[var(--text-primary)]">
+                  Super Admin Console
+                </h1>
+                <p className="hidden truncate text-[11px] leading-tight text-[var(--text-secondary)] sm:block">
+                  System administration and hotel management overview.
+                </p>
+              </div>
+            ) : (
+              <div className="flex min-w-0 items-center gap-2">
+                <span className="hidden rounded-md border border-[var(--border-color)] bg-[var(--bg-secondary)] px-2 py-0.5 text-[11px] font-semibold text-[var(--accent-primary)] sm:inline-block">
+                  {ROLE_LABELS[user?.role] || 'Portal'}
+                </span>
+                <h1 className="truncate text-[14px] font-semibold text-[var(--text-primary)]">
+                  {BRAND_CONFIG.name}
+                </h1>
+              </div>
+            )}
           </div>
 
           <div className="flex items-center gap-2">
+            {/* Live Date & Time */}
+            {isAdminMode && (
+              <div className="hidden items-center gap-1.5 rounded-lg border border-[var(--border-color)] bg-[var(--bg-secondary)] px-2.5 py-1 text-[11.5px] text-[var(--text-secondary)] xl:flex">
+                <Clock className="h-3.5 w-3.5 text-[var(--accent-primary)]" />
+                <span>
+                  {clock.toLocaleDateString([], { month: 'short', day: 'numeric', year: 'numeric' })} •{' '}
+                  {clock.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                </span>
+              </div>
+            )}
+
+            {/* Quick Actions Menu for Super Admin */}
+            {isAdminMode && (
+              <div className="relative">
+                <button
+                  type="button"
+                  onClick={() => setQuickOpen((o) => !o)}
+                  className="inline-flex h-8 items-center gap-1 rounded-lg bg-[var(--accent-primary)] px-2.5 text-[12px] font-semibold text-[#101114] transition hover:opacity-90"
+                >
+                  <Plus className="h-3.5 w-3.5" />
+                  <span className="hidden sm:inline">Quick Actions</span>
+                  <ChevronDown className="h-3 w-3" />
+                </button>
+                {quickOpen && (
+                  <>
+                    <div className="fixed inset-0 z-20" onClick={() => setQuickOpen(false)} />
+                    <div className="absolute right-0 z-40 mt-1.5 w-48 rounded-lg border border-[var(--border-color)] bg-[var(--bg-card)] p-1 shadow-luxury-lg">
+                      {[
+                        { label: 'Add Staff Account', to: '/admin/staff' },
+                        { label: 'Roles & Permissions', to: '/admin/roles' },
+                        { label: 'Hotel Information', to: '/admin/hotel-info' },
+                        { label: 'System Settings', to: '/admin/settings' },
+                        { label: 'Audit Logs', to: '/admin/audit-logs' },
+                        { label: 'System Health', to: '/admin/health' },
+                      ].map((item) => (
+                        <button
+                          key={item.to}
+                          type="button"
+                          onClick={() => {
+                            setQuickOpen(false);
+                            navigate(item.to);
+                          }}
+                          className="block w-full rounded-md px-2.5 py-1.5 text-left text-[12px] font-medium text-[var(--text-primary)] transition hover:bg-[var(--bg-secondary)]"
+                        >
+                          {item.label}
+                        </button>
+                      ))}
+                    </div>
+                  </>
+                )}
+              </div>
+            )}
+
             <ThemeToggle className="h-8 w-8" />
 
             {/* Notifications Dropdown */}
@@ -96,7 +179,7 @@ export default function DashboardLayout({ mode = 'portal' }) {
               </button>
 
               {notifOpen && (
-                <div className="absolute right-0 mt-2 w-80 overflow-hidden rounded-lg border border-[var(--border-color)] bg-[var(--bg-card)] text-[var(--text-primary)] shadow-luxury-lg sm:w-96">
+                <div className="absolute right-0 z-40 mt-2 w-80 overflow-hidden rounded-xl border border-[var(--border-color)] bg-[var(--bg-card)] shadow-luxury-lg">
                   <div className="flex items-center justify-between border-b border-[var(--border-color)] px-3.5 py-2.5">
                     <span className="text-[12px] font-semibold text-[var(--text-primary)]">
                       Notifications ({unreadCount} unread)
@@ -107,7 +190,7 @@ export default function DashboardLayout({ mode = 'portal' }) {
                         onClick={markAllAsRead}
                         className="inline-flex items-center gap-1 text-[11px] font-semibold text-[var(--accent-primary)] hover:underline"
                       >
-                        <CheckCheck className="h-3.5 w-3.5" /> Mark all read
+                        <CheckCheck className="h-3 w-3" /> Read all
                       </button>
                     )}
                   </div>
@@ -128,7 +211,7 @@ export default function DashboardLayout({ mode = 'portal' }) {
                             }
                           }}
                           className={`cursor-pointer px-3.5 py-2.5 transition hover:bg-[var(--bg-secondary)] ${
-                            !n.isRead ? 'bg-[var(--accent-primary)]/10' : ''
+                            !n.isRead ? 'bg-[#B8965A]/10 dark:bg-[#D4AF72]/15' : ''
                           }`}
                         >
                           <div className="flex items-start justify-between gap-2">
@@ -150,6 +233,19 @@ export default function DashboardLayout({ mode = 'portal' }) {
               )}
             </div>
 
+            {isAdminMode && (
+              <Link
+                to="/admin/profile"
+                className="hidden h-8 items-center gap-1.5 rounded-lg border border-[var(--border-color)] bg-[var(--bg-card)] px-2 text-[12px] font-medium text-[var(--text-primary)] transition hover:border-[var(--accent-primary)] sm:inline-flex"
+                title="Administrator Profile"
+              >
+                <span className="flex h-5 w-5 items-center justify-center rounded-full bg-[#B8965A]/15 text-[10px] font-bold text-[var(--accent-primary)]">
+                  {user?.name?.charAt(0)?.toUpperCase() || <User className="h-3 w-3" />}
+                </span>
+                <span className="hidden max-w-[110px] truncate md:inline">{user?.name}</span>
+              </Link>
+            )}
+
             <button
               type="button"
               onClick={handleLogout}
@@ -162,7 +258,7 @@ export default function DashboardLayout({ mode = 'portal' }) {
         </header>
 
         <main className="flex-1 p-4 sm:p-5">
-          <RoleBriefBanner role={mode === 'guest' ? ROLES.GUEST : user?.role} />
+          {!isAdminMode && <RoleBriefBanner role={mode === 'guest' ? ROLES.GUEST : user?.role} />}
           <Outlet />
         </main>
       </div>
