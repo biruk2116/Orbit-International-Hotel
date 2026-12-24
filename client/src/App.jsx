@@ -1,5 +1,6 @@
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { ThemeProvider } from './context/ThemeContext';
+import { HotelConfigProvider } from './context/HotelConfigContext';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import { SocketProvider } from './context/SocketContext';
 import { ROLES, STAFF_ROLES, getDefaultRouteForRole } from './config/roles';
@@ -44,6 +45,21 @@ import RolesPermissionsPage from './pages/portal/RolesPermissionsPage';
 import HotelPolicySettingsPage from './pages/portal/HotelPolicySettingsPage';
 import ShiftOperationsPage from './pages/portal/ShiftOperationsPage';
 
+// Dedicated Super Admin Governance Console Pages
+import AdminDashboardPage from './pages/admin/AdminDashboardPage';
+import AdminNotificationsPage from './pages/admin/AdminNotificationsPage';
+import AdminStaffPage from './pages/admin/AdminStaffPage';
+import AdminRolesPage from './pages/admin/AdminRolesPage';
+import AdminAccountActivityPage from './pages/admin/AdminAccountActivityPage';
+import AdminHotelInfoPage from './pages/admin/AdminHotelInfoPage';
+import AdminDepartmentsPage from './pages/admin/AdminDepartmentsPage';
+import AdminServicesPage from './pages/admin/AdminServicesPage';
+import AdminSettingsPage from './pages/admin/AdminSettingsPage';
+import AdminAuditLogsPage from './pages/admin/AdminAuditLogsPage';
+import AdminSystemHealthPage from './pages/admin/AdminSystemHealthPage';
+import AdminReportsPage from './pages/admin/AdminReportsPage';
+import AdminProfilePage from './pages/admin/AdminProfilePage';
+
 function ProtectedRoute({ allowedRoles, children }) {
   const { user, loading, isAuthenticated } = useAuth();
   if (loading) return <LoadingSpinner fullScreen label="Verifying credentials..." />;
@@ -57,9 +73,10 @@ function ProtectedRoute({ allowedRoles, children }) {
 export default function App() {
   return (
     <ThemeProvider>
-      <AuthProvider>
-        <SocketProvider>
-          <BrowserRouter>
+      <HotelConfigProvider>
+        <AuthProvider>
+          <SocketProvider>
+            <BrowserRouter>
             <Routes>
               {/* Public Guest-Facing Website */}
               <Route element={<PublicLayout />}>
@@ -87,6 +104,31 @@ export default function App() {
                 <Route path="dining" element={<GuestDiningOrderPage />} />
                 <Route path="requests" element={<GuestServiceRequestsPage />} />
                 <Route path="profile" element={<GuestProfilePage />} />
+              </Route>
+
+              {/* Dedicated Super Admin Console */}
+              <Route
+                path="/admin"
+                element={
+                  <ProtectedRoute allowedRoles={[ROLES.SUPER_ADMIN]}>
+                    <DashboardLayout mode="admin" />
+                  </ProtectedRoute>
+                }
+              >
+                <Route index element={<AdminDashboardPage />} />
+                <Route path="notifications" element={<AdminNotificationsPage />} />
+                <Route path="staff" element={<AdminStaffPage />} />
+                <Route path="roles" element={<AdminRolesPage />} />
+                <Route path="account-activity" element={<AdminAccountActivityPage />} />
+                <Route path="hotel-info" element={<AdminHotelInfoPage />} />
+                <Route path="rooms" element={<RoomsManagementPage />} />
+                <Route path="departments" element={<AdminDepartmentsPage />} />
+                <Route path="services" element={<AdminServicesPage />} />
+                <Route path="settings" element={<AdminSettingsPage />} />
+                <Route path="audit-logs" element={<AdminAuditLogsPage />} />
+                <Route path="health" element={<AdminSystemHealthPage />} />
+                <Route path="reports" element={<AdminReportsPage />} />
+                <Route path="profile" element={<AdminProfilePage />} />
               </Route>
 
               {/* Role-Based Staff & Management Operations Portal */}
@@ -227,6 +269,7 @@ export default function App() {
           </BrowserRouter>
         </SocketProvider>
       </AuthProvider>
-    </ThemeProvider>
+    </HotelConfigProvider>
+  </ThemeProvider>
   );
 }
