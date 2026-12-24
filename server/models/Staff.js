@@ -16,7 +16,16 @@ const staffSchema = new mongoose.Schema(
     },
     department: {
       type: String,
-      enum: ['executive', 'front_desk', 'housekeeping', 'food_beverage', 'maintenance', 'security'],
+      enum: [
+        'administration',
+        'executive',
+        'front_desk',
+        'housekeeping',
+        'food_beverage',
+        'maintenance',
+        'finance',
+        'security',
+      ],
       required: true,
     },
     jobTitle: {
