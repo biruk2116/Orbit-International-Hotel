@@ -7,6 +7,7 @@ const logActivity = async ({
   entityType = '',
   entityId = '',
   description,
+  result = 'success',
   metadata = {},
 }) => {
   try {
@@ -19,6 +20,7 @@ const logActivity = async ({
       entityType,
       entityId: entityId ? entityId.toString() : '',
       description,
+      result,
       metadata,
     });
   } catch (err) {
