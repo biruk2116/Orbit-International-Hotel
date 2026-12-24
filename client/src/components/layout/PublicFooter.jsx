@@ -1,9 +1,11 @@
 import { Link } from 'react-router-dom';
 import { Phone, Mail, MapPin } from 'lucide-react';
 import { BRAND_CONFIG } from '../../config/media';
+import { useHotelConfig } from '../../context/HotelConfigContext';
 import BrandMark from '../common/BrandMark';
 
 export default function PublicFooter() {
+  const hotelConfig = useHotelConfig();
   return (
     <footer className="border-t border-[var(--border-color)] bg-[var(--bg-secondary)] text-[var(--text-secondary)] transition-colors duration-300">
       <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
@@ -11,7 +13,7 @@ export default function PublicFooter() {
           <div className="md:col-span-1">
             <BrandMark />
             <p className="mt-4 text-[13px] leading-relaxed text-[var(--text-secondary)] sm:text-[14px]">
-              {BRAND_CONFIG.name} — {BRAND_CONFIG.tagline}. Refined accommodations, signature dining, and attentive 24-hour concierge hospitality.
+              {hotelConfig.description || `${hotelConfig.hotelName} — ${BRAND_CONFIG.tagline}. Refined accommodations, signature dining, and attentive 24-hour concierge hospitality.`}
             </p>
           </div>
 
@@ -48,22 +50,22 @@ export default function PublicFooter() {
             <ul className="mt-4 space-y-3 text-[13px] sm:text-[14px]">
               <li className="flex items-start gap-2.5">
                 <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-[var(--accent-primary)]" />
-                <span>{BRAND_CONFIG.address}</span>
+                <span>{hotelConfig.address}</span>
               </li>
               <li className="flex items-center gap-2.5">
                 <Phone className="h-4 w-4 shrink-0 text-[var(--accent-primary)]" />
-                <span>{BRAND_CONFIG.phone}</span>
+                <span>{hotelConfig.phone}</span>
               </li>
               <li className="flex items-center gap-2.5">
                 <Mail className="h-4 w-4 shrink-0 text-[var(--accent-primary)]" />
-                <span>{BRAND_CONFIG.email}</span>
+                <span>{hotelConfig.contactEmail}</span>
               </li>
             </ul>
           </div>
         </div>
 
         <div className="mt-12 flex flex-col items-center justify-between gap-4 border-t border-[var(--border-color)] pt-6 text-[13px] sm:flex-row sm:text-[14px]">
-          <p>© {new Date().getFullYear()} {BRAND_CONFIG.name}. All rights reserved.</p>
+          <p>© {new Date().getFullYear()} {hotelConfig.hotelName}. All rights reserved.</p>
           <p className="font-serif italic text-[var(--accent-primary)]">{BRAND_CONFIG.tagline}</p>
         </div>
       </div>
