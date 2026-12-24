@@ -183,7 +183,7 @@ const staffCreateSchema = Joi.object({
   password: Joi.string().min(6).max(100).required(),
   phone: Joi.string().min(6).max(30).required(),
   role: Joi.string().valid('super_admin', 'hotel_manager', 'receptionist', 'housekeeping', 'restaurant_staff').required(),
-  department: Joi.string().valid('executive', 'front_desk', 'housekeeping', 'food_beverage', 'maintenance', 'security').required(),
+  department: Joi.string().valid('administration', 'executive', 'front_desk', 'housekeeping', 'food_beverage', 'maintenance', 'finance', 'security').required(),
   jobTitle: Joi.string().min(2).max(80).required(),
   shift: Joi.string().valid('morning', 'afternoon', 'night', 'rotational').default('morning'),
   salary: Joi.number().min(0).default(0),
