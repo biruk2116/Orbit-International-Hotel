@@ -1,9 +1,13 @@
 import { useEffect, useState } from 'react';
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
 import {
+  Activity,
   BarChart3,
   BedDouble,
+  Bell,
   BellRing,
+  Briefcase,
+  Building2,
   CalendarCheck,
   ChevronDown,
   ChevronLeft,
@@ -12,11 +16,14 @@ import {
   ConciergeBell,
   CreditCard,
   ExternalLink,
+  FileText,
+  HeartPulse,
   LayoutDashboard,
   LogOut,
   MoreVertical,
   Settings,
   ShieldCheck,
+  SlidersHorizontal,
   Sparkles,
   Star,
   User,
@@ -31,10 +38,18 @@ import { ROLE_LABELS, ROLES } from '../../config/roles';
 import { useTheme } from '../../context/ThemeContext';
 
 const ICON_MAP = {
+  Activity,
   LayoutDashboard,
   ConciergeBell,
   CalendarCheck,
   BedDouble,
+  Bell,
+  Briefcase,
+  Building2,
+  ExternalLink,
+  FileText,
+  HeartPulse,
+  LogOut,
   Sparkles,
   Wrench,
   UtensilsCrossed,
@@ -45,6 +60,7 @@ const ICON_MAP = {
   BarChart3,
   Star,
   ShieldCheck,
+  SlidersHorizontal,
   Settings,
   User,
 };
@@ -342,6 +358,29 @@ function SidebarInner({
                           </div>
                         )}
                       </div>
+                    );
+                  }
+
+                  // Action Item (e.g. Sign Out inside Account section)
+                  if (item.action === 'logout') {
+                    return (
+                      <button
+                        key={item.id}
+                        type="button"
+                        onClick={() => {
+                          if (isMobile) onCloseMobile?.();
+                          onLogout?.();
+                        }}
+                        onMouseEnter={(e) => handleEnter(e, item.label)}
+                        onMouseLeave={handleLeave}
+                        aria-label={item.label}
+                        className={`flex h-[35px] w-full items-center rounded-lg font-medium text-[#64748B] transition-all duration-200 hover:bg-rose-50 hover:text-rose-600 dark:text-[#9CA5B8] dark:hover:bg-rose-950/30 dark:hover:text-rose-400 ${
+                          showLabels ? 'gap-2.5 px-2.5' : 'justify-center px-0'
+                        }`}
+                      >
+                        <Icon className="h-[17px] w-[17px] shrink-0" />
+                        {showLabels && <span className="truncate text-[12px]">{item.label}</span>}
+                      </button>
                     );
                   }
 
