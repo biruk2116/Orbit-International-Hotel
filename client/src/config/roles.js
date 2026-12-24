@@ -83,6 +83,7 @@ export const STAFF_ROLES = [
 
 export const getDefaultRouteForRole = (role) => {
   if (!role) return '/';
+  if (role === ROLES.SUPER_ADMIN) return '/admin';
   if (role === ROLES.GUEST) return '/guest';
   if (role === ROLES.RECEPTIONIST) return '/portal/reception';
   if (role === ROLES.HOUSEKEEPING) return '/portal/housekeeping';
@@ -334,7 +335,52 @@ export const GUEST_NAV_GROUPS = [
   },
 ];
 
+export const ADMIN_NAV_GROUPS = [
+  {
+    section: 'OVERVIEW',
+    items: [
+      { id: 'admin-dash', label: 'Dashboard', to: '/admin', icon: 'LayoutDashboard', exact: true },
+      { id: 'admin-notifs', label: 'System Notifications', to: '/admin/notifications', icon: 'Bell' },
+    ],
+  },
+  {
+    section: 'USER MANAGEMENT',
+    items: [
+      { id: 'admin-staff', label: 'Staff Accounts', to: '/admin/staff', icon: 'Users' },
+      { id: 'admin-roles', label: 'Roles & Permissions', to: '/admin/roles', icon: 'ShieldCheck' },
+      { id: 'admin-acct-act', label: 'Account Activity', to: '/admin/account-activity', icon: 'Activity' },
+    ],
+  },
+  {
+    section: 'HOTEL MANAGEMENT',
+    items: [
+      { id: 'admin-hotel', label: 'Hotel Information', to: '/admin/hotel-info', icon: 'Building2' },
+      { id: 'admin-rooms', label: 'Rooms & Categories', to: '/admin/rooms', icon: 'BedDouble' },
+      { id: 'admin-depts', label: 'Departments', to: '/admin/departments', icon: 'Briefcase' },
+      { id: 'admin-services', label: 'Service Configuration', to: '/admin/services', icon: 'SlidersHorizontal' },
+    ],
+  },
+  {
+    section: 'SYSTEM ADMINISTRATION',
+    items: [
+      { id: 'admin-settings', label: 'System Settings', to: '/admin/settings', icon: 'Settings' },
+      { id: 'admin-audit', label: 'Audit Logs', to: '/admin/audit-logs', icon: 'FileText' },
+      { id: 'admin-health', label: 'System Health', to: '/admin/health', icon: 'HeartPulse' },
+      { id: 'admin-reports', label: 'Reports & Export', to: '/admin/reports', icon: 'BarChart3' },
+    ],
+  },
+  {
+    section: 'ACCOUNT',
+    items: [
+      { id: 'admin-profile', label: 'My Profile', to: '/admin/profile', icon: 'User' },
+      { id: 'admin-site', label: 'Public Hotel Site', to: '/', icon: 'ExternalLink', exact: true },
+      { id: 'admin-logout', label: 'Sign Out', action: 'logout', icon: 'LogOut' },
+    ],
+  },
+];
+
 export const getNavGroupsForRole = (mode, role) => {
+  if (mode === 'admin') return ADMIN_NAV_GROUPS;
   if (mode === 'guest') return GUEST_NAV_GROUPS;
   return PORTAL_NAV_GROUPS.map((group) => {
     const items = group.items
