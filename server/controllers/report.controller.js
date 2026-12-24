@@ -1,12 +1,15 @@
 const Reservation = require('../models/Reservation');
 const Payment = require('../models/Payment');
 const Room = require('../models/Room');
+const Staff = require('../models/Staff');
+const Role = require('../models/Role');
+const Department = require('../models/Department');
 const ActivityLog = require('../models/ActivityLog');
 const ApiResponse = require('../utils/ApiResponse');
 const { buildReportPDF } = require('../services/pdf.service');
 const { buildCSV } = require('../services/csv.service');
 
-const buildReportDataset = async (type, startDate, endDate) => {
+const buildReportDataset = async (type, startDate, endDate, filters = {}) => {
   const dateFilter = {};
   if (startDate) dateFilter.$gte = new Date(startDate);
   if (endDate) {
@@ -184,11 +187,13 @@ const buildReportDataset = async (type, startDate, endDate) => {
       };
     }
 
-    case 'staff_activity': {
+    case 'staff_activity':
+    case 'audit_report': {
       const filter = Object.keys(dateFilter).length ? { createdAt: dateFilter } : {};
-      const logs = await ActivityLog.find(filter).sort({ createdAt: -1 }).limit(200).lean();
+      if (filters.status) filter.result = filters.status;
+      const logs = await ActivityLog.find(filter).sort({ createdAt: -1 }).limit(300).lean();
       return {
-        title: 'STAFF ACTIVITY AUDIT REPORT',
+        title: type === 'audit_report' ? 'ADMINISTRATIVE AUDIT REPORT' : 'STAFF ACTIVITY AUDIT REPORT',
         columns: [
           { key: 'timestamp', label: 'Timestamp' },
           { key: 'actorName', label: 'Staff Member' },
@@ -196,6 +201,7 @@ const buildReportDataset = async (type, startDate, endDate) => {
           { key: 'module', label: 'Module' },
           { key: 'action', label: 'Action' },
           { key: 'description', label: 'Description' },
+          { key: 'result', label: 'Result' },
         ],
         rows: logs.map((l) => ({
           timestamp: new Date(l.createdAt).toISOString().replace('T', ' ').slice(0, 19),
@@ -204,11 +210,122 @@ const buildReportDataset = async (type, startDate, endDate) => {
           module: l.module,
           action: l.action,
           description: l.description,
+          result: l.result || 'success',
         })),
         summary: [{ label: 'Logged Events', value: logs.length }],
       };
     }
 
+    case 'staff_accounts': {
+      const staff = await Staff.find().populate('userId', 'name email role isActive lastLogin createdAt').lean();
+      const filtered = staff.filter((s) => {
+        if (!s.userId) return false;
+        if (filters.department && s.department !== filters.department) return false;
+        if (filters.status === 'active' && !s.userId.isActive) return false;
+        if (filters.status === 'inactive' && s.userId.isActive) return false;
+        return true;
+      });
+      return {
+        title: 'STAFF ACCOUNTS REPORT',
+        columns: [
+          { key: 'employeeCode', label: 'Staff ID' },
+          { key: 'name', label: 'Full Name' },
+          { key: 'email', label: 'Email' },
+          { key: 'role', label: 'Role' },
+          { key: 'department', label: 'Department' },
+          { key: 'status', label: 'Account Status' },
+        ],
+        rows: filtered.map((s) => ({
+          employeeCode: s.employeeCode,
+          name: s.userId.name,
+          email: s.userId.email,
+          role: s.userId.role,
+          department: s.department,
+          status: s.userId.isActive ? 'Active' : 'Inactive',
+        })),
+        summary: [
+          { label: 'Total Staff', value: filtered.length },
+          { label: 'Active Accounts', value: filtered.filter((s) => s.userId.isActive).length },
+        ],
+      };
+    }
+
+    case 'roles_permissions': {
+      const roles = await Role.find().sort({ name: 1 }).lean();
+      return {
+        title: 'ROLES & PERMISSIONS REPORT',
+        columns: [
+          { key: 'displayName', label: 'Role' },
+          { key: 'description', label: 'Scope' },
+          { key: 'permissionCount', label: 'Permissions Count' },
+        ],
+        rows: roles.map((r) => ({
+          displayName: r.displayName,
+          description: r.description,
+          permissionCount: (r.permissions || []).length,
+        })),
+        summary: [{ label: 'System Roles', value: roles.length }],
+      };
+    }
+
+    case 'room_inventory': {
+      const rooms = await Room.find().populate('categoryId', 'name basePricePerNight').sort({ roomNumber: 1 }).lean();
+      const filtered = filters.status ? rooms.filter((r) => r.status === filters.status) : rooms;
+      return {
+        title: 'HOTEL ROOM INVENTORY REPORT',
+        columns: [
+          { key: 'roomNumber', label: 'Room' },
+          { key: 'floor', label: 'Floor' },
+          { key: 'category', label: 'Category' },
+          { key: 'rate', label: 'Rate' },
+          { key: 'status', label: 'Occupancy Status' },
+          { key: 'cleaningStatus', label: 'Housekeeping' },
+        ],
+        rows: filtered.map((r) => ({
+          roomNumber: r.roomNumber,
+          floor: r.floor,
+          category: r.categoryId?.name || '—',
+          rate: `$${r.priceOverride ?? r.categoryId?.basePricePerNight ?? 0}`,
+          status: r.status,
+          cleaningStatus: r.cleaningStatus,
+        })),
+        summary: [
+          { label: 'Rooms Listed', value: filtered.length },
+          { label: 'Available', value: filtered.filter((r) => r.status === 'available').length },
+        ],
+      };
+    }
+
+    case 'department_activity': {
+      const [depts, logs] = await Promise.all([
+        Department.find().populate({ path: 'headStaffId', populate: { path: 'userId', select: 'name' } }).lean(),
+        ActivityLog.find(Object.keys(dateFilter).length ? { createdAt: dateFilter } : {}).lean(),
+      ]);
+      const staff = await Staff.find().select('department').lean();
+      return {
+        title: 'DEPARTMENT ACTIVITY REPORT',
+        columns: [
+          { key: 'name', label: 'Department' },
+          { key: 'code', label: 'Code' },
+          { key: 'head', label: 'Department Head' },
+          { key: 'staffCount', label: 'Staff Count' },
+          { key: 'status', label: 'Status' },
+        ],
+        rows: depts.map((d) => ({
+          name: d.name,
+          code: d.code,
+          head: d.headStaffId?.userId?.name || 'Unassigned',
+          staffCount: staff.filter((s) => s.department === d.code).length,
+          status: d.status,
+        })),
+        summary: [
+          { label: 'Departments', value: depts.length },
+          { label: 'Period Activity Logs', value: logs.length },
+        ],
+      };
+    }
+
+    case 'reservation_summary':
     case 'guest_history':
     default: {
       const filter = Object.keys(dateFilter).length ? { checkIn: dateFilter } : {};
@@ -251,8 +368,8 @@ const buildReportDataset = async (type, startDate, endDate) => {
 
 const getReport = async (req, res, next) => {
   try {
-    const { type = 'daily_revenue', startDate, endDate } = req.query;
-    const report = await buildReportDataset(type, startDate, endDate);
+    const { type = 'daily_revenue', startDate, endDate, department, status } = req.query;
+    const report = await buildReportDataset(type, startDate, endDate, { department, status });
     ApiResponse.success(res, { report, type, startDate, endDate });
   } catch (error) {
     next(error);
@@ -261,8 +378,8 @@ const getReport = async (req, res, next) => {
 
 const exportReport = async (req, res, next) => {
   try {
-    const { type = 'daily_revenue', format = 'csv', startDate, endDate } = req.query;
-    const report = await buildReportDataset(type, startDate, endDate);
+    const { type = 'daily_revenue', format = 'csv', startDate, endDate, department, status } = req.query;
+    const report = await buildReportDataset(type, startDate, endDate, { department, status });
 
     if (format === 'pdf') {
       const subtitle = startDate && endDate ? `${startDate} to ${endDate}` : 'All Time';
