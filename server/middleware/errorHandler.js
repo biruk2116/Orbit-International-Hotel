@@ -1,4 +1,5 @@
 const env = require('../config/env');
+const SystemErrorLog = require('../models/SystemErrorLog');
 
 const errorHandler = (err, req, res, next) => {
   let statusCode = err.statusCode || 500;
@@ -26,6 +27,16 @@ const errorHandler = (err, req, res, next) => {
   if (err.name === 'CastError') {
     statusCode = 400;
     message = `Invalid ${err.path}: ${err.value}`;
+  }
+
+  if (statusCode >= 500) {
+    SystemErrorLog.create({
+      method: req.method,
+      path: req.originalUrl || '',
+      statusCode,
+      message,
+      actorId: req.user?._id || null,
+    }).catch(() => {});
   }
 
   if (env.nodeEnv === 'development' && statusCode >= 500) {
